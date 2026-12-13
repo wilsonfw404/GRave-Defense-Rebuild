@@ -1,0 +1,506 @@
+import { create } from 'zustand';
+import { soundEngine } from '../audio/soundEngine.ts';
+import { buildGameDataCatalog } from '../engine/loader.ts';
+import {
+  FIXED_STEP_MS,
+  calculateMatchScorePoints,
+  getPlayerRankProgress,
+  getTowerSellRefund,
+  getTowerUpgradeCost,
+} from '../engine/rules/sharedRules.ts';
+import {
+  buildTower,
+  callNextWaveEarly,
+  collectMapDrop,
+  createMatchState,
+  selectSlot,
+  sellTower,
+  setGameSpeed,
+  setPaused,
+  setSandboxUnlockAllTowers,
+  stepSimulation,
+  triggerPathHint,
+  upgradeTower,
+} from '../engine/simulation.ts';
+import {
+  createDefaultProgress,
+  loadPlayerProgress,
+  savePlayerProgress,
+} from '../engine/storage.ts';
+import { normalizeSpriteManifest, resolveAssetUrl } from '../utils/assetUrl.ts';
+import type {
+  GameActionResult,
+  GameDataCatalog,
+  GamePhase,
+  GameSpeed,
+  GameState,
+  MapTemplate,
+  PlayerProgress,
+  RawGameData,
+  SpriteManifest,
+  StoryData,
+  TowerInstance,
+  TowerTemplate,
+} from '../engine/types.ts';
+
+export interface HudSnapshot {
+  phase: GamePhase;
+  paused: boolean;
+  gameSpeed: GameSpeed;
+  mapId: number;
+  difficultyIndex: number;
+  mode: 'campaign' | 'survival';
+  survivalCycle: number;
+  sandboxUnlockAllTowers: boolean;
+  elapsedMs: number;
+  cash: number;
+  livesHp: number;
+  maxLivesHp: number;
+  score: number;
+  kills: number;
+  leaks: number;
+  currentWave: number;
+  totalWaves: number;
+  nextWaveTimeMs: number | null;
+  selectedSlotIndex: number | null;
+  selectedTower: TowerInstance | null;
+  towerCount: number;
+  dropCount: number;
+}
+
+export interface LastVictorySummary {
+  earnedPoints: number;
+  promotedToRankId: number | null;
+  completedCampaignId: number | null;
+}
+
+function toHudSnapshot(state: GameState): HudSnapshot {
+  const selectedTower =
+    state.selectedSlotIndex !== null
+      ? state.towers.find((t) => t.slotIndex === state.selectedSlotIndex) ?? null
+      : null;
+
+  return {
+    phase: state.phase,
+    paused: state.paused,
+    gameSpeed: state.gameSpeed,
+    mapId: state.mapId,
+    difficultyIndex: state.difficultyIndex,
+    mode: state.mode,
+    survivalCycle: state.survivalCycle,
+    sandboxUnlockAllTowers: state.sandboxUnlockAllTowers,
+    elapsedMs: state.elapsedMs,
+    cash: state.cash,
+    livesHp: state.livesHp,
+    maxLivesHp: state.maxLivesHp,
+    score: state.score,
+    kills: state.kills,
+    leaks: state.leaks,
+    currentWave: state.currentWave,
+    totalWaves: state.totalWaves,
+    nextWaveTimeMs: state.nextWaveTimeMs,
+    selectedSlotIndex: state.selectedSlotIndex,
+    selectedTower: selectedTower ? { ...selectedTower } : null,
+    towerCount: state.towers.length,
+    dropCount: state.drops.length,
+  };
+}
+
+interface GameStore {
+  loading: boolean;
+  error: string | null;
+  catalog: GameDataCatalog | null;
+  storyData: StoryData | null;
+  spriteManifest: SpriteManifest | null;
+  progress: PlayerProgress;
+  engineState: GameState | null;
+  hud: HudSnapshot | null;
+  showTacticalOverlay: boolean;
+  lastToast: string | null;
+  lastVictorySummary: LastVictorySummary | null;
+  initData: () => Promise<void>;
+  restartMatch: (options?: {
+    mapId?: number;
+    difficultyIndex?: number;
+    mode?: 'campaign' | 'survival';
+    sandboxUnlockAllTowers?: boolean;
+  }) => void;
+  tickFrame: (deltaMs: number) => void;
+  selectSlotAction: (slotIndex: number | null) => void;
+  buildTowerAction: (slotIndex: number, templateId: number) => GameActionResult;
+  upgradeSelectedTowerAction: () => GameActionResult;
+  sellSelectedTowerAction: () => GameActionResult;
+  collectDropAction: (dropUid: number) => GameActionResult;
+  triggerPathHintAction: (
+    pathId: string,
+    startWaypointIndex?: number,
+    startSegmentProgress?: number,
+  ) => void;
+  togglePauseAction: () => void;
+  setPausedAction: (paused: boolean) => void;
+  setSpeedAction: (speed: GameSpeed) => void;
+  callNextWaveAction: () => GameActionResult;
+  toggleSandboxTowersAction: () => void;
+  toggleTacticalOverlayAction: () => void;
+  toggleMuteAction: () => void;
+  toggleLanguageAction: () => void;
+  toggleUnlockAllCampaignsAction: () => void;
+  resetProgressAction: () => void;
+  clearToast: () => void;
+}
+
+let accumulatorMs = 0;
+let lastHudSyncElapsed = -1;
+let matchOutcomeRecorded = false;
+
+export const useGameStore = create<GameStore>((set, get) => ({
+  loading: false,
+  error: null,
+  catalog: null,
+  storyData: null,
+  spriteManifest: null,
+  progress: loadPlayerProgress(),
+  engineState: null,
+  hud: null,
+  showTacticalOverlay: false,
+  lastToast: null,
+  lastVictorySummary: null,
+
+  initData: async () => {
+    if (get().catalog || get().loading) return;
+    set({ loading: true, error: null });
+    try {
+      const [rawRes, storyRes, spriteRes] = await Promise.all([
+        fetch(resolveAssetUrl('/data/game_data.json')),
+        fetch(resolveAssetUrl('/data/story_data.json')),
+        fetch(resolveAssetUrl('/assets/sprites/manifest.json')),
+      ]);
+      if (!rawRes.ok) throw new Error(`無法載入遊戲資料（HTTP ${rawRes.status}）`);
+
+      const raw = (await rawRes.json()) as RawGameData;
+      const storyData = storyRes.ok ? ((await storyRes.json()) as StoryData) : null;
+      const rawSpriteManifest = spriteRes.ok
+        ? ((await spriteRes.json()) as SpriteManifest)
+        : null;
+      const spriteManifest = rawSpriteManifest ? normalizeSpriteManifest(rawSpriteManifest) : null;
+      const catalog = buildGameDataCatalog(raw);
+      const saved = loadPlayerProgress();
+      soundEngine.setMuted(saved.muted);
+
+      const engineState = createMatchState(catalog, {
+        mapId: 0,
+        difficultyIndex: 1,
+        sandboxUnlockAllTowers: false,
+      });
+      accumulatorMs = 0;
+      lastHudSyncElapsed = 0;
+      matchOutcomeRecorded = false;
+
+      set({
+        loading: false,
+        catalog,
+        storyData,
+        spriteManifest,
+        progress: saved,
+        engineState,
+        hud: toHudSnapshot(engineState),
+      });
+    } catch (err) {
+      set({
+        loading: false,
+        error: err instanceof Error ? err.message : '未知載入錯誤',
+      });
+    }
+  },
+
+  restartMatch: (options) => {
+    const { catalog, engineState } = get();
+    if (!catalog) return;
+    const nextState = createMatchState(catalog, {
+      mapId: options?.mapId ?? engineState?.mapId ?? 0,
+      difficultyIndex: options?.difficultyIndex ?? engineState?.difficultyIndex ?? 1,
+      mode: options?.mode ?? engineState?.mode ?? 'campaign',
+      sandboxUnlockAllTowers:
+        options?.sandboxUnlockAllTowers ?? engineState?.sandboxUnlockAllTowers ?? false,
+    });
+    accumulatorMs = 0;
+    lastHudSyncElapsed = 0;
+    matchOutcomeRecorded = false;
+    set({
+      engineState: nextState,
+      hud: toHudSnapshot(nextState),
+      lastToast: null,
+      lastVictorySummary: null,
+    });
+  },
+
+  tickFrame: (deltaMs) => {
+    const { catalog, engineState, progress } = get();
+    if (!catalog || !engineState || engineState.phase !== 'playing' || engineState.paused) {
+      return;
+    }
+
+    const clampedDelta = Math.min(deltaMs, 100);
+    accumulatorMs += clampedDelta;
+
+    let stepped = false;
+    while (accumulatorMs >= FIXED_STEP_MS) {
+      stepSimulation(engineState, catalog, FIXED_STEP_MS);
+      accumulatorMs -= FIXED_STEP_MS;
+      stepped = true;
+      if (engineState.phase !== 'playing') {
+        accumulatorMs = 0;
+        break;
+      }
+    }
+
+    // 播放積累的音效事件
+    while (engineState.soundQueue.length > 0) {
+      const snd = engineState.soundQueue.shift();
+      if (snd) soundEngine.play(snd.kind);
+    }
+
+    // 勝利時結算軍銜積分、戰役通關與 localStorage 存檔
+    let updatedProgress: PlayerProgress | null = null;
+    let victorySummary: LastVictorySummary | null = null;
+    if ((engineState.phase as GamePhase) === 'won' && !matchOutcomeRecorded) {
+      matchOutcomeRecorded = true;
+      const map = catalog.mapsById.get(engineState.mapId);
+      if (map) {
+        const earnedPoints = calculateMatchScorePoints(
+          map,
+          engineState.difficultyIndex,
+          engineState.livesHp,
+          engineState.maxLivesHp,
+          engineState.kills,
+        );
+        const prevRank = getPlayerRankProgress(catalog, progress.totalPoints).current;
+        const nextTotal = progress.totalPoints + earnedPoints;
+        const nextRank = getPlayerRankProgress(catalog, nextTotal).current;
+
+        const prevRec = progress.completedMaps[map.numeric_id];
+        const hpPct =
+          engineState.maxLivesHp > 0
+            ? Math.round((engineState.livesHp / engineState.maxLivesHp) * 100)
+            : 0;
+
+        const nextCompleted = {
+          ...progress.completedMaps,
+          [map.numeric_id]: {
+            bestScore: Math.max(prevRec?.bestScore ?? 0, engineState.score),
+            bestHpPct: Math.max(prevRec?.bestHpPct ?? 0, hpPct),
+            bestDifficulty: Math.max(prevRec?.bestDifficulty ?? 0, engineState.difficultyIndex),
+            clears: (prevRec?.clears ?? 0) + 1,
+          },
+        };
+
+        let completedCampaignId: number | null = null;
+        catalog.raw.economy_and_rules.campaign_sequences.forEach((seq, idx) => {
+          const lastMapId = seq.map_ids[seq.map_ids.length - 1];
+          if (lastMapId === map.numeric_id) {
+            completedCampaignId = idx;
+          }
+        });
+
+        updatedProgress = {
+          ...progress,
+          totalPoints: nextTotal,
+          completedMaps: nextCompleted,
+        };
+        savePlayerProgress(updatedProgress);
+
+        victorySummary = {
+          earnedPoints,
+          promotedToRankId: nextRank.id > prevRank.id ? nextRank.id : null,
+          completedCampaignId,
+        };
+      }
+    }
+
+    if (
+      stepped &&
+      (engineState.phase !== 'playing' || engineState.elapsedMs - lastHudSyncElapsed >= 100)
+    ) {
+      lastHudSyncElapsed = engineState.elapsedMs;
+      set({
+        hud: toHudSnapshot(engineState),
+        ...(updatedProgress ? { progress: updatedProgress } : {}),
+        ...(victorySummary ? { lastVictorySummary: victorySummary } : {}),
+      });
+    }
+  },
+
+  selectSlotAction: (slotIndex) => {
+    const { engineState } = get();
+    if (!engineState) return;
+    selectSlot(engineState, slotIndex);
+    set({ hud: toHudSnapshot(engineState) });
+  },
+
+  buildTowerAction: (slotIndex, templateId) => {
+    const { catalog, engineState } = get();
+    if (!catalog || !engineState) return { ok: false, reason: '引擎尚未就緒' };
+    const res = buildTower(engineState, catalog, slotIndex, templateId);
+    while (engineState.soundQueue.length > 0) {
+      const snd = engineState.soundQueue.shift();
+      if (snd) soundEngine.play(snd.kind);
+    }
+    set({
+      hud: toHudSnapshot(engineState),
+      lastToast: res.ok ? null : res.reason,
+    });
+    return res;
+  },
+
+  upgradeSelectedTowerAction: () => {
+    const { catalog, engineState } = get();
+    if (!catalog || !engineState || engineState.selectedSlotIndex === null) {
+      return { ok: false, reason: '請先選擇一座砲塔' };
+    }
+    const res = upgradeTower(engineState, catalog, engineState.selectedSlotIndex);
+    while (engineState.soundQueue.length > 0) {
+      const snd = engineState.soundQueue.shift();
+      if (snd) soundEngine.play(snd.kind);
+    }
+    set({
+      hud: toHudSnapshot(engineState),
+      lastToast: res.ok ? null : res.reason,
+    });
+    return res;
+  },
+
+  sellSelectedTowerAction: () => {
+    const { catalog, engineState } = get();
+    if (!catalog || !engineState || engineState.selectedSlotIndex === null) {
+      return { ok: false, reason: '請先選擇一座砲塔' };
+    }
+    const res = sellTower(engineState, catalog, engineState.selectedSlotIndex);
+    while (engineState.soundQueue.length > 0) {
+      const snd = engineState.soundQueue.shift();
+      if (snd) soundEngine.play(snd.kind);
+    }
+    set({
+      hud: toHudSnapshot(engineState),
+      lastToast: res.ok ? null : res.reason,
+    });
+    return res;
+  },
+
+  collectDropAction: (dropUid) => {
+    const { catalog, engineState } = get();
+    if (!catalog || !engineState) return { ok: false, reason: '引擎尚未就緒' };
+    const res = collectMapDrop(engineState, catalog, dropUid);
+    while (engineState.soundQueue.length > 0) {
+      const snd = engineState.soundQueue.shift();
+      if (snd) soundEngine.play(snd.kind);
+    }
+    set({
+      hud: toHudSnapshot(engineState),
+      lastToast: res.ok ? res.message ?? null : res.reason,
+    });
+    return res;
+  },
+
+  triggerPathHintAction: (pathId, startWaypointIndex = 0, startSegmentProgress = 0) => {
+    const { engineState } = get();
+    if (!engineState) return;
+    triggerPathHint(engineState, pathId, startWaypointIndex, startSegmentProgress);
+  },
+
+  togglePauseAction: () => {
+    const { engineState } = get();
+    if (!engineState) return;
+    setPaused(engineState, !engineState.paused);
+    set({ hud: toHudSnapshot(engineState) });
+  },
+
+  setPausedAction: (paused) => {
+    const { engineState } = get();
+    if (!engineState || engineState.paused === paused) return;
+    setPaused(engineState, paused);
+    set({ hud: toHudSnapshot(engineState) });
+  },
+
+  setSpeedAction: (speed) => {
+    const { engineState } = get();
+    if (!engineState) return;
+    setGameSpeed(engineState, speed);
+    set({ hud: toHudSnapshot(engineState) });
+  },
+
+  callNextWaveAction: () => {
+    const { engineState } = get();
+    if (!engineState) return { ok: false, reason: '引擎尚未就緒' };
+    const res = callNextWaveEarly(engineState);
+    set({
+      hud: toHudSnapshot(engineState),
+      lastToast: res.ok ? null : res.reason,
+    });
+    return res;
+  },
+
+  toggleSandboxTowersAction: () => {
+    const { engineState } = get();
+    if (!engineState) return;
+    setSandboxUnlockAllTowers(engineState, !engineState.sandboxUnlockAllTowers);
+    set({ hud: toHudSnapshot(engineState) });
+  },
+
+  toggleTacticalOverlayAction: () => {
+    set((s) => ({ showTacticalOverlay: !s.showTacticalOverlay }));
+  },
+
+  toggleMuteAction: () => {
+    const next = { ...get().progress, muted: !get().progress.muted };
+    soundEngine.setMuted(next.muted);
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleLanguageAction: () => {
+    const nextLang: 'zh' | 'en' = get().progress.language === 'zh' ? 'en' : 'zh';
+    const next: PlayerProgress = { ...get().progress, language: nextLang };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleUnlockAllCampaignsAction: () => {
+    const next = {
+      ...get().progress,
+      unlockedAllCampaigns: !get().progress.unlockedAllCampaigns,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  resetProgressAction: () => {
+    const fresh = createDefaultProgress();
+    soundEngine.setMuted(fresh.muted);
+    savePlayerProgress(fresh);
+    set({ progress: fresh });
+  },
+
+  clearToast: () => set({ lastToast: null }),
+}));
+
+export function getSelectedTowerDetails(
+  catalog: GameDataCatalog | null,
+  map: MapTemplate | undefined,
+  hud: HudSnapshot | null,
+): {
+  tower: TowerInstance;
+  template: TowerTemplate;
+  upgradeCost: number | null;
+  sellRefund: number;
+} | null {
+  if (!catalog || !hud?.selectedTower) return null;
+  const template = catalog.towersById.get(hud.selectedTower.templateId);
+  if (!template) return null;
+  const ratio = map?.sell_refund_ratio ?? catalog.raw.economy_and_rules.sell_refund_ratio ?? 0.8;
+  return {
+    tower: hud.selectedTower,
+    template,
+    upgradeCost: getTowerUpgradeCost(template, hud.selectedTower.levelIndex),
+    sellRefund: getTowerSellRefund(hud.selectedTower.investedCost, ratio),
+  };
+}
