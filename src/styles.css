@@ -12,11 +12,29 @@
   --accent-green: #22c55e;
   --accent-gold: #facc15;
   --accent-red: #ef4444;
+  --target-size: 24px;
   font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+@media (pointer: coarse) {
+  :root {
+    --target-size: 44px;
+  }
 }
 
 * {
   box-sizing: border-box;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
 }
 
 html,
@@ -27,6 +45,22 @@ body,
   min-block-size: 100dvh;
   background: radial-gradient(circle at top, #131d33 0%, var(--bg-page) 68%);
   color: var(--text-primary);
+  overflow-wrap: break-word;
+}
+
+:where(
+  .btn-control,
+  .btn-primary,
+  .btn-danger,
+  .btn-ghost-sm,
+  .btn-inline-wave,
+  .btn-camera,
+  .filter-chip,
+  .wiki-tab,
+  select
+) {
+  min-block-size: var(--target-size);
+  min-inline-size: var(--target-size);
 }
 
 .sr-only {
@@ -240,6 +274,7 @@ body,
 }
 
 .board-stage {
+  position: relative;
   display: grid;
   place-items: center;
   padding: 0.35rem;
@@ -248,6 +283,7 @@ body,
   border-radius: 0.85rem;
   min-block-size: 0;
   min-inline-size: 0;
+  overflow: clip;
 }
 
 .board-frame {
@@ -255,12 +291,66 @@ body,
   overflow: clip;
   border: 1px solid rgba(148, 163, 184, 0.28);
   box-shadow: 0 20px 45px rgba(0, 0, 0, 0.55);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
 
 .battlefield-canvas {
   display: block;
   inline-size: 100%;
   block-size: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.camera-controls {
+  position: absolute;
+  inset-block-end: max(0.55rem, env(safe-area-inset-bottom, 0px));
+  inset-inline-start: max(0.55rem, env(safe-area-inset-left, 0px));
+  z-index: 15;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background: rgba(10, 16, 28, 0.78);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(8px);
+}
+
+.btn-camera {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.28rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.btn-camera:hover:not(:disabled) {
+  background: rgba(148, 163, 184, 0.18);
+}
+
+.btn-camera:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.btn-camera-reset.is-zoomed {
+  background: rgba(56, 189, 248, 0.2);
+  border-color: rgba(56, 189, 248, 0.5);
+  color: #bae6fd;
 }
 
 .inspector-panel {
@@ -342,6 +432,7 @@ kbd {
 }
 
 .tower-build-card {
+  flex: 0 0 auto;
   text-align: start;
   padding: 0.7rem;
   border-radius: 0.7rem;
@@ -816,15 +907,17 @@ dialog::backdrop {
 .wiki-list {
   display: flex;
   flex-direction: column;
-  gap: 0.38rem;
+  gap: 0.42rem;
   max-block-size: 52dvh;
   overflow-y: auto;
   scrollbar-gutter: stable;
+  padding-inline-end: 0.2rem;
 }
 
 .wiki-list-item {
+  flex: 0 0 auto;
   text-align: start;
-  padding: 0.55rem 0.7rem;
+  padding: 0.62rem 0.78rem;
   border-radius: 0.6rem;
   border: 1px solid var(--border-subtle);
   background: var(--bg-card);
@@ -832,7 +925,8 @@ dialog::backdrop {
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.28rem;
+  line-height: 1.35;
 }
 
 .wiki-list-item.is-selected {
@@ -1122,10 +1216,11 @@ dialog::backdrop {
 .campaign-map-list {
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
-  max-block-size: 56dvh;
+  gap: 0.45rem;
+  max-block-size: min(58dvh, 34rem);
   overflow-y: auto;
   scrollbar-gutter: stable;
+  padding-inline-end: 0.2rem;
 }
 
 .wiki-list-item.is-locked {
@@ -1260,49 +1355,51 @@ dialog::backdrop {
 .tower-build-list.is-compact-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.4rem;
-  max-block-size: min(26rem, 52dvh);
+  grid-auto-rows: max-content;
+  align-content: start;
+  gap: 0.48rem;
+  max-block-size: min(28rem, 56dvh);
   overflow-y: auto;
   scrollbar-gutter: stable;
-  padding-inline-end: 0.15rem;
+  padding-inline-end: 0.2rem;
 }
 
 .tower-build-card.is-compact {
-  padding: 0.45rem 0.5rem;
-  gap: 0.2rem;
+  padding: 0.52rem 0.58rem;
+  gap: 0.28rem;
 }
 
 .tower-build-card.is-compact .tower-card-head {
-  gap: 0.25rem;
+  gap: 0.3rem;
 }
 
 .tower-build-card.is-compact .build-tower-icon {
-  inline-size: 22px;
-  block-size: 22px;
+  inline-size: 24px;
+  block-size: 24px;
 }
 
 .tower-build-card.is-compact .hotkey-badge {
-  inline-size: 1.05rem;
-  block-size: 1.05rem;
-  margin-inline-end: 0.15rem;
-  font-size: 0.68rem;
+  inline-size: 1.15rem;
+  block-size: 1.15rem;
+  margin-inline-end: 0.1rem;
+  font-size: 0.7rem;
 }
 
 .tower-build-card.is-compact .tower-name-block {
-  font-size: 0.76rem;
-  line-height: 1.15;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 0.8rem;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: break-word;
 }
 
 .tower-build-card.is-compact .cost-badge {
-  font-size: 0.76rem;
+  font-size: 0.8rem;
+  flex-shrink: 0;
 }
 
 .tower-build-card.is-compact .tower-card-stats {
-  font-size: 0.68rem;
-  gap: 0.3rem;
+  font-size: 0.7rem;
+  gap: 0.25rem 0.4rem;
 }
 
 /* === 遊戲內暫停選單 (In-Game Menu Dialog) === */
@@ -1439,4 +1536,530 @@ dialog::backdrop {
 .audio-range-input:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+
+/* === 選單內新增難度切換列與上下文關閉列 === */
+.menu-difficulty-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  padding: 0.5rem 0.7rem;
+  border-radius: 0.55rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.82rem;
+}
+
+.context-head-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.btn-close-context {
+  padding: 0.28rem 0.5rem;
+}
+
+.sheet-handle-row {
+  display: flex;
+  justify-content: center;
+  padding-block: 0.1rem 0.2rem;
+}
+
+.sheet-handle {
+  inline-size: 2.5rem;
+  block-size: 0.24rem;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.45);
+}
+
+/* === 觸控裝置最佳化（WCAG 2.5.5 至少 44×44px） === */
+@media (pointer: coarse) {
+  .hotkey-badge,
+  .shortcut-grid {
+    display: none;
+  }
+
+  .btn-control,
+  .btn-primary,
+  .btn-danger,
+  .btn-inline-wave,
+  .btn-close-context,
+  .btn-camera,
+  .tower-build-card {
+    min-block-size: 44px;
+  }
+
+  .btn-control,
+  .btn-camera {
+    min-inline-size: 44px;
+  }
+}
+
+/* === 第一階段：全螢幕模式與 CSS 劇院降級模式 === */
+.app-shell.is-fullscreen {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  block-size: 100dvh;
+  max-inline-size: none;
+  margin: 0;
+  padding: 0;
+  gap: 0;
+  overflow: clip;
+  background: radial-gradient(circle at center, #121c30 0%, var(--bg-page) 75%);
+}
+
+.app-shell.is-theater-mode {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+}
+
+.app-shell.is-fullscreen .top-bar {
+  position: absolute;
+  inset-block-start: max(0.5rem, env(safe-area-inset-top, 0px));
+  inset-inline-start: max(0.6rem, env(safe-area-inset-left, 0px));
+  inset-inline-end: max(0.6rem, env(safe-area-inset-right, 0px));
+  z-index: 25;
+  padding: 0.36rem 0.6rem;
+  gap: 0.4rem 0.55rem;
+  background: rgba(10, 16, 28, 0.8);
+  border-color: rgba(148, 163, 184, 0.25);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.app-shell.is-fullscreen .top-bar-brand,
+.app-shell.is-fullscreen .metric-kills,
+.app-shell.is-fullscreen .control-secondary {
+  display: none;
+}
+
+.app-shell.is-fullscreen .metric-pill {
+  padding: 0.3rem 0.55rem;
+  font-size: 0.82rem;
+  background: rgba(22, 32, 51, 0.82);
+}
+
+.app-shell.is-fullscreen .hp-bar-track {
+  inline-size: 4.2rem;
+}
+
+.app-shell.is-fullscreen .btn-control {
+  padding: 0.34rem 0.55rem;
+  font-size: 0.78rem;
+  background: rgba(22, 32, 51, 0.84);
+}
+
+.app-shell.is-fullscreen .main-workspace {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.app-shell.is-fullscreen .board-stage {
+  inline-size: 100%;
+  block-size: 100%;
+  padding-block-start: calc(3.5rem + env(safe-area-inset-top, 0px));
+  padding-block-end: max(0.55rem, env(safe-area-inset-bottom, 0px));
+  padding-inline-start: max(0.55rem, env(safe-area-inset-left, 0px));
+  padding-inline-end: max(0.55rem, env(safe-area-inset-right, 0px));
+  background: transparent;
+  border: none;
+  border-radius: 0;
+}
+
+.app-shell.is-fullscreen .inspector-panel.is-fullscreen-overlay {
+  position: absolute;
+  inset-block-end: max(0.75rem, env(safe-area-inset-bottom, 0px));
+  inset-inline-end: max(0.75rem, env(safe-area-inset-right, 0px));
+  z-index: 30;
+  inline-size: min(23rem, calc(100vw - 1.5rem));
+  max-block-size: calc(100dvh - 5.2rem - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  pointer-events: none;
+}
+
+.app-shell.is-fullscreen .inspector-panel.is-fullscreen-overlay > * {
+  pointer-events: auto;
+}
+
+.app-shell.is-fullscreen .inspector-panel.is-fullscreen-overlay .panel-card {
+  background: rgba(14, 21, 36, 0.88);
+  border-color: rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62);
+}
+
+.app-shell.is-fullscreen .inspector-panel.is-fullscreen-overlay.no-selection {
+  inline-size: auto;
+  max-inline-size: min(26rem, calc(100vw - 10rem));
+}
+
+.wave-preview-card.is-slim-wave-bar {
+  padding: 0.42rem 0.68rem;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.wave-preview-card.is-slim-wave-bar .panel-subtitle {
+  font-size: 0.78rem;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.wave-preview-card.is-slim-wave-bar .wave-enemy-list {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  gap: 0.35rem;
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.wave-preview-card.is-slim-wave-bar .wave-enemy-chip {
+  flex: none;
+  padding: 0.24rem 0.48rem;
+  font-size: 0.74rem;
+  gap: 0.32rem;
+}
+
+.wave-preview-card.is-slim-wave-bar .enemy-hp {
+  display: none;
+}
+
+/* === 第三階段：手機與平板直向響應式排版（Bottom Sheet） === */
+@media (max-width: 900px) and (min-height: 521px), (max-width: 900px) and (orientation: portrait) {
+  .app-shell:not(.is-fullscreen) {
+    position: relative;
+    block-size: 100dvh;
+    overflow: clip;
+    padding-block-start: max(0.32rem, env(safe-area-inset-top, 0px));
+    padding-block-end: 0;
+    padding-inline-start: max(0.35rem, env(safe-area-inset-left, 0px));
+    padding-inline-end: max(0.35rem, env(safe-area-inset-right, 0px));
+    gap: 0.35rem;
+  }
+
+  .top-bar-brand,
+  .metric-kills,
+  .control-secondary {
+    display: none;
+  }
+
+  .top-bar {
+    padding: 0.34rem 0.48rem;
+    gap: 0.32rem 0.4rem;
+    border-radius: 0.7rem;
+  }
+
+  .hud-metrics {
+    gap: 0.3rem;
+    min-inline-size: 0;
+    flex: 1 1 auto;
+  }
+
+  .metric-pill {
+    padding: 0.26rem 0.48rem;
+    font-size: 0.78rem;
+    gap: 0.3rem;
+  }
+
+  .hp-bar-track {
+    inline-size: 3.4rem;
+  }
+
+  .btn-inline-wave {
+    padding: 0.16rem 0.42rem;
+    font-size: 0.72rem;
+  }
+
+  .top-bar-controls {
+    gap: 0.28rem;
+  }
+
+  .btn-control {
+    padding: 0.34rem 0.5rem;
+    font-size: 0.76rem;
+  }
+
+  .app-shell:not(.is-fullscreen) .main-workspace {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 1fr) calc(3.2rem + env(safe-area-inset-bottom, 0px));
+    gap: 0.35rem;
+    min-block-size: 0;
+  }
+
+  .app-shell:not(.is-fullscreen) .board-stage {
+    padding: 0.25rem;
+    border-radius: 0.7rem;
+  }
+
+  /* 直向行動／平板將縮放控制放於畫布右上角，避免被底部抽屜遮擋 */
+  .app-shell .camera-controls {
+    inset-block-start: 0.45rem;
+    inset-block-end: auto;
+    inset-inline-start: auto;
+    inset-inline-end: 0.45rem;
+  }
+
+  .app-shell.is-fullscreen .camera-controls {
+    inset-block-start: calc(3.85rem + env(safe-area-inset-top, 0px));
+    inset-block-end: auto;
+    inset-inline-start: auto;
+    inset-inline-end: max(0.5rem, env(safe-area-inset-right, 0px));
+  }
+
+  .app-shell .inspector-panel.is-compact-viewport.no-selection {
+    position: static;
+    inline-size: 100%;
+    max-inline-size: none;
+    overflow: visible;
+    padding-block-end: max(0.35rem, env(safe-area-inset-bottom, 0px));
+    pointer-events: auto;
+  }
+
+  .app-shell.is-fullscreen .inspector-panel.is-compact-viewport.no-selection {
+    position: absolute;
+    inset-block-end: max(0.45rem, env(safe-area-inset-bottom, 0px));
+    inset-inline-start: max(0.45rem, env(safe-area-inset-left, 0px));
+    inset-inline-end: max(0.45rem, env(safe-area-inset-right, 0px));
+    max-inline-size: none;
+    padding-block-end: 0;
+  }
+
+  /* 行動版底部抽屜（Bottom Sheet） */
+  .app-shell .inspector-panel.is-compact-viewport.has-selection {
+    position: absolute;
+    inset-block-start: auto;
+    inset-block-end: 0;
+    inset-inline: 0;
+    z-index: 35;
+    inline-size: 100%;
+    max-inline-size: none;
+    max-block-size: min(56dvh, 27rem);
+    overflow-y: auto;
+    padding: 0;
+    pointer-events: auto;
+    animation: sheet-slide-up 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .app-shell .inspector-panel.is-compact-viewport.has-selection .context-action-card {
+    border-radius: 1rem 1rem 0 0;
+    border-inline: none;
+    border-block-end: none;
+    padding: 0.5rem max(0.85rem, env(safe-area-inset-right, 0px))
+      max(0.85rem, env(safe-area-inset-bottom, 0px))
+      max(0.85rem, env(safe-area-inset-left, 0px));
+    background: rgba(14, 21, 36, 0.94);
+    backdrop-filter: blur(14px);
+    box-shadow: 0 -14px 36px rgba(0, 0, 0, 0.65);
+  }
+
+  .app-shell .inspector-panel.is-compact-viewport.has-selection .tower-build-list.is-compact-grid {
+    max-block-size: min(34dvh, 17rem);
+    gap: 0.45rem;
+  }
+
+  .app-shell .inspector-panel.is-compact-viewport.has-selection .tower-build-card {
+    min-block-size: 48px;
+    padding: 0.55rem 0.6rem;
+  }
+
+  .app-shell .inspector-panel.is-compact-viewport.has-selection .tower-action-row .btn-primary,
+  .app-shell .inspector-panel.is-compact-viewport.has-selection .tower-action-row .btn-danger {
+    min-block-size: 46px;
+    font-size: 0.86rem;
+  }
+
+  .app-shell.is-fullscreen .board-stage {
+    padding-block-start: calc(3.6rem + env(safe-area-inset-top, 0px));
+    padding-block-end: calc(3.2rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+@media (max-width: 640px) {
+  .control-audio,
+  .control-audio-settings,
+  .top-bar .control-label {
+    display: none;
+  }
+
+  .top-bar .btn-control {
+    padding: 0.34rem 0.46rem;
+  }
+}
+
+@keyframes sheet-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(1.25rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === 第三階段：手機橫向（左右雙側半透明浮動欄 + 中間滿高戰場） === */
+@media (orientation: landscape) and (max-height: 520px) {
+  .app-shell,
+  .app-shell:not(.is-fullscreen),
+  .app-shell.is-fullscreen {
+    position: relative;
+    display: block;
+    block-size: 100dvh;
+    inline-size: 100%;
+    max-inline-size: none;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    overflow: clip;
+  }
+
+  .app-shell .top-bar,
+  .app-shell.is-fullscreen .top-bar {
+    display: contents;
+  }
+
+  .app-shell .top-bar-brand,
+  .app-shell .metric-kills,
+  .app-shell .control-secondary,
+  .app-shell .control-audio-settings,
+  .app-shell .top-bar .control-label {
+    display: none;
+  }
+
+  .app-shell .hud-metrics {
+    position: absolute;
+    inset-block-start: max(0.4rem, env(safe-area-inset-top, 0px));
+    inset-inline-start: max(0.4rem, env(safe-area-inset-left, 0px));
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.3rem;
+    inline-size: 8.1rem;
+  }
+
+  .app-shell .hud-metrics .metric-pill {
+    padding: 0.28rem 0.45rem;
+    font-size: 0.74rem;
+    flex-wrap: wrap;
+    background: rgba(12, 19, 34, 0.82);
+    border-color: rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(10px);
+  }
+
+  .app-shell .hud-metrics .hp-bar-track {
+    inline-size: 4.4rem;
+  }
+
+  .app-shell .hud-metrics .btn-inline-wave {
+    margin-inline-start: 0;
+    inline-size: 100%;
+    text-align: center;
+    padding: 0.2rem 0.35rem;
+  }
+
+  .app-shell .top-bar-controls {
+    position: absolute;
+    inset-block-start: max(0.4rem, env(safe-area-inset-top, 0px));
+    inset-inline-end: max(0.4rem, env(safe-area-inset-right, 0px));
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.3rem;
+  }
+
+  .app-shell .top-bar-controls .control-audio {
+    display: inline-flex;
+  }
+
+  .app-shell .top-bar-controls .btn-control {
+    justify-content: center;
+    padding: 0.36rem 0.5rem;
+    min-inline-size: 44px;
+    min-block-size: 40px;
+    background: rgba(12, 19, 34, 0.84);
+    border-color: rgba(148, 163, 184, 0.28);
+    backdrop-filter: blur(10px);
+  }
+
+  .app-shell .main-workspace,
+  .app-shell:not(.is-fullscreen) .main-workspace,
+  .app-shell.is-fullscreen .main-workspace {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  .app-shell .board-stage,
+  .app-shell:not(.is-fullscreen) .board-stage,
+  .app-shell.is-fullscreen .board-stage {
+    inline-size: 100%;
+    block-size: 100%;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    padding-block-start: max(0.25rem, env(safe-area-inset-top, 0px));
+    padding-block-end: max(0.25rem, env(safe-area-inset-bottom, 0px));
+    padding-inline-start: calc(8.7rem + env(safe-area-inset-left, 0px));
+    padding-inline-end: calc(3.8rem + env(safe-area-inset-right, 0px));
+  }
+
+  .app-shell .camera-controls,
+  .app-shell.is-fullscreen .camera-controls {
+    inset-block-start: auto;
+    inset-block-end: max(0.4rem, env(safe-area-inset-bottom, 0px));
+    inset-inline-start: max(0.4rem, env(safe-area-inset-left, 0px));
+    inset-inline-end: auto;
+  }
+
+  .app-shell .inspector-panel.is-landscape-compact.no-selection {
+    position: absolute;
+    inset-block-start: max(0.4rem, env(safe-area-inset-top, 0px));
+    inset-inline-start: 50%;
+    inset-inline-end: auto;
+    inset-block-end: auto;
+    transform: translateX(-50%);
+    inline-size: auto;
+    max-inline-size: 50vw;
+    z-index: 28;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  /* 橫向情境面板靠在右側控制欄內側，不遮擋暫停／倍速／全螢幕／選單按鈕 */
+  .app-shell .inspector-panel.is-landscape-compact.has-selection {
+    position: absolute;
+    inset-block-start: max(0.35rem, env(safe-area-inset-top, 0px));
+    inset-block-end: max(0.35rem, env(safe-area-inset-bottom, 0px));
+    inset-inline-start: auto;
+    inset-inline-end: calc(3.6rem + env(safe-area-inset-right, 0px));
+    z-index: 36;
+    inline-size: min(15.5rem, 42vw);
+    max-block-size: calc(100dvh - 0.7rem);
+    overflow-y: auto;
+    animation: none;
+  }
+
+  .app-shell .inspector-panel.is-landscape-compact.has-selection .context-action-card {
+    border-radius: 0.85rem;
+    border: 1px solid rgba(148, 163, 184, 0.3);
+    padding: 0.6rem 0.68rem;
+    background: rgba(14, 21, 36, 0.92);
+    backdrop-filter: blur(12px);
+  }
+
+  .app-shell .inspector-panel.is-landscape-compact.has-selection .tower-build-list.is-compact-grid {
+    grid-template-columns: 1fr;
+    max-block-size: none;
+  }
 }

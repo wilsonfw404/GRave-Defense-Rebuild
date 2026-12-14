@@ -25,8 +25,8 @@ const SLIDERS: SliderConfig[] = [
     key: 'bgmVolume',
     labelZh: '背景音樂 (BGM)',
     labelEn: 'Background Music',
-    descZh: '戰場音樂 (level_bg) 與選單音樂 (menu_sound)',
-    descEn: 'Battleground and menu looping background music',
+    descZh: '戰場循環背景音樂 (level_bg)',
+    descEn: 'Battleground looping background music',
   },
   {
     key: 'sfxVolume',

@@ -6,7 +6,9 @@ import {
   Languages,
   Layers,
   Map as MapIcon,
+  Maximize2,
   Menu,
+  Minimize2,
   Pause,
   Play,
   RotateCcw,
@@ -27,12 +29,16 @@ function formatSec(ms: number): string {
 }
 
 export function TopBar({
+  isFullscreen,
+  onToggleFullscreen,
   onOpenHelp,
   onOpenWiki,
   onOpenCampaign,
   onOpenMenu,
   onOpenAudio,
 }: {
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
   onOpenHelp: () => void;
   onOpenWiki: () => void;
   onOpenCampaign: () => void;
@@ -92,7 +98,7 @@ export function TopBar({
 
       <div className="hud-metrics">
         <div className="metric-pill metric-hp" title="基地總血量池（漏怪將扣除怪物剩餘 HP）">
-          <Shield size={16} />
+          <Shield size={16} aria-hidden="true" />
           <div className="metric-hp-col">
             <span className="metric-value">
               {Math.ceil(hud.livesHp)} / {hud.maxLivesHp}
@@ -111,16 +117,16 @@ export function TopBar({
         </div>
 
         <div className="metric-pill metric-cash" title="可用金幣">
-          <Coins size={16} />
+          <Coins size={16} aria-hidden="true" />
           <span className="metric-value">${hud.cash}</span>
         </div>
 
-        <div className="metric-pill" title="目前波次與下一波倒數">
-          <Waves size={16} />
+        <div className="metric-pill metric-wave" title="目前波次與下一波倒數">
+          <Waves size={16} aria-hidden="true" />
           <span className="metric-value">
             {hud.mode === 'survival'
-              ? `Survival #${hud.survivalCycle + 1} · W${hud.currentWave}`
-              : `Wave ${hud.currentWave}/${hud.totalWaves}`}
+              ? `S#${hud.survivalCycle + 1} · W${hud.currentWave}`
+              : `W${hud.currentWave}/${hud.totalWaves}`}
           </span>
           {nextWaveEtaMs !== null && nextWaveEtaMs > 100 && hud.phase === 'playing' && (
             <button
@@ -134,8 +140,8 @@ export function TopBar({
           )}
         </div>
 
-        <div className="metric-pill" title="擊殺數 / 漏怪數">
-          <Skull size={16} />
+        <div className="metric-pill metric-kills" title="擊殺數 / 漏怪數">
+          <Skull size={16} aria-hidden="true" />
           <span className="metric-value">
             {hud.kills} <span className="muted-sep">/ 漏 {hud.leaks}</span>
           </span>
@@ -145,15 +151,15 @@ export function TopBar({
       <div className="top-bar-controls">
         <button
           type="button"
-          className="btn-control is-accent"
+          className="btn-control is-accent control-secondary"
           onClick={onOpenCampaign}
           title="選擇全部 44 張戰役地圖與閱讀劇情簡報（快捷鍵 C）"
         >
-          <MapIcon size={15} />
+          <MapIcon size={15} aria-hidden="true" />
           <span>戰役地圖</span>
         </button>
 
-        <label className="difficulty-select-wrap">
+        <label className="difficulty-select-wrap control-secondary">
           <span className="sr-only">難度</span>
           <select
             className="difficulty-select"
@@ -171,7 +177,7 @@ export function TopBar({
 
         <button
           type="button"
-          className={`btn-control ${hud.mode === 'survival' ? 'is-active' : ''}`}
+          className={`btn-control control-secondary ${hud.mode === 'survival' ? 'is-active' : ''}`}
           onClick={() =>
             restartMatch({ mode: hud.mode === 'survival' ? 'campaign' : 'survival' })
           }
@@ -182,112 +188,134 @@ export function TopBar({
 
         <button
           type="button"
-          className={`btn-control ${hud.paused ? 'is-active' : ''}`}
+          className={`btn-control control-core ${hud.paused ? 'is-active' : ''}`}
           onClick={togglePauseAction}
           title="暫停 / 繼續（空白鍵）"
+          aria-label={hud.paused ? '繼續遊戲' : '暫停遊戲'}
         >
-          {hud.paused ? <Play size={15} /> : <Pause size={15} />}
-          <span>{hud.paused ? '繼續' : '暫停'}</span>
+          {hud.paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+          <span className="control-label">{hud.paused ? '繼續' : '暫停'}</span>
         </button>
 
         <button
           type="button"
-          className={`btn-control ${hud.gameSpeed > 1 ? 'is-active' : ''}`}
+          className={`btn-control control-core ${hud.gameSpeed > 1 ? 'is-active' : ''}`}
           onClick={() =>
             setSpeedAction(hud.gameSpeed === 1 ? 2 : hud.gameSpeed === 2 ? 3 : 1)
           }
           title="切換 1x / 2x / 3x 模擬速度"
+          aria-label={`模擬速度 ${hud.gameSpeed}x，點擊切換`}
         >
-          <FastForward size={15} />
+          <FastForward size={15} aria-hidden="true" />
           <span>{hud.gameSpeed}x</span>
         </button>
 
         <button
           type="button"
-          className={`btn-control ${showTacticalOverlay ? 'is-active' : ''}`}
+          className={`btn-control control-secondary ${showTacticalOverlay ? 'is-active' : ''}`}
           onClick={toggleTacticalOverlayAction}
           title="顯示 / 隱藏路徑與建築格導引"
         >
-          <Layers size={15} />
+          <Layers size={15} aria-hidden="true" />
           <span>導引</span>
         </button>
 
         <button
           type="button"
-          className={`btn-control ${hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
+          className={`btn-control control-secondary ${hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
           onClick={toggleSandboxTowersAction}
           title="開啟後可於目前關卡自由建造全部 18 種砲塔"
         >
-          <Sparkles size={15} />
+          <Sparkles size={15} aria-hidden="true" />
           <span>{hud.sandboxUnlockAllTowers ? '全塔已開' : '全塔沙盒'}</span>
         </button>
 
         <button
           type="button"
-          className="btn-control"
+          className="btn-control control-secondary"
           onClick={() => restartMatch()}
           title="重新開始此關卡"
+          aria-label="重新開始此關卡"
         >
-          <RotateCcw size={15} />
+          <RotateCcw size={15} aria-hidden="true" />
         </button>
 
         <button
           type="button"
-          className="btn-control"
+          className="btn-control control-audio"
           onClick={toggleMuteAction}
           title={progress.muted ? '開啟音效' : '靜音'}
+          aria-label={progress.muted ? '開啟音效' : '靜音'}
         >
-          {progress.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+          {progress.muted ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
         </button>
 
         <button
           type="button"
-          className="btn-control"
+          className="btn-control control-audio-settings"
           onClick={onOpenAudio}
           title="調整背景音樂、砲塔、怪物與介面音量"
           aria-label="音量設定"
         >
-          <SlidersHorizontal size={15} />
-          <span>音量</span>
+          <SlidersHorizontal size={15} aria-hidden="true" />
+          <span className="control-label">音量</span>
         </button>
 
         <button
           type="button"
-          className="btn-control"
+          className="btn-control control-secondary"
           onClick={toggleLanguageAction}
           title="切換劇情顯示語言（繁簡中文 / English）"
+          aria-label="切換顯示語言"
         >
-          <Languages size={15} />
+          <Languages size={15} aria-hidden="true" />
           <span>{progress.language === 'zh' ? '中' : 'EN'}</span>
         </button>
 
         <button
           type="button"
-          className="btn-control"
+          className="btn-control control-secondary"
           onClick={onOpenWiki}
           title="開啟全物件百科圖鑑（快捷鍵 W）"
         >
-          <BookOpen size={15} />
+          <BookOpen size={15} aria-hidden="true" />
           <span>圖鑑 Wiki</span>
         </button>
 
         <button
           type="button"
-          className="btn-control"
+          className="btn-control control-secondary"
           onClick={onOpenHelp}
           title="檢視遊戲規則與快捷鍵"
+          aria-label="遊戲規則與快捷鍵"
         >
-          <HelpCircle size={15} />
+          <HelpCircle size={15} aria-hidden="true" />
         </button>
 
         <button
           type="button"
-          className="btn-control"
+          className={`btn-control control-core ${isFullscreen ? 'is-active' : ''}`}
+          onClick={onToggleFullscreen}
+          title={isFullscreen ? '退出全螢幕（快捷鍵 F）' : '進入全螢幕模式（快捷鍵 F）'}
+          aria-label={isFullscreen ? '退出全螢幕' : '進入全螢幕'}
+        >
+          {isFullscreen ? (
+            <Minimize2 size={15} aria-hidden="true" />
+          ) : (
+            <Maximize2 size={15} aria-hidden="true" />
+          )}
+          <span className="control-label">{isFullscreen ? '退出全螢幕' : '全螢幕'}</span>
+        </button>
+
+        <button
+          type="button"
+          className="btn-control control-core"
           onClick={onOpenMenu}
           title="開啟遊戲內暫停選單（快捷鍵 M / Esc）"
+          aria-label="開啟選單"
         >
-          <Menu size={15} />
-          <span>選單</span>
+          <Menu size={15} aria-hidden="true" />
+          <span className="control-label">選單</span>
         </button>
       </div>
     </header>

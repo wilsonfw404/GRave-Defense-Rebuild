@@ -8,6 +8,7 @@ import {
   getScaledEnemyStats,
   getSurvivalScaledValues,
   getTowerSellRefund,
+  getTowerVisualTier,
 } from '../src/engine/rules/sharedRules.ts';
 import {
   buildTower,
@@ -65,6 +66,10 @@ assert(map0.waves.length === 15, `Expected 15 waves, got ${map0.waves.length}`);
   assert(tower.investedCost === 375, `Expected invested 375, got ${tower.investedCost}`);
 
   const expectedRefund = getTowerSellRefund(375, 0.8); // floor(300) = 300
+  assert(
+    [0, 1, 2, 3, 4].map((lv) => getTowerVisualTier(lv)).join(',') === '0,0,1,1,2',
+    'Tower visual tier must change only at Lv.3 (idx 2) and Lv.5 (idx 4)',
+  );
   const sold = sellTower(state, catalog, 12);
   assert(sold.ok, 'Sell failed');
   assert((state.cash as number) === 125 + expectedRefund, `Expected cash ${125 + expectedRefund}, got ${state.cash}`);
@@ -536,4 +541,31 @@ function runMs(state: ReturnType<typeof createMatchState>, durationMs: number): 
   assert(s1x.creeps.length === s2x.creeps.length, '1x vs 2x creep count mismatch');
   assert(s1x.creeps.length === s3x.creeps.length, '1x vs 3x creep count mismatch');
   console.log('[PASS] Survival loop (+20%), EarlyWave 0 cash, trunc scaling & 2x/3x determinism');
+}
+
+// 12. 驗證多路徑地圖（Map 2 Old Factory, 7 路徑）僅在波次來襲時顯示該波路徑旗幟一次，不會常駐顯示全部路徑
+{
+  const sMap2 = createMatchState(catalog, { mapId: 2, difficultyIndex: 1, seed: 888 });
+  assert(
+    sMap2.pathHints.length === 1 && sMap2.pathHints[0].pathId === '1',
+    `Map 2 Wave 1 must only hint path '1', got ${sMap2.pathHints.map((h) => h.pathId).join(',')}`,
+  );
+  // 4 秒後 Wave 1 提示應自動清除，不持續顯示
+  runMs(sMap2, 4000);
+  assert(sMap2.pathHints.length === 0, `Wave 1 path hint should expire, remaining=${sMap2.pathHints.length}`);
+  // 提前呼叫 Wave 1（已提示過，不應重複顯示旗幟）
+  callNextWaveEarly(sMap2);
+  stepSimulation(sMap2, catalog, FIXED_STEP_MS);
+  assert(sMap2.currentWave === 1, `Expected Wave 1 started, got ${sMap2.currentWave}`);
+  assert(sMap2.pathHints.length === 0, `Wave 1 must not duplicate flag hint on spawn`);
+  // 提前呼叫 Wave 2（path '3'）時應只觸發 path '3' 一次
+  callNextWaveEarly(sMap2);
+  stepSimulation(sMap2, catalog, FIXED_STEP_MS);
+  assert(
+    sMap2.pathHints.length === 1 && sMap2.pathHints[0].pathId === '3',
+    `Map 2 Wave 2 must only hint path '3', got ${sMap2.pathHints.map((h) => h.pathId).join(',')}`,
+  );
+  runMs(sMap2, 4000);
+  assert(sMap2.pathHints.length === 0, `Wave 2 path hint should expire after 4s`);
+  console.log('[PASS] Per-wave approaching path flag hint (single-show, wave-specific path only)');
 }

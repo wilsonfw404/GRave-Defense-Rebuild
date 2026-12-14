@@ -5,6 +5,7 @@ import {
   Flame,
   ShieldAlert,
   Trash2,
+  X,
   Zap,
 } from 'lucide-react';
 import {
@@ -15,8 +16,10 @@ import {
   getTowerEffectRadius,
   getTowerLevelData,
   getTowerSecondaryDamage,
+  getTowerVisualTier,
 } from '../engine/rules/sharedRules.ts';
 import { getTowerBuildRemainingMs } from '../engine/simulation.ts';
+import { useViewportMode } from '../hooks/useViewportMode.ts';
 import { getSelectedTowerDetails, useGameStore } from '../store/useGameStore.ts';
 
 function formatTargetLayer(targeting: string): string {
@@ -25,7 +28,7 @@ function formatTargetLayer(targeting: string): string {
   return '僅地面';
 }
 
-export function InspectorPanel() {
+export function InspectorPanel({ isFullscreen = false }: { isFullscreen?: boolean }) {
   const catalog = useGameStore((s) => s.catalog);
   const storyData = useGameStore((s) => s.storyData);
   const spriteManifest = useGameStore((s) => s.spriteManifest);
@@ -36,11 +39,29 @@ export function InspectorPanel() {
   const upgradeSelectedTowerAction = useGameStore((s) => s.upgradeSelectedTowerAction);
   const sellSelectedTowerAction = useGameStore((s) => s.sellSelectedTowerAction);
   const selectSlotAction = useGameStore((s) => s.selectSlotAction);
+  const { isCompactViewport, isLandscapeCompact } = useViewportMode();
 
   if (!catalog || !hud) return null;
 
   const map = catalog.mapsById.get(hud.mapId);
   if (!map) return null;
+
+  const isOverlayMode = isFullscreen || isCompactViewport;
+  const hasSelection = hud.selectedSlotIndex !== null;
+
+  const handleBuildTower = (slotIndex: number, tid: number) => {
+    const res = buildTowerAction(slotIndex, tid);
+    if (res.ok && isOverlayMode) {
+      selectSlotAction(null);
+    }
+  };
+
+  const handleUpgradeTower = () => {
+    const res = upgradeSelectedTowerAction();
+    if (res.ok && isOverlayMode) {
+      selectSlotAction(null);
+    }
+  };
 
   const selectedDetails = getSelectedTowerDetails(catalog, map, hud);
   const availableTowerIds = getAvailableTowerIdsForMap(map, hud.sandboxUnlockAllTowers);
@@ -67,18 +88,29 @@ export function InspectorPanel() {
     }
   }
 
+  const panelClasses = [
+    'inspector-panel',
+    isOverlayMode ? 'is-overlay-mode' : '',
+    isFullscreen ? 'is-fullscreen-overlay' : '',
+    isCompactViewport ? 'is-compact-viewport' : '',
+    isLandscapeCompact ? 'is-landscape-compact' : '',
+    hasSelection ? 'has-selection' : 'no-selection',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <aside className="inspector-panel">
+    <aside className={panelClasses} aria-label="戰場操作與資訊面板">
       {lastToast && (
         <div className="toast-banner" role="status">
-          <ShieldAlert size={15} />
+          <ShieldAlert size={15} aria-hidden="true" />
           <span>{lastToast}</span>
         </div>
       )}
 
-      {hud.selectedSlotIndex === null && (
+      {!hasSelection && !isOverlayMode && (
         <>
-          <section className="panel-card">
+          <section className="panel-card guide-card">
             <h2 className="panel-title">操作導引</h2>
             <p className="panel-desc">
               點擊戰場上的 <strong>32×32</strong> 建築基座即可建塔；怪物掉落的黃金／炸藥／冰凍方塊等道具請<strong>直接點擊拾取</strong>！
@@ -88,13 +120,15 @@ export function InspectorPanel() {
               <div><kbd>U</kbd> 升級砲塔</div>
               <div><kbd>S</kbd> 出售砲塔</div>
               <div><kbd>N</kbd> 提前下一波</div>
+              <div><kbd>F</kbd> 切換全螢幕</div>
               <div><kbd>C</kbd> 戰役地圖</div>
               <div><kbd>W</kbd> 全物件圖鑑</div>
+              <div><kbd>M</kbd> 暫停選單</div>
             </div>
           </section>
 
           {missionDesc && (
-            <section className="panel-card">
+            <section className="panel-card story-card">
               <h3 className="panel-subtitle">戰場劇情簡報</h3>
               <p className="story-prose story-prose-compact">{missionDesc}</p>
             </section>
@@ -103,17 +137,24 @@ export function InspectorPanel() {
       )}
 
       {hud.selectedSlotIndex !== null && !selectedDetails && (
-        <section className="panel-card">
+        <section className="panel-card context-action-card">
+          {isCompactViewport && !isLandscapeCompact && (
+            <div className="sheet-handle-row" aria-hidden="true">
+              <span className="sheet-handle" />
+            </div>
+          )}
           <div className="panel-header-row">
             <h2 className="panel-title">
               建造砲塔（槽位 #{hud.selectedSlotIndex + 1}）
             </h2>
             <button
               type="button"
-              className="btn-ghost-sm"
+              className="btn-ghost-sm btn-close-context"
               onClick={() => selectSlotAction(null)}
+              aria-label="關閉建塔面板"
             >
-              關閉
+              <X size={15} aria-hidden="true" />
+              <span>關閉</span>
             </button>
           </div>
           <div className="slot-coord">
@@ -121,7 +162,7 @@ export function InspectorPanel() {
             {map.tower_slots[hud.selectedSlotIndex]?.[1]}) · 可建 {availableTowerIds.length} 種
           </div>
 
-          <div className={`tower-build-list ${availableTowerIds.length > 4 ? 'is-compact-grid' : ''}`}>
+          <div className={`tower-build-list ${availableTowerIds.length > 4 || isOverlayMode ? 'is-compact-grid' : ''}`}>
             {availableTowerIds.map((tid, idx) => {
               const tpl = catalog.towersById.get(tid);
               if (!tpl) return null;
@@ -129,7 +170,7 @@ export function InspectorPanel() {
               const affordable = hud.cash >= lv1.cost;
               const dps = getTowerDps(lv1);
               const iconUrl = spriteManifest?.towers[String(tid)]?.icons[0];
-              const isCompact = availableTowerIds.length > 4;
+              const isCompact = availableTowerIds.length > 4 || isOverlayMode;
 
               return (
                 <button
@@ -137,7 +178,7 @@ export function InspectorPanel() {
                   type="button"
                   className={`tower-build-card ${isCompact ? 'is-compact' : ''} ${affordable ? '' : 'is-disabled'}`}
                   disabled={!affordable || hud.phase !== 'playing'}
-                  onClick={() => buildTowerAction(hud.selectedSlotIndex!, tid)}
+                  onClick={() => handleBuildTower(hud.selectedSlotIndex!, tid)}
                   title={`${tpl.name_zh || tpl.name} (${tpl.name}) · ${tpl.tower_class} · ${formatTargetLayer(tpl.targeting)}`}
                 >
                   <div className="tower-card-head">
@@ -146,15 +187,22 @@ export function InspectorPanel() {
                       {iconUrl && (
                         <img src={iconUrl} alt={tpl.name} className="build-tower-icon" />
                       )}
-                      <div className="tower-name-block">
-                        <strong>{tpl.name_zh || tpl.name}</strong>
-                        {!isCompact && <span className="tower-en-name"> ({tpl.name})</span>}
-                      </div>
+                      {!isCompact && (
+                        <div className="tower-name-block">
+                          <strong>{tpl.name_zh || tpl.name}</strong>
+                          <span className="tower-en-name"> ({tpl.name})</span>
+                        </div>
+                      )}
                     </div>
                     <span className={`cost-badge ${affordable ? '' : 'too-expensive'}`}>
                       ${lv1.cost}
                     </span>
                   </div>
+                  {isCompact && (
+                    <div className="tower-name-block">
+                      <strong>{tpl.name_zh || tpl.name}</strong>
+                    </div>
+                  )}
                   {!isCompact && (
                     <div className="tower-card-meta">
                       <span>{tpl.tower_class}</span>
@@ -176,17 +224,17 @@ export function InspectorPanel() {
       )}
 
       {selectedDetails && (
-        <section className="panel-card">
+        <section className="panel-card context-action-card">
+          {isCompactViewport && !isLandscapeCompact && (
+            <div className="sheet-handle-row" aria-hidden="true">
+              <span className="sheet-handle" />
+            </div>
+          )}
           <div className="panel-header-row">
             <div className="tower-card-title-wrap">
               {(() => {
                 const icons = spriteManifest?.towers[String(selectedDetails.template.numeric_id)]?.icons;
-                const tier =
-                  selectedDetails.tower.levelIndex === 0
-                    ? 0
-                    : selectedDetails.tower.levelIndex <= 2
-                      ? 1
-                      : 2;
+                const tier = getTowerVisualTier(selectedDetails.tower.levelIndex);
                 const iconUrl = icons?.[tier] ?? icons?.[0];
                 return iconUrl ? (
                   <img
@@ -206,9 +254,21 @@ export function InspectorPanel() {
                 </div>
               </div>
             </div>
-            <span className="level-pill">
-              Lv.{selectedDetails.tower.levelIndex + 1} / 5
-            </span>
+            <div className="context-head-right">
+              <span className="level-pill">
+                Lv.{selectedDetails.tower.levelIndex + 1} / 5
+              </span>
+              {isOverlayMode && (
+                <button
+                  type="button"
+                  className="btn-ghost-sm btn-close-context"
+                  onClick={() => selectSlotAction(null)}
+                  aria-label="關閉砲塔操作面板"
+                >
+                  <X size={15} aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
 
           {(selectedDetails.tower.buildState !== 'active' ||
@@ -346,9 +406,9 @@ export function InspectorPanel() {
                   hud.cash < selectedDetails.upgradeCost ||
                   hud.phase !== 'playing'
                 }
-                onClick={() => upgradeSelectedTowerAction()}
+                onClick={() => handleUpgradeTower()}
               >
-                <ArrowUpCircle size={16} />
+                <ArrowUpCircle size={16} aria-hidden="true" />
                 <span>
                   升級 Lv.{selectedDetails.tower.levelIndex + 2}（${selectedDetails.upgradeCost}）
                 </span>
@@ -363,19 +423,19 @@ export function InspectorPanel() {
               disabled={hud.phase !== 'playing'}
               onClick={() => sellSelectedTowerAction()}
             >
-              <Trash2 size={15} />
+              <Trash2 size={15} aria-hidden="true" />
               <span>出售 +${selectedDetails.sellRefund}</span>
             </button>
           </div>
         </section>
       )}
 
-      {previewWave && (
-        <section className="panel-card">
+      {previewWave && (!isOverlayMode || (!hasSelection && !isLandscapeCompact)) && (
+        <section className={`panel-card wave-preview-card ${isOverlayMode ? 'is-slim-wave-bar' : ''}`}>
           <h3 className="panel-subtitle">
             {hud.currentWave >= hud.totalWaves
-              ? `最終波次（Wave ${previewWave.wave}）`
-              : `即將來襲：Wave ${previewWave.wave} / ${hud.totalWaves}`}
+              ? `最終波次（W${previewWave.wave}）`
+              : `下一波：W${previewWave.wave}/${hud.totalWaves}`}
           </h3>
           <div className="wave-enemy-list">
             {Array.from(waveEnemyCounts.entries()).map(([eid, count]) => {

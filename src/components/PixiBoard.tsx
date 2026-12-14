@@ -1,3 +1,4 @@
+import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
 import { Application } from 'pixi.js';
 import { useEffect, useRef, useState } from 'react';
 import type { GameState, MapTemplate } from '../engine/types.ts';
@@ -24,9 +25,31 @@ function findNearestSlot(
   return bestIdx;
 }
 
+interface TrackedPointer {
+  clientX: number;
+  clientY: number;
+  pointerType: string;
+}
+
+interface SingleDownState {
+  pointerId: number;
+  startClientX: number;
+  startClientY: number;
+  lastClientX: number;
+  lastClientY: number;
+  pointerType: string;
+  moved: boolean;
+}
+
+interface CameraController {
+  zoomBy: (delta: number) => void;
+  reset: () => void;
+}
+
 export function PixiBoard() {
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
+  const cameraControllerRef = useRef<CameraController | null>(null);
   const catalog = useGameStore((s) => s.catalog);
   const spriteManifest = useGameStore((s) => s.spriteManifest);
   const mapId = useGameStore((s) => s.hud?.mapId ?? 0);
@@ -35,6 +58,7 @@ export function PixiBoard() {
   const widthPx = map?.grid_size.width_px ?? 320;
   const heightPx = map?.grid_size.height_px ?? 480;
   const [frameSize, setFrameSize] = useState<{ w: number; h: number } | null>(null);
+  const [zoomLevel, setZoomLevel] = useState(1);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -44,19 +68,34 @@ export function PixiBoard() {
       const style = getComputedStyle(stage);
       const padX = parseFloat(style.paddingLeft) + parseFloat(style.paddingRight);
       const padY = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
-      const availW = Math.max(200, stage.clientWidth - padX);
-      const availH = Math.max(200, stage.clientHeight - padY);
+      const rect = stage.getBoundingClientRect();
+      const availW = Math.max(160, rect.width - padX);
+      const availH = Math.max(160, rect.height - padY);
       const scale = Math.min(availW / widthPx, availH / heightPx);
       setFrameSize({
-        w: Math.max(200, Math.floor(widthPx * scale)),
-        h: Math.max(200, Math.floor(heightPx * scale)),
+        w: Math.max(160, Math.floor(widthPx * scale)),
+        h: Math.max(160, Math.floor(heightPx * scale)),
       });
     };
 
-    updateFit();
-    const ro = new ResizeObserver(updateFit);
+    let rafId = 0;
+    const scheduleFit = () => {
+      updateFit();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateFit);
+    };
+
+    scheduleFit();
+    const ro = new ResizeObserver(scheduleFit);
     ro.observe(stage);
-    return () => ro.disconnect();
+    window.addEventListener('resize', scheduleFit);
+    window.addEventListener('orientationchange', scheduleFit);
+    return () => {
+      cancelAnimationFrame(rafId);
+      ro.disconnect();
+      window.removeEventListener('resize', scheduleFit);
+      window.removeEventListener('orientationchange', scheduleFit);
+    };
   }, [widthPx, heightPx]);
 
   useEffect(() => {
@@ -68,6 +107,25 @@ export function PixiBoard() {
     let cleanupListeners: (() => void) | null = null;
     const app = new Application();
     const renderer = new BattlefieldRenderer(spriteManifest);
+    renderer.setViewportSize(widthPx, heightPx);
+    setZoomLevel(1);
+
+    const syncZoomState = (scale: number) => {
+      const rounded = Math.round(scale * 100) / 100;
+      setZoomLevel((prev) => (Math.abs(prev - rounded) >= 0.01 ? rounded : prev));
+    };
+
+    cameraControllerRef.current = {
+      zoomBy: (delta: number) => {
+        const current = renderer.getCameraTransform();
+        const next = renderer.zoomAt(current.scale + delta, widthPx / 2, heightPx / 2);
+        syncZoomState(next.scale);
+      },
+      reset: () => {
+        const next = renderer.resetCamera();
+        syncZoomState(next.scale);
+      },
+    };
 
     const setup = async () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 3);
@@ -89,87 +147,126 @@ export function PixiBoard() {
       const canvas = app.canvas;
       canvas.className = 'battlefield-canvas';
       host.replaceChildren(canvas);
-      app.stage.addChild(renderer.root);
+      app.stage.addChild(renderer.camera);
 
-      const toLogical = (clientX: number, clientY: number): [number, number] => {
+      const toCanvasCoords = (clientX: number, clientY: number): [number, number] => {
         const rect = canvas.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return [0, 0];
         return [
           ((clientX - rect.left) / rect.width) * widthPx,
           ((clientY - rect.top) / rect.height) * heightPx,
         ];
       };
 
-      const findSpawnPathIdsAt = (lx: number, ly: number, mapObj: MapTemplate): string[] => {
+      const toLogical = (clientX: number, clientY: number): [number, number] => {
+        const [cx, cy] = toCanvasCoords(clientX, clientY);
+        return renderer.canvasToWorld(cx, cy);
+      };
+
+      const findSpawnPathIdsAt = (
+        lx: number,
+        ly: number,
+        mapObj: MapTemplate,
+        state: GameState,
+        showOverlay: boolean,
+        radiusPx = 22,
+      ): string[] => {
         const w = mapObj.grid_size.width_px;
         const h = mapObj.grid_size.height_px;
+        const candidatePathIds = showOverlay
+          ? Object.keys(mapObj.paths)
+          : Array.from(
+              new Set(
+                state.pathHints
+                  .filter((hint) => hint.startWaypointIndex === 0 && hint.startSegmentProgress === 0)
+                  .map((hint) => hint.pathId),
+              ),
+            );
         const hits: string[] = [];
-        for (const [pathId, pts] of Object.entries(mapObj.paths)) {
-          if (pts.length < 2) continue;
+        for (const pathId of candidatePathIds) {
+          const pts = mapObj.paths[pathId];
+          if (!pts || pts.length < 2) continue;
           const [fx, fy] = clampFlagPos(pts[0][0], pts[0][1], w, h);
-          if (Math.hypot(lx - fx, ly - fy) <= 22) {
+          if (Math.hypot(lx - fx, ly - fy) <= radiusPx) {
             hits.push(pathId);
           }
         }
         return hits;
       };
 
-      const findCreepAt = (lx: number, ly: number, state: GameState) => {
+      const findCreepAt = (lx: number, ly: number, state: GameState, radiusPx = 16) => {
         for (let i = state.creeps.length - 1; i >= 0; i--) {
           const c = state.creeps[i];
           if (c.hp <= 0 || c.underTunnel) continue;
-          if (Math.hypot(lx - c.x, ly - c.y) <= 16) return c;
+          if (Math.hypot(lx - c.x, ly - c.y) <= radiusPx) return c;
         }
         return null;
       };
 
-      const onPointerMove = (e: PointerEvent) => {
+      const activePointers = new Map<number, TrackedPointer>();
+      let singleDown: SingleDownState | null = null;
+      let pinchActive = false;
+      let lastPinchDist = 0;
+      let lastPinchMidCanvas: [number, number] = [0, 0];
+      let gestureConsumed = false;
+      let lastEmptyTap: { time: number; clientX: number; clientY: number } | null = null;
+
+      const getPinchMetrics = (): { dist: number; midCanvas: [number, number] } | null => {
+        if (activePointers.size < 2) return null;
+        const iter = activePointers.values();
+        const p1 = iter.next().value;
+        const p2 = iter.next().value;
+        if (!p1 || !p2) return null;
+        const dist = Math.hypot(p2.clientX - p1.clientX, p2.clientY - p1.clientY);
+        const midClientX = (p1.clientX + p2.clientX) / 2;
+        const midClientY = (p1.clientY + p2.clientY) / 2;
+        return {
+          dist,
+          midCanvas: toCanvasCoords(midClientX, midClientY),
+        };
+      };
+
+      const handleTap = (clientX: number, clientY: number, pointerType: string) => {
         const store = useGameStore.getState();
         const currentMap = store.catalog?.mapsById.get(store.engineState?.mapId ?? 0);
         if (!currentMap || !store.engineState) return;
-        const [lx, ly] = toLogical(e.clientX, e.clientY);
 
-        const overDrop = store.engineState.drops.some(
-          (d) => Math.hypot(lx - d.x, ly - d.y) <= 20,
-        );
-        const slotIdx = overDrop ? null : findNearestSlot(lx, ly, currentMap.tower_slots);
-        const overFlag =
-          !overDrop && slotIdx === null && findSpawnPathIdsAt(lx, ly, currentMap).length > 0;
-        const overCreep =
-          !overDrop && slotIdx === null && !overFlag && findCreepAt(lx, ly, store.engineState) !== null;
-        renderer.setHoveredSlot(slotIdx);
-        canvas.style.cursor =
-          overDrop || slotIdx !== null || overFlag || overCreep ? 'pointer' : 'default';
-      };
+        const isTouch = pointerType === 'touch';
+        const dropRadius = isTouch ? 30 : 20;
+        const slotRadius = isTouch ? 26 : 18;
+        const flagRadius = isTouch ? 28 : 22;
+        const creepRadius = isTouch ? 22 : 16;
 
-      const onPointerLeave = () => {
-        renderer.setHoveredSlot(null);
-      };
-
-      const onPointerDown = (e: PointerEvent) => {
-        if (e.button !== 0) return;
-        const store = useGameStore.getState();
-        const currentMap = store.catalog?.mapsById.get(store.engineState?.mapId ?? 0);
-        if (!currentMap || !store.engineState) return;
-        const [lx, ly] = toLogical(e.clientX, e.clientY);
+        const [lx, ly] = toLogical(clientX, clientY);
 
         // 1. 優先判定是否點擊到戰場掉落物（bonus_rules）
         for (const drop of store.engineState.drops) {
-          if (Math.hypot(lx - drop.x, ly - drop.y) <= 20) {
+          if (Math.hypot(lx - drop.x, ly - drop.y) <= dropRadius) {
+            lastEmptyTap = null;
             store.collectDropAction(drop.uid);
             return;
           }
         }
 
         // 2. 判定建築槽位
-        const slotIdx = findNearestSlot(lx, ly, currentMap.tower_slots);
+        const slotIdx = findNearestSlot(lx, ly, currentMap.tower_slots, slotRadius);
         if (slotIdx !== null) {
+          lastEmptyTap = null;
           store.selectSlotAction(slotIdx);
           return;
         }
 
-        // 3. 原版 `World::OnTap` / `0x073a8c`：點擊出怪點紅旗顯示該路徑動態箭頭指示
-        const flagPaths = findSpawnPathIdsAt(lx, ly, currentMap);
+        // 3. 原版 `World::OnTap` / `0x073a8c`：點擊目前顯示的出怪紅旗顯示該路徑動態箭頭指示
+        const flagPaths = findSpawnPathIdsAt(
+          lx,
+          ly,
+          currentMap,
+          store.engineState,
+          store.showTacticalOverlay,
+          flagRadius,
+        );
         if (flagPaths.length > 0) {
+          lastEmptyTap = null;
           for (const pid of flagPaths) {
             store.triggerPathHintAction(pid, 0, 0);
           }
@@ -177,8 +274,9 @@ export function PixiBoard() {
         }
 
         // 4. 原版 `Creep::OnClick` (`0x009910`)：點擊場上怪物顯示其後續剩餘路徑脈衝
-        const clickedCreep = findCreepAt(lx, ly, store.engineState);
+        const clickedCreep = findCreepAt(lx, ly, store.engineState, creepRadius);
         if (clickedCreep) {
+          lastEmptyTap = null;
           store.triggerPathHintAction(
             clickedCreep.pathId,
             clickedCreep.waypointIndex,
@@ -187,16 +285,220 @@ export function PixiBoard() {
           return;
         }
 
+        // 5. 空白處：縮放狀態下雙擊重置為 1x 全圖，否則取消選取
+        const now = performance.now();
+        if (
+          renderer.getCameraTransform().scale > 1.01 &&
+          lastEmptyTap &&
+          now - lastEmptyTap.time <= 340 &&
+          Math.hypot(clientX - lastEmptyTap.clientX, clientY - lastEmptyTap.clientY) <= 32
+        ) {
+          const next = renderer.resetCamera();
+          syncZoomState(next.scale);
+          lastEmptyTap = null;
+          store.selectSlotAction(null);
+          return;
+        }
+
+        lastEmptyTap = { time: now, clientX, clientY };
         store.selectSlotAction(null);
       };
 
-      canvas.addEventListener('pointermove', onPointerMove);
-      canvas.addEventListener('pointerleave', onPointerLeave);
+      const onPointerDown = (e: PointerEvent) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+        activePointers.set(e.pointerId, {
+          clientX: e.clientX,
+          clientY: e.clientY,
+          pointerType: e.pointerType,
+        });
+
+        try {
+          canvas.setPointerCapture(e.pointerId);
+        } catch {
+          // 某些環境下忽略 capture 錯誤
+        }
+
+        if (activePointers.size === 1) {
+          gestureConsumed = false;
+          pinchActive = false;
+          singleDown = {
+            pointerId: e.pointerId,
+            startClientX: e.clientX,
+            startClientY: e.clientY,
+            lastClientX: e.clientX,
+            lastClientY: e.clientY,
+            pointerType: e.pointerType,
+            moved: false,
+          };
+        } else if (activePointers.size >= 2) {
+          pinchActive = true;
+          gestureConsumed = true;
+          singleDown = null;
+          renderer.setHoveredSlot(null);
+          const metrics = getPinchMetrics();
+          if (metrics) {
+            lastPinchDist = metrics.dist;
+            lastPinchMidCanvas = metrics.midCanvas;
+          }
+        }
+      };
+
+      const onPointerMove = (e: PointerEvent) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, {
+            clientX: e.clientX,
+            clientY: e.clientY,
+            pointerType: e.pointerType,
+          });
+        }
+
+        // 雙指縮放與雙指平移
+        if (activePointers.size >= 2 && pinchActive) {
+          const metrics = getPinchMetrics();
+          if (metrics && lastPinchDist > 4 && metrics.dist > 4) {
+            const dx = metrics.midCanvas[0] - lastPinchMidCanvas[0];
+            const dy = metrics.midCanvas[1] - lastPinchMidCanvas[1];
+            renderer.panBy(dx, dy);
+            const current = renderer.getCameraTransform();
+            const ratio = metrics.dist / lastPinchDist;
+            const next = renderer.zoomAt(
+              current.scale * ratio,
+              metrics.midCanvas[0],
+              metrics.midCanvas[1],
+            );
+            syncZoomState(next.scale);
+          }
+          if (metrics) {
+            lastPinchDist = metrics.dist;
+            lastPinchMidCanvas = metrics.midCanvas;
+          }
+          return;
+        }
+
+        // 單指／滑鼠拖曳平移（僅在縮放 > 1x 時啟動）
+        if (activePointers.size === 1 && singleDown && singleDown.pointerId === e.pointerId) {
+          const currentScale = renderer.getCameraTransform().scale;
+          if (currentScale > 1.01) {
+            const tapSlop = singleDown.pointerType === 'touch' ? 9 : 5;
+            const distFromStart = Math.hypot(
+              e.clientX - singleDown.startClientX,
+              e.clientY - singleDown.startClientY,
+            );
+            if (singleDown.moved || distFromStart >= tapSlop) {
+              singleDown.moved = true;
+              gestureConsumed = true;
+              const rect = canvas.getBoundingClientRect();
+              if (rect.width > 0 && rect.height > 0) {
+                const dx = ((e.clientX - singleDown.lastClientX) / rect.width) * widthPx;
+                const dy = ((e.clientY - singleDown.lastClientY) / rect.height) * heightPx;
+                renderer.panBy(dx, dy);
+              }
+              singleDown.lastClientX = e.clientX;
+              singleDown.lastClientY = e.clientY;
+              renderer.setHoveredSlot(null);
+              canvas.style.cursor = 'grabbing';
+              return;
+            }
+          }
+          return;
+        }
+
+        // 桌面滑鼠懸停回饋
+        if (e.pointerType !== 'mouse') return;
+        const store = useGameStore.getState();
+        const currentMap = store.catalog?.mapsById.get(store.engineState?.mapId ?? 0);
+        if (!currentMap || !store.engineState) return;
+        const [lx, ly] = toLogical(e.clientX, e.clientY);
+
+        const overDrop = store.engineState.drops.some(
+          (d) => Math.hypot(lx - d.x, ly - d.y) <= 20,
+        );
+        const slotIdx = overDrop ? null : findNearestSlot(lx, ly, currentMap.tower_slots, 18);
+        const overFlag =
+          !overDrop &&
+          slotIdx === null &&
+          findSpawnPathIdsAt(
+            lx,
+            ly,
+            currentMap,
+            store.engineState,
+            store.showTacticalOverlay,
+            22,
+          ).length > 0;
+        const overCreep =
+          !overDrop &&
+          slotIdx === null &&
+          !overFlag &&
+          findCreepAt(lx, ly, store.engineState, 16) !== null;
+        renderer.setHoveredSlot(slotIdx);
+        canvas.style.cursor =
+          overDrop || slotIdx !== null || overFlag || overCreep
+            ? 'pointer'
+            : renderer.getCameraTransform().scale > 1.01
+              ? 'grab'
+              : 'default';
+      };
+
+      const onPointerUpOrCancel = (e: PointerEvent) => {
+        activePointers.delete(e.pointerId);
+        try {
+          if (canvas.hasPointerCapture(e.pointerId)) {
+            canvas.releasePointerCapture(e.pointerId);
+          }
+        } catch {
+          // 忽略 release 錯誤
+        }
+
+        if (
+          e.type === 'pointerup' &&
+          activePointers.size === 0 &&
+          !gestureConsumed &&
+          singleDown &&
+          singleDown.pointerId === e.pointerId
+        ) {
+          handleTap(e.clientX, e.clientY, singleDown.pointerType);
+        }
+
+        if (activePointers.size < 2) {
+          pinchActive = false;
+        }
+        if (activePointers.size === 0) {
+          singleDown = null;
+          gestureConsumed = false;
+          canvas.style.cursor = renderer.getCameraTransform().scale > 1.01 ? 'grab' : 'default';
+        }
+      };
+
+      const onPointerLeave = () => {
+        if (activePointers.size === 0) {
+          renderer.setHoveredSlot(null);
+        }
+      };
+
+      const onWheel = (e: WheelEvent) => {
+        e.preventDefault();
+        const [cx, cy] = toCanvasCoords(e.clientX, e.clientY);
+        const current = renderer.getCameraTransform();
+        const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
+        const next = renderer.zoomAt(current.scale * factor, cx, cy);
+        syncZoomState(next.scale);
+      };
+
       canvas.addEventListener('pointerdown', onPointerDown);
+      canvas.addEventListener('pointermove', onPointerMove);
+      canvas.addEventListener('pointerup', onPointerUpOrCancel);
+      canvas.addEventListener('pointercancel', onPointerUpOrCancel);
+      canvas.addEventListener('pointerleave', onPointerLeave);
+      canvas.addEventListener('wheel', onWheel, { passive: false });
+
       cleanupListeners = () => {
-        canvas.removeEventListener('pointermove', onPointerMove);
-        canvas.removeEventListener('pointerleave', onPointerLeave);
         canvas.removeEventListener('pointerdown', onPointerDown);
+        canvas.removeEventListener('pointermove', onPointerMove);
+        canvas.removeEventListener('pointerup', onPointerUpOrCancel);
+        canvas.removeEventListener('pointercancel', onPointerUpOrCancel);
+        canvas.removeEventListener('pointerleave', onPointerLeave);
+        canvas.removeEventListener('wheel', onWheel);
       };
 
       app.ticker.add((ticker) => {
@@ -212,12 +514,15 @@ export function PixiBoard() {
 
     return () => {
       disposed = true;
+      cameraControllerRef.current = null;
       cleanupListeners?.();
       if (initialized) {
         app.destroy(true, { children: true });
       }
     };
   }, [catalog, spriteManifest, map, widthPx, heightPx]);
+
+  const isZoomed = zoomLevel > 1.01;
 
   return (
     <div ref={stageRef} className="board-stage">
@@ -230,13 +535,49 @@ export function PixiBoard() {
                 width: `${frameSize.w}px`,
                 height: `${frameSize.h}px`,
               }
-            : {
+            : ({
                 aspectRatio: `${widthPx} / ${heightPx}`,
                 '--map-aspect': String(widthPx / heightPx),
-              } as React.CSSProperties
+              } as React.CSSProperties)
         }
         aria-label="遊戲戰場畫布"
       />
+
+      <div className="camera-controls" role="group" aria-label="戰場視野縮放控制">
+        <button
+          type="button"
+          className="btn-camera"
+          onClick={() => cameraControllerRef.current?.zoomBy(-0.35)}
+          disabled={!isZoomed}
+          title="縮小視野"
+          aria-label="縮小視野"
+        >
+          <ZoomOut size={15} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          className={`btn-camera btn-camera-reset ${isZoomed ? 'is-zoomed' : ''}`}
+          onClick={() => cameraControllerRef.current?.reset()}
+          disabled={!isZoomed}
+          title="重置視野為 1x 全圖（也可雙擊空白處重置）"
+          aria-label={isZoomed ? `目前 ${zoomLevel.toFixed(1)} 倍，點擊重置為 1x 全圖` : '目前為 1x 全圖'}
+        >
+          {isZoomed && <RotateCcw size={13} aria-hidden="true" />}
+          <span>{zoomLevel.toFixed(1)}x</span>
+        </button>
+
+        <button
+          type="button"
+          className="btn-camera"
+          onClick={() => cameraControllerRef.current?.zoomBy(0.35)}
+          disabled={zoomLevel >= BattlefieldRenderer.MAX_ZOOM - 0.01}
+          title="放大視野"
+          aria-label="放大視野"
+        >
+          <ZoomIn size={15} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }

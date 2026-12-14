@@ -1,5 +1,4 @@
-import { useEffect, useState } from 'react';
-import { soundEngine } from './audio/soundEngine.ts';
+import { useEffect, useRef, useState } from 'react';
 import { AudioSettingsDialog } from './components/AudioSettingsDialog.tsx';
 import { CampaignDialog } from './components/CampaignDialog.tsx';
 import { HelpDialog, InGameMenuDialog, OutcomeDialog } from './components/GameDialogs.tsx';
@@ -8,6 +7,7 @@ import { PixiBoard } from './components/PixiBoard.tsx';
 import { TopBar } from './components/TopBar.tsx';
 import { WikiDialog } from './components/WikiDialog.tsx';
 import { getAvailableTowerIdsForMap } from './engine/rules/sharedRules.ts';
+import { useFullscreen } from './hooks/useFullscreen.ts';
 import { useGameStore } from './store/useGameStore.ts';
 
 export function App() {
@@ -20,6 +20,8 @@ export function App() {
   const [campaignOpen, setCampaignOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
+  const shellRef = useRef<HTMLDivElement>(null);
+  const { isFullscreen, isTheaterMode, toggleFullscreen, exitFullscreen } = useFullscreen(shellRef);
 
   const openInGameMenu = () => {
     useGameStore.getState().setPausedAction(true);
@@ -36,12 +38,6 @@ export function App() {
   useEffect(() => {
     void initData();
   }, [initData]);
-
-  useEffect(() => {
-    if (!hud) return;
-    const isMenuScene = menuOpen || campaignOpen || hud.phase !== 'playing';
-    soundEngine.setMusicScene(isMenuScene ? 'menu' : 'battle');
-  }, [hud, menuOpen, campaignOpen]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -66,11 +62,16 @@ export function App() {
         setWikiOpen(true);
       } else if (e.key === 'c' || e.key === 'C') {
         setCampaignOpen(true);
+      } else if (e.key === 'f' || e.key === 'F') {
+        e.preventDefault();
+        void toggleFullscreen();
       } else if (e.key === 'm' || e.key === 'M') {
         openInGameMenu();
       } else if (e.key === 'Escape') {
         if (currentHud.selectedSlotIndex !== null) {
           store.selectSlotAction(null);
+        } else if (isTheaterMode) {
+          void exitFullscreen();
         } else {
           openInGameMenu();
         }
@@ -99,7 +100,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [helpOpen, wikiOpen, campaignOpen, menuOpen, audioOpen]);
+  }, [helpOpen, wikiOpen, campaignOpen, menuOpen, audioOpen, isTheaterMode, toggleFullscreen, exitFullscreen]);
 
   if (loading || !hud) {
     return (
@@ -116,9 +117,19 @@ export function App() {
     );
   }
 
+  const shellClasses = [
+    'app-shell',
+    isFullscreen ? 'is-fullscreen' : '',
+    isTheaterMode ? 'is-theater-mode' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className="app-shell">
+    <div ref={shellRef} className={shellClasses}>
       <TopBar
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={() => void toggleFullscreen()}
         onOpenHelp={() => setHelpOpen(true)}
         onOpenWiki={() => setWikiOpen(true)}
         onOpenCampaign={() => setCampaignOpen(true)}
@@ -127,10 +138,12 @@ export function App() {
       />
       <main className="main-workspace">
         <PixiBoard />
-        <InspectorPanel />
+        <InspectorPanel isFullscreen={isFullscreen} />
       </main>
       <InGameMenuDialog
         open={menuOpen}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={() => void toggleFullscreen()}
         onClose={closeInGameMenu}
         onOpenCampaign={() => setCampaignOpen(true)}
         onOpenWiki={() => setWikiOpen(true)}

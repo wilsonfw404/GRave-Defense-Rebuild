@@ -87,7 +87,7 @@ export function HelpDialog({
             <strong>特殊怪物與戰場掉落</strong>：小心 <code>Kamikaze</code>（自爆鎖塔）、<code>Death</code>（治療光環）、<code>Frost Spider</code>（鎖塔）、<code>Zputnik</code>（暫時降級）、<code>Carrier Dragon</code>（死亡放怪）與 <code>Queen/Santa</code>（召喚子怪）。點擊場上掉落道具可觸發黃金／補血／升級／炸藥／冰凍力場！
           </li>
           <li>
-            <strong>快捷鍵</strong>：<code>1–9</code> 建塔、<code>U</code> 升級、<code>S</code> 出售、<code>N</code> 提前下一波、<code>C</code> 戰役地圖、<code>W</code> 全物件圖鑑、<code>M</code> 暫停選單、<code>Space</code> 暫停。點擊地圖出怪紅旗或敵人可顯示路徑脈衝指示。
+            <strong>快捷鍵與手勢</strong>：<code>1–9</code> 建塔、<code>U</code> 升級、<code>S</code> 出售、<code>N</code> 提前下一波、<code>F</code> 切換全螢幕、<code>C</code> 戰役地圖、<code>W</code> 全物件圖鑑、<code>M</code> 暫停選單、<code>Space</code> 暫停。觸控裝置支援<strong>雙指縮放與拖曳平移</strong>，雙擊空白處可重置 1x 視野；點擊出怪紅旗或敵人可顯示路徑脈衝指示。
           </li>
         </ul>
       </div>
@@ -246,6 +246,8 @@ export function OutcomeDialog() {
 
 export function InGameMenuDialog({
   open,
+  isFullscreen,
+  onToggleFullscreen,
   onClose,
   onOpenCampaign,
   onOpenWiki,
@@ -253,6 +255,8 @@ export function InGameMenuDialog({
   onOpenAudio,
 }: {
   open: boolean;
+  isFullscreen: boolean;
+  onToggleFullscreen: () => void;
   onClose: (resumePlay?: boolean) => void;
   onOpenCampaign: () => void;
   onOpenWiki: () => void;
@@ -298,6 +302,12 @@ export function InGameMenuDialog({
   const mapLabel = map
     ? `Map ${map.numeric_id} — ${map.name_zh || map.name}`
     : `Map ${hud.mapId}`;
+  const difficultyNames = map?.difficulty_multipliers.levels ?? [
+    'Casual',
+    'Normal',
+    'Hard',
+    'Insane',
+  ];
 
   return (
     <dialog
@@ -410,7 +420,44 @@ export function InGameMenuDialog({
             >
               音量與音效設定
             </button>
+            <button
+              type="button"
+              className={`btn-control ${isFullscreen ? 'is-active' : ''}`}
+              onClick={onToggleFullscreen}
+            >
+              全螢幕：{isFullscreen ? '開啟' : '關閉'}
+            </button>
+            <button
+              type="button"
+              className={`btn-control ${hud.mode === 'survival' ? 'is-active' : ''}`}
+              onClick={() => {
+                suppressResumeOnClose.current = true;
+                onClose(false);
+                restartMatch({ mode: hud.mode === 'survival' ? 'campaign' : 'survival' });
+              }}
+            >
+              模式：{hud.mode === 'survival' ? '無盡生存' : '戰役模式'}
+            </button>
           </div>
+
+          <label className="menu-difficulty-row">
+            <span>切換難度（將重新開局）</span>
+            <select
+              className="difficulty-select"
+              value={hud.difficultyIndex}
+              onChange={(e) => {
+                suppressResumeOnClose.current = true;
+                onClose(false);
+                restartMatch({ difficultyIndex: Number(e.target.value) });
+              }}
+            >
+              {difficultyNames.map((name, idx) => (
+                <option key={name} value={idx}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
 
           <div className="menu-nav-row">
             <button

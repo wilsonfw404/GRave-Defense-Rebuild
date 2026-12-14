@@ -563,6 +563,8 @@ export interface GameState {
   kills: number;
   leaks: number;
   currentWave: number;
+  /** 已顯示過來襲旗幟與路徑提示的最高波次編號（避免重複顯示） */
+  announcedWaveNumber: number;
   totalWaves: number;
   nextWaveTimeMs: number | null;
   selectedSlotIndex: number | null;

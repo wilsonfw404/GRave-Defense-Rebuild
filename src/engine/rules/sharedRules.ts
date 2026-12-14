@@ -17,6 +17,16 @@ export const MAX_TOWER_LEVEL_INDEX = 4; // 0..4 => Lv1..Lv5
 export const TOWER_BUILD_DURATION_MS = 3000;
 
 /**
+ * 取得砲塔指定等級的外觀階級索引（0 = Lv.1–2, 1 = Lv.3–4, 2 = Lv.5）。
+ * 原版砲塔僅在升級至 Lv.3 與 Lv.5 時更換砲塔外觀貼圖。
+ */
+export function getTowerVisualTier(levelIndex: number): 0 | 1 | 2 {
+  if (levelIndex <= 1) return 0;
+  if (levelIndex <= 3) return 1;
+  return 2;
+}
+
+/**
  * 取得砲塔指定等級的數值資料（0-indexed）。
  */
 export function getTowerLevelData(

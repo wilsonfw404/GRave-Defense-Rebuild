@@ -7,7 +7,7 @@ import {
   TextStyle,
   type Texture,
 } from 'pixi.js';
-import { getTowerLevelData } from '../engine/rules/sharedRules.ts';
+import { getTowerLevelData, getTowerVisualTier } from '../engine/rules/sharedRules.ts';
 import { resolveAssetUrl } from '../utils/assetUrl.ts';
 import type {
   CreepInstance,
@@ -67,11 +67,22 @@ export function clampFlagPos(x: number, y: number, w: number, h: number): [numbe
   ];
 }
 
+export interface CameraTransform {
+  scale: number;
+  x: number;
+  y: number;
+}
+
 /**
  * 負責將純引擎狀態與原版精靈素材渲染至 PixiJS 畫布。
  * 所有遊戲數值皆來自 src/engine/，此類別僅負責視覺呈現。
  */
 export class BattlefieldRenderer {
+  static readonly MIN_ZOOM = 1;
+  static readonly MAX_ZOOM = 2.5;
+
+  /** 外層攝影機容器（提供 1.0x~2.5x 縮放與邊界限制平移） */
+  readonly camera = new Container();
   readonly root = new Container();
   private readonly bgLayer = new Container();
   private readonly overlayLayer = new Container();
@@ -111,6 +122,11 @@ export class BattlefieldRenderer {
   private currentMapId: number | null = null;
   private currentBgKey: string | null = null;
   private hoveredSlotIndex: number | null = null;
+  private cameraScale = 1;
+  private cameraX = 0;
+  private cameraY = 0;
+  private viewportWidth = 320;
+  private viewportHeight = 480;
 
   private readonly fxStyle = new TextStyle({
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
@@ -122,6 +138,7 @@ export class BattlefieldRenderer {
 
   constructor(manifest: SpriteManifest | null) {
     this.manifest = manifest;
+    this.camera.addChild(this.root);
     this.root.addChild(
       this.bgLayer,
       this.overlayLayer,
@@ -292,6 +309,65 @@ export class BattlefieldRenderer {
     this.hoveredSlotIndex = slotIndex;
   }
 
+  setViewportSize(widthPx: number, heightPx: number): void {
+    this.viewportWidth = Math.max(1, widthPx);
+    this.viewportHeight = Math.max(1, heightPx);
+    this.setCameraTransform(this.cameraScale, this.cameraX, this.cameraY);
+  }
+
+  getCameraTransform(): CameraTransform {
+    return { scale: this.cameraScale, x: this.cameraX, y: this.cameraY };
+  }
+
+  setCameraTransform(scale: number, x: number, y: number): CameraTransform {
+    const clampedScale = Math.max(
+      BattlefieldRenderer.MIN_ZOOM,
+      Math.min(BattlefieldRenderer.MAX_ZOOM, scale),
+    );
+    const minX = this.viewportWidth * (1 - clampedScale);
+    const minY = this.viewportHeight * (1 - clampedScale);
+    const clampedX = Math.max(minX, Math.min(0, x));
+    const clampedY = Math.max(minY, Math.min(0, y));
+
+    this.cameraScale = clampedScale;
+    this.cameraX = clampedX;
+    this.cameraY = clampedY;
+    this.camera.scale.set(clampedScale);
+    this.camera.position.set(clampedX, clampedY);
+
+    return this.getCameraTransform();
+  }
+
+  zoomAt(targetScale: number, anchorCanvasX: number, anchorCanvasY: number): CameraTransform {
+    const [worldX, worldY] = this.canvasToWorld(anchorCanvasX, anchorCanvasY);
+    const clampedScale = Math.max(
+      BattlefieldRenderer.MIN_ZOOM,
+      Math.min(BattlefieldRenderer.MAX_ZOOM, targetScale),
+    );
+    const nextX = anchorCanvasX - worldX * clampedScale;
+    const nextY = anchorCanvasY - worldY * clampedScale;
+    return this.setCameraTransform(clampedScale, nextX, nextY);
+  }
+
+  panBy(deltaCanvasX: number, deltaCanvasY: number): CameraTransform {
+    return this.setCameraTransform(
+      this.cameraScale,
+      this.cameraX + deltaCanvasX,
+      this.cameraY + deltaCanvasY,
+    );
+  }
+
+  resetCamera(): CameraTransform {
+    return this.setCameraTransform(1, 0, 0);
+  }
+
+  canvasToWorld(canvasX: number, canvasY: number): [number, number] {
+    return [
+      (canvasX - this.cameraX) / this.cameraScale,
+      (canvasY - this.cameraY) / this.cameraScale,
+    ];
+  }
+
   private getTexture(rawUrl: string | undefined): Texture | null {
     if (!rawUrl) return null;
     const url = resolveAssetUrl(rawUrl);
@@ -422,7 +498,7 @@ export class BattlefieldRenderer {
   private getTowerSpriteUrl(templateId: number, levelIndex: number): string | undefined {
     const entry = this.manifest?.towers[String(templateId)];
     if (!entry) return undefined;
-    const tierIdx = levelIndex === 0 ? 0 : levelIndex <= 2 ? 1 : 2;
+    const tierIdx = getTowerVisualTier(levelIndex);
     return entry.turrets[tierIdx] ?? entry.turrets[0];
   }
 
@@ -456,34 +532,47 @@ export class BattlefieldRenderer {
     const projPoolIdx = { count: 0 };
     const fxPoolIdx = { count: 0 };
 
-    // 0. 永遠顯示的原版動態出怪紅旗 (anim[68])、終點綠旗 (anim[67]) 與點擊路徑脈衝 (anim[73])
+    // 0. 原版波次來襲動態紅旗 (anim[68])、防守終點綠旗 (anim[67]) 與路徑脈衝 (anim[73])
+    // 僅於波次即將來襲或玩家點擊路徑提示時顯示該波實際路徑，並依距離去重、結束後自動淡出
     const { width_px: mapW, height_px: mapH } = map.grid_size;
-    const drawnSpawns = new Set<string>();
-    const drawnExits = new Set<string>();
+    const drawnSpawns: Array<[number, number]> = [];
+    const drawnExits: Array<[number, number]> = [];
+    const hasNearbyPoint = (list: Array<[number, number]>, x: number, y: number) =>
+      list.some(([px, py]) => Math.hypot(px - x, py - y) < 18);
     const flagFrame = Math.floor(state.elapsedMs / 160) % 4;
-    for (const pts of Object.values(map.paths)) {
-      if (pts.length < 2) continue;
-      const [fx0, fy0] = clampFlagPos(pts[0][0], pts[0][1], mapW, mapH);
-      const spawnKey = `${Math.round(fx0)},${Math.round(fy0)}`;
-      if (!drawnSpawns.has(spawnKey)) {
-        drawnSpawns.add(spawnKey);
-        this.drawAnimFrame(
-          this.flagSpritePool,
-          this.flagAndPathLayer,
-          flagPoolIdx,
-          68,
-          flagFrame,
-          fx0,
-          fy0,
-          0,
-          0.42,
-        );
+
+    this.pathHintGraphics.clear();
+    for (const hint of state.pathHints) {
+      const pts = map.paths[hint.pathId];
+      if (!pts || pts.length < 2) continue;
+
+      const ageMs = Math.max(0, state.elapsedMs - hint.startedAtMs);
+      const remainingMs = Math.max(0, hint.durationMs - ageMs);
+      const flagAlpha = remainingMs < 500 ? Math.max(0, remainingMs / 500) : 1;
+
+      if (hint.startWaypointIndex === 0 && hint.startSegmentProgress === 0) {
+        const [fx0, fy0] = clampFlagPos(pts[0][0], pts[0][1], mapW, mapH);
+        if (!hasNearbyPoint(drawnSpawns, fx0, fy0)) {
+          drawnSpawns.push([fx0, fy0]);
+          this.drawAnimFrame(
+            this.flagSpritePool,
+            this.flagAndPathLayer,
+            flagPoolIdx,
+            68,
+            flagFrame,
+            fx0,
+            fy0,
+            0,
+            0.42,
+            flagAlpha,
+          );
+        }
       }
+
       const last = pts[pts.length - 1];
       const [ex0, ey0] = clampFlagPos(last[0], last[1], mapW, mapH);
-      const exitKey = `${Math.round(ex0)},${Math.round(ey0)}`;
-      if (!drawnExits.has(exitKey)) {
-        drawnExits.add(exitKey);
+      if (!hasNearbyPoint(drawnExits, ex0, ey0)) {
+        drawnExits.push([ex0, ey0]);
         this.drawAnimFrame(
           this.flagSpritePool,
           this.flagAndPathLayer,
@@ -494,14 +583,10 @@ export class BattlefieldRenderer {
           ey0,
           0,
           0.42,
+          flagAlpha,
         );
       }
-    }
 
-    this.pathHintGraphics.clear();
-    for (const hint of state.pathHints) {
-      const pts = map.paths[hint.pathId];
-      if (!pts || pts.length < 2) continue;
       const steps = samplePathStepsFrom(
         pts,
         hint.startWaypointIndex,
@@ -510,7 +595,6 @@ export class BattlefieldRenderer {
       );
       if (steps.length === 0) continue;
 
-      const ageMs = Math.max(0, state.elapsedMs - hint.startedAtMs);
       const nodeLifeMs = 700;
       const travelWindowMs = Math.max(400, hint.durationMs - nodeLifeMs);
       const stepStaggerMs = Math.min(75, travelWindowMs / Math.max(1, steps.length));

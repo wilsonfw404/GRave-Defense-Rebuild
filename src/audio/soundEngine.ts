@@ -3,7 +3,7 @@ import type { AudioSettings, SoundTrigger } from '../engine/types.ts';
 import { resolveAssetUrl } from '../utils/assetUrl.ts';
 
 export type AudioChannel = 'bgm' | 'sfx' | 'enemy' | 'ui';
-export type MusicTrack = 'level_bg' | 'menu_sound';
+export type MusicTrack = 'level_bg';
 
 const TOWER_SFX_MAP: Record<number, string> = {
   0: 'explosion',
@@ -94,7 +94,7 @@ class WebSoundEngine {
   private bufferCache = new Map<string, AudioBuffer>();
   private loadingBuffers = new Map<string, Promise<AudioBuffer | null>>();
   private bgmAudio: HTMLAudioElement | null = null;
-  private currentTrack: MusicTrack = 'level_bg';
+  private readonly currentTrack: MusicTrack = 'level_bg';
   private userUnlocked = false;
   private unlockBound = false;
 
@@ -128,20 +128,6 @@ class WebSoundEngine {
 
   setAudioSettings(settings: AudioSettings): void {
     this.settings = { ...settings };
-    this.syncBgmPlayback();
-  }
-
-  setMusicScene(scene: 'battle' | 'menu'): void {
-    const nextTrack: MusicTrack = scene === 'menu' ? 'menu_sound' : 'level_bg';
-    if (this.currentTrack === nextTrack) return;
-    this.currentTrack = nextTrack;
-    if (this.bgmAudio) {
-      const nextSrc = resolveAssetUrl(`/assets/audio/music/${nextTrack}.mp3`);
-      if (this.bgmAudio.getAttribute('data-track') !== nextTrack) {
-        this.bgmAudio.src = nextSrc;
-        this.bgmAudio.setAttribute('data-track', nextTrack);
-      }
-    }
     this.syncBgmPlayback();
   }
 

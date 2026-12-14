@@ -189,6 +189,33 @@ function getNextPendingWaveTime(queue: ScheduledSpawn[]): number | null {
   return null;
 }
 
+function getNextUnstartedWaveInfo(
+  queue: ScheduledSpawn[],
+): { waveNumber: number; spawnTimeMs: number } | null {
+  const startedWaves = new Set<number>();
+  for (const item of queue) {
+    if (item.spawned) startedWaves.add(item.waveNumber);
+  }
+  for (const item of queue) {
+    if (!item.spawned && !startedWaves.has(item.waveNumber)) {
+      return { waveNumber: item.waveNumber, spawnTimeMs: item.spawnTimeMs };
+    }
+  }
+  return null;
+}
+
+function announceWavePaths(state: GameState, waveNumber: number, durationMs = 3800): void {
+  const wavePaths = new Set<string>();
+  for (const item of state.spawnQueue) {
+    if (item.waveNumber === waveNumber) {
+      wavePaths.add(item.pathId);
+    }
+  }
+  for (const pathId of wavePaths) {
+    triggerPathHint(state, pathId, 0, 0, durationMs);
+  }
+}
+
 function getCurrentWaveNumber(queue: ScheduledSpawn[], totalWaves: number): number {
   let maxSpawnedWave = 0;
   for (const item of queue) {
@@ -303,6 +330,7 @@ export function createMatchState(
     kills: 0,
     leaks: 0,
     currentWave: 0,
+    announcedWaveNumber: 1,
     totalWaves: map.waves.length,
     nextWaveTimeMs: getNextPendingWaveTime(queue),
     selectedSlotIndex: null,
@@ -322,17 +350,8 @@ export function createMatchState(
     pathHints: [],
   };
 
-  // Match start: show path indicator pulses for Wave 1 entry paths (or map default paths)
-  const initialPaths = new Set<string>();
-  for (const s of queue) {
-    if (s.waveNumber === 1) initialPaths.add(s.pathId);
-  }
-  if (initialPaths.size === 0) {
-    for (const pathId of Object.keys(map.paths)) initialPaths.add(pathId);
-  }
-  for (const pathId of initialPaths) {
-    triggerPathHint(state, pathId, 0, 0, 2800);
-  }
+  // Match start: show wave-1 approaching red/green flags & path pulse once (only for Wave 1's paths)
+  announceWavePaths(state, 1, 3800);
 
   return state;
 }
@@ -922,16 +941,24 @@ function stepSingleTick(
 
   state.currentWave = getCurrentWaveNumber(state.spawnQueue, state.totalWaves);
   state.nextWaveTimeMs = getNextPendingWaveTime(state.spawnQueue);
+
+  // 下一波即將來襲前 5 秒僅提示一次該波路徑（紅旗、綠旗與方向脈衝）
+  const nextUnstarted = getNextUnstartedWaveInfo(state.spawnQueue);
+  if (
+    nextUnstarted &&
+    nextUnstarted.waveNumber > state.announcedWaveNumber &&
+    nextUnstarted.spawnTimeMs - state.elapsedMs <= 5000
+  ) {
+    state.announcedWaveNumber = nextUnstarted.waveNumber;
+    announceWavePaths(state, nextUnstarted.waveNumber, 3800);
+  }
+
   if (state.currentWave > prevWave) {
     pushSound(state, 'wave');
-    const wavePaths = new Set<string>();
-    for (const item of state.spawnQueue) {
-      if (item.waveNumber === state.currentWave) {
-        wavePaths.add(item.pathId);
-      }
-    }
-    for (const pathId of wavePaths) {
-      triggerPathHint(state, pathId, 0, 0, 2600);
+    // 若玩家提前叫波導致跳過 5 秒預告視窗，於出怪當下補播一次（不會重複播兩次）
+    if (state.currentWave > state.announcedWaveNumber) {
+      state.announcedWaveNumber = state.currentWave;
+      announceWavePaths(state, state.currentWave, 3600);
     }
   }
 
