@@ -39,9 +39,10 @@
 | 編號 | 功能項目 | 具體設計 | 涉及模組 |
 | --- | --- | --- | --- |
 | B1 | **HD 光影特效（可開關）** | 運用 PixiJS v8 Additive 混合模式強化雷射光束、閃電鏈（Thunderbolt）、火焰噴射與爆炸火光光暈，並加入輕量火花／煙霧物件池粒子。 | `BattlefieldRenderer.ts` |
-| B2 | **受擊延遲血條與微幅震動** | 怪物扣血時呈現現代遊戲常見的白色延遲扣血殘影條（Damage Trail）；炸藥／地雷／Kamikaze 自爆或漏怪時觸發輕微鏡頭震動（Screen Shake，遵循 `prefers-reduced-motion` 且可關閉）；基地 HP `< 25%` 時於邊緣呈現微紅心跳警示暗角。 | `BattlefieldRenderer.ts`, `styles.css` |
-| B3 | **Boss 登場電影式血條** | 當 Alien Queen、Santa 等大型 Boss 進場時，於畫布上方浮現專屬 Boss 名稱與動態血條橫幅。 | `useGameStore.ts`, `PixiBoard.tsx` / `TopBar.tsx` |
-| B4 | **地圖主題環境氛圍粒子** | 依關卡背景主題（墓地、工廠、雪地、城市等）疊加極低成本的環境微粒子（飄雪、灰燼、微塵、薄霧），賦予靜態地圖空間層次感。 | `BattlefieldRenderer.ts` |
+| B2 | **可選輕量畫面銳化（CAS）** | 在已解放原生高解析渲染的基礎上，提供可開關的輕量對比自適應銳化（Contrast Adaptive Sharpening）濾鏡，不更動原始貼圖檔即可進一步強化底圖與精靈邊緣清晰度，零體積負擔且避免 AI 超解析的油畫感或錯位風險。 | `BattlefieldRenderer.ts`, `GameDialogs.tsx`, `storage.ts` |
+| B3 | **受擊延遲血條與微幅震動** | 怪物扣血時呈現現代遊戲常見的白色延遲扣血殘影條（Damage Trail）；炸藥／地雷／Kamikaze 自爆或漏怪時觸發輕微鏡頭震動（Screen Shake，遵循 `prefers-reduced-motion` 且可關閉）；基地 HP `< 25%` 時於邊緣呈現微紅心跳警示暗角。 | `BattlefieldRenderer.ts`, `styles.css` |
+| B4 | **Boss 登場電影式血條** | 當 Alien Queen、Santa 等大型 Boss 進場時，於畫布上方浮現專屬 Boss 名稱與動態血條橫幅。 | `useGameStore.ts`, `PixiBoard.tsx` / `TopBar.tsx` |
+| B5 | **地圖主題環境氛圍粒子** | 依關卡背景主題（墓地、工廠、雪地、城市等）疊加極低成本的環境微粒子（飄雪、灰燼、微塵、薄霧），賦予靜態地圖空間層次感。 | `BattlefieldRenderer.ts` |
 
 ---
 

@@ -46,10 +46,26 @@ interface CameraController {
   reset: () => void;
 }
 
+function computeNativeRenderResolution(
+  displayW: number,
+  displayH: number,
+  logicalW: number,
+  logicalH: number,
+): number {
+  const dpr = Math.max(1, window.devicePixelRatio || 1);
+  const scaleX = displayW > 0 ? (displayW / logicalW) * dpr : dpr;
+  const scaleY = displayH > 0 ? (displayH / logicalH) * dpr : dpr;
+  const maxRes = logicalW > 480 ? 3.5 : 4;
+  const clamped = Math.max(1, Math.min(maxRes, Math.max(dpr, scaleX, scaleY)));
+  return Math.round(clamped * 20) / 20;
+}
+
 export function PixiBoard() {
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
   const cameraControllerRef = useRef<CameraController | null>(null);
+  const syncResolutionRef = useRef<((displayW: number, displayH: number) => void) | null>(null);
+  const frameSizeRef = useRef<{ w: number; h: number } | null>(null);
   const catalog = useGameStore((s) => s.catalog);
   const spriteManifest = useGameStore((s) => s.spriteManifest);
   const mapId = useGameStore((s) => s.hud?.mapId ?? 0);
@@ -72,10 +88,13 @@ export function PixiBoard() {
       const availW = Math.max(160, rect.width - padX);
       const availH = Math.max(160, rect.height - padY);
       const scale = Math.min(availW / widthPx, availH / heightPx);
-      setFrameSize({
+      const nextSize = {
         w: Math.max(160, Math.floor(widthPx * scale)),
         h: Math.max(160, Math.floor(heightPx * scale)),
-      });
+      };
+      frameSizeRef.current = nextSize;
+      setFrameSize(nextSize);
+      syncResolutionRef.current?.(nextSize.w, nextSize.h);
     };
 
     let rafId = 0;
@@ -128,11 +147,15 @@ export function PixiBoard() {
     };
 
     const setup = async () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 3);
+      const hostRect = host.getBoundingClientRect();
+      const initW = frameSizeRef.current?.w ?? hostRect.width;
+      const initH = frameSizeRef.current?.h ?? hostRect.height;
+      let appliedRes = computeNativeRenderResolution(initW, initH, widthPx, heightPx);
+
       await app.init({
         width: widthPx,
         height: heightPx,
-        resolution: dpr,
+        resolution: appliedRes,
         autoDensity: false,
         antialias: true,
         backgroundColor: 0x0b101b,
@@ -142,6 +165,19 @@ export function PixiBoard() {
       if (disposed) {
         app.destroy(true, { children: true });
         return;
+      }
+
+      const syncResolution = (displayW: number, displayH: number) => {
+        if (disposed || !initialized) return;
+        const nextRes = computeNativeRenderResolution(displayW, displayH, widthPx, heightPx);
+        if (Math.abs(nextRes - appliedRes) >= 0.05) {
+          appliedRes = nextRes;
+          app.renderer.resize(widthPx, heightPx, nextRes);
+        }
+      };
+      syncResolutionRef.current = syncResolution;
+      if (frameSizeRef.current) {
+        syncResolution(frameSizeRef.current.w, frameSizeRef.current.h);
       }
 
       const canvas = app.canvas;
@@ -515,6 +551,7 @@ export function PixiBoard() {
     return () => {
       disposed = true;
       cameraControllerRef.current = null;
+      syncResolutionRef.current = null;
       cleanupListeners?.();
       if (initialized) {
         app.destroy(true, { children: true });
