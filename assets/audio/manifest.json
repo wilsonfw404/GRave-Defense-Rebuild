@@ -1,0 +1,39 @@
+{
+  "music": {
+    "level_bg": "/assets/audio/music/level_bg.mp3",
+    "menu_sound": "/assets/audio/music/menu_sound.mp3"
+  },
+  "sfx": {
+    "arrow": "/assets/audio/sfx/arrow.wav",
+    "cold_tower": "/assets/audio/sfx/cold_tower.wav",
+    "creep_death": "/assets/audio/sfx/creep_death.wav",
+    "creep_egg": "/assets/audio/sfx/creep_egg.wav",
+    "creep_elf": "/assets/audio/sfx/creep_elf.wav",
+    "creep_gargul": "/assets/audio/sfx/creep_gargul.wav",
+    "creep_mummy": "/assets/audio/sfx/creep_mummy.wav",
+    "creep_oborot": "/assets/audio/sfx/creep_oborot.wav",
+    "creep_queen": "/assets/audio/sfx/creep_queen.wav",
+    "creep_robobunny": "/assets/audio/sfx/creep_robobunny.wav",
+    "creep_santa": "/assets/audio/sfx/creep_santa.wav",
+    "creep_vampire": "/assets/audio/sfx/creep_vampire.wav",
+    "creep_worm": "/assets/audio/sfx/creep_worm.wav",
+    "creep_zombie": "/assets/audio/sfx/creep_zombie.wav",
+    "creo": "/assets/audio/sfx/creo.wav",
+    "double_shot": "/assets/audio/sfx/double_shot.wav",
+    "explosion": "/assets/audio/sfx/explosion.wav",
+    "faza2": "/assets/audio/sfx/faza2.wav",
+    "hot_gun": "/assets/audio/sfx/hot_gun.wav",
+    "kamikaze": "/assets/audio/sfx/kamikaze.wav",
+    "life": "/assets/audio/sfx/life.wav",
+    "mantus": "/assets/audio/sfx/mantus.wav",
+    "money": "/assets/audio/sfx/money.wav",
+    "napalm": "/assets/audio/sfx/napalm.wav",
+    "present": "/assets/audio/sfx/present.wav",
+    "rocket": "/assets/audio/sfx/rocket.wav",
+    "select": "/assets/audio/sfx/select.wav",
+    "shot": "/assets/audio/sfx/shot.wav",
+    "shot_big": "/assets/audio/sfx/shot_big.wav",
+    "update": "/assets/audio/sfx/update.wav",
+    "wave": "/assets/audio/sfx/wave.wav"
+  }
+}
