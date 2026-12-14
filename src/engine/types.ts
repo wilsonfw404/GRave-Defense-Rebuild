@@ -521,7 +521,23 @@ export interface ScheduledSpawn {
 }
 
 export interface SoundTrigger {
-  kind: 'shoot' | 'cannon' | 'laser' | 'zap' | 'explosion' | 'kill' | 'build' | 'sell' | 'bonus' | 'leak' | 'win' | 'lose';
+  kind:
+    | 'shoot'
+    | 'cannon'
+    | 'laser'
+    | 'zap'
+    | 'explosion'
+    | 'kill'
+    | 'build'
+    | 'sell'
+    | 'bonus'
+    | 'leak'
+    | 'wave'
+    | 'win'
+    | 'lose';
+  towerTemplateId?: number;
+  enemyTemplateId?: number;
+  bonusId?: number;
 }
 
 export type GameSpeed = 1 | 2 | 3;
@@ -573,12 +589,21 @@ export interface MapCompletionRecord {
   clears: number;
 }
 
+export interface AudioSettings {
+  masterVolume: number;
+  bgmVolume: number;
+  sfxVolume: number;
+  enemyVolume: number;
+  uiVolume: number;
+}
+
 export interface PlayerProgress {
   totalPoints: number;
   completedMaps: Record<number, MapCompletionRecord>;
   unlockedAllCampaigns: boolean;
   language: 'zh' | 'en';
   muted: boolean;
+  audio: AudioSettings;
 }
 
 export type GameActionResult =

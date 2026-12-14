@@ -420,7 +420,6 @@ export class BattlefieldRenderer {
   }
 
   private getTowerSpriteUrl(templateId: number, levelIndex: number): string | undefined {
-    if (templateId === 0) return this.manifest?.mineOrb;
     const entry = this.manifest?.towers[String(templateId)];
     if (!entry) return undefined;
     const tierIdx = levelIndex === 0 ? 0 : levelIndex <= 2 ? 1 : 2;

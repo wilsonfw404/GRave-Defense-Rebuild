@@ -1,6 +1,21 @@
-import type { PlayerProgress } from './types.ts';
+import type { AudioSettings, PlayerProgress } from './types.ts';
 
 const STORAGE_KEY = 'grave_defense_rebuild_save_v1';
+
+export function createDefaultAudioSettings(): AudioSettings {
+  return {
+    masterVolume: 0.85,
+    bgmVolume: 0.5,
+    sfxVolume: 0.85,
+    enemyVolume: 0.75,
+    uiVolume: 0.8,
+  };
+}
+
+function clampVolume(value: unknown, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.max(0, Math.min(1, value));
+}
 
 export function createDefaultProgress(): PlayerProgress {
   return {
@@ -9,6 +24,7 @@ export function createDefaultProgress(): PlayerProgress {
     unlockedAllCampaigns: false,
     language: 'zh',
     muted: false,
+    audio: createDefaultAudioSettings(),
   };
 }
 
@@ -20,6 +36,9 @@ export function loadPlayerProgress(): PlayerProgress {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return createDefaultProgress();
     const parsed = JSON.parse(raw) as Partial<PlayerProgress>;
+    const defaults = createDefaultAudioSettings();
+    const parsedAudio =
+      parsed.audio && typeof parsed.audio === 'object' ? parsed.audio : ({} as Partial<AudioSettings>);
     return {
       totalPoints: typeof parsed.totalPoints === 'number' ? parsed.totalPoints : 0,
       completedMaps:
@@ -29,6 +48,13 @@ export function loadPlayerProgress(): PlayerProgress {
       unlockedAllCampaigns: Boolean(parsed.unlockedAllCampaigns),
       language: parsed.language === 'en' ? 'en' : 'zh',
       muted: Boolean(parsed.muted),
+      audio: {
+        masterVolume: clampVolume(parsedAudio.masterVolume, defaults.masterVolume),
+        bgmVolume: clampVolume(parsedAudio.bgmVolume, defaults.bgmVolume),
+        sfxVolume: clampVolume(parsedAudio.sfxVolume, defaults.sfxVolume),
+        enemyVolume: clampVolume(parsedAudio.enemyVolume, defaults.enemyVolume),
+        uiVolume: clampVolume(parsedAudio.uiVolume, defaults.uiVolume),
+      },
     };
   } catch {
     return createDefaultProgress();

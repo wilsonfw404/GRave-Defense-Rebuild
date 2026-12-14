@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { soundEngine } from './audio/soundEngine.ts';
+import { AudioSettingsDialog } from './components/AudioSettingsDialog.tsx';
 import { CampaignDialog } from './components/CampaignDialog.tsx';
 import { HelpDialog, InGameMenuDialog, OutcomeDialog } from './components/GameDialogs.tsx';
 import { InspectorPanel } from './components/InspectorPanel.tsx';
@@ -17,6 +19,7 @@ export function App() {
   const [wikiOpen, setWikiOpen] = useState(false);
   const [campaignOpen, setCampaignOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [audioOpen, setAudioOpen] = useState(false);
 
   const openInGameMenu = () => {
     useGameStore.getState().setPausedAction(true);
@@ -35,8 +38,14 @@ export function App() {
   }, [initData]);
 
   useEffect(() => {
+    if (!hud) return;
+    const isMenuScene = menuOpen || campaignOpen || hud.phase !== 'playing';
+    soundEngine.setMusicScene(isMenuScene ? 'menu' : 'battle');
+  }, [hud, menuOpen, campaignOpen]);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (helpOpen || wikiOpen || campaignOpen || menuOpen) return;
+      if (helpOpen || wikiOpen || campaignOpen || menuOpen || audioOpen) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -90,7 +99,7 @@ export function App() {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [helpOpen, wikiOpen, campaignOpen, menuOpen]);
+  }, [helpOpen, wikiOpen, campaignOpen, menuOpen, audioOpen]);
 
   if (loading || !hud) {
     return (
@@ -114,6 +123,7 @@ export function App() {
         onOpenWiki={() => setWikiOpen(true)}
         onOpenCampaign={() => setCampaignOpen(true)}
         onOpenMenu={openInGameMenu}
+        onOpenAudio={() => setAudioOpen(true)}
       />
       <main className="main-workspace">
         <PixiBoard />
@@ -125,7 +135,9 @@ export function App() {
         onOpenCampaign={() => setCampaignOpen(true)}
         onOpenWiki={() => setWikiOpen(true)}
         onOpenHelp={() => setHelpOpen(true)}
+        onOpenAudio={() => setAudioOpen(true)}
       />
+      <AudioSettingsDialog open={audioOpen} onClose={() => setAudioOpen(false)} />
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
       <WikiDialog open={wikiOpen} onClose={() => setWikiOpen(false)} />
       <CampaignDialog open={campaignOpen} onClose={() => setCampaignOpen(false)} />

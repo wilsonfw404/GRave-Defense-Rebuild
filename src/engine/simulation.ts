@@ -26,6 +26,7 @@ import type {
   MapTemplate,
   Point2D,
   ScheduledSpawn,
+  SoundTrigger,
   TowerBuildState,
   TowerInstance,
   TowerTemplate,
@@ -355,10 +356,11 @@ function pushFx(
 
 function pushSound(
   state: GameState,
-  kind: GameState['soundQueue'][number]['kind'],
+  kind: SoundTrigger['kind'],
+  extra?: Omit<SoundTrigger, 'kind'>,
 ): void {
   if (state.soundQueue.length < 18) {
-    state.soundQueue.push({ kind });
+    state.soundQueue.push(extra ? { kind, ...extra } : { kind });
   }
 }
 
@@ -608,7 +610,7 @@ function handleCreepDeath(
     text: `+${creep.reward}`,
     color: 0xfacc15,
   });
-  pushSound(state, 'kill');
+  pushSound(state, 'kill', { enemyTemplateId: creep.templateId });
   tryDropBonus(state, map, creep);
 
   const tpl = catalog.enemiesById.get(creep.templateId);
@@ -921,6 +923,7 @@ function stepSingleTick(
   state.currentWave = getCurrentWaveNumber(state.spawnQueue, state.totalWaves);
   state.nextWaveTimeMs = getNextPendingWaveTime(state.spawnQueue);
   if (state.currentWave > prevWave) {
+    pushSound(state, 'wave');
     const wavePaths = new Set<string>();
     for (const item of state.spawnQueue) {
       if (item.waveNumber === state.currentWave) {
@@ -1328,7 +1331,9 @@ function stepTowers(
           towerTemplateId: tower.templateId,
           towerLevelIndex: tower.levelIndex,
         });
-        if (tpl.tower_class === 'RangeTower') pushSound(state, 'zap');
+        pushSound(state, tpl.tower_class === 'RangeTower' ? 'zap' : 'shoot', {
+          towerTemplateId: tower.templateId,
+        });
       }
       continue;
     }
@@ -1366,7 +1371,7 @@ function stepTowers(
         });
       }
       tower.cooldownMs = boostedCooldown;
-      pushSound(state, 'laser');
+      pushSound(state, 'laser', { towerTemplateId: tower.templateId });
       continue;
     }
 
@@ -1379,7 +1384,7 @@ function stepTowers(
     const muzzleAnimId = getTowerMuzzleAnimId(tower.templateId, tower.levelIndex);
     tower.lastFiredAtMs = state.elapsedMs;
     tower.lastFiredAnimId = muzzleAnimId;
-    pushSound(state, getTowerShootSoundKind(tpl));
+    pushSound(state, getTowerShootSoundKind(tpl), { towerTemplateId: tower.templateId });
 
     // 5) PierceTower (Cannon `0x02a6a4`, `0x02a850`): 主目標全額 + range/2 內正前方 ±15px 射線穿透 secDmg
     if (tpl.tower_class === 'PierceTower') {
@@ -1624,6 +1629,7 @@ function stepTowers(
         towerTemplateId: tower.templateId,
         towerLevelIndex: tower.levelIndex,
       });
+      pushSound(state, 'bonus', { towerTemplateId: tower.templateId, bonusId: 0 });
     }
   }
 
@@ -2051,7 +2057,7 @@ export function collectMapDrop(
     text: label,
     color: 0x22d3ee,
   });
-  pushSound(state, 'bonus');
+  pushSound(state, 'bonus', { bonusId: drop.bonusId === 5 ? 5 : bonusId });
   return { ok: true, message: label };
 }
 

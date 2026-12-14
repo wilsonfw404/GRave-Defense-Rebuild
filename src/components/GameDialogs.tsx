@@ -250,12 +250,14 @@ export function InGameMenuDialog({
   onOpenCampaign,
   onOpenWiki,
   onOpenHelp,
+  onOpenAudio,
 }: {
   open: boolean;
   onClose: (resumePlay?: boolean) => void;
   onOpenCampaign: () => void;
   onOpenWiki: () => void;
   onOpenHelp: () => void;
+  onOpenAudio: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const suppressResumeOnClose = useRef(false);
@@ -396,6 +398,17 @@ export function InGameMenuDialog({
               onClick={toggleSandboxTowersAction}
             >
               全塔沙盒：{hud.sandboxUnlockAllTowers ? '開啟' : '關閉'}
+            </button>
+            <button
+              type="button"
+              className="btn-control"
+              onClick={() => {
+                suppressResumeOnClose.current = true;
+                onClose(false);
+                onOpenAudio();
+              }}
+            >
+              音量與音效設定
             </button>
           </div>
 

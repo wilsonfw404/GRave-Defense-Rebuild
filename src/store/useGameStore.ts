@@ -23,12 +23,14 @@ import {
   upgradeTower,
 } from '../engine/simulation.ts';
 import {
+  createDefaultAudioSettings,
   createDefaultProgress,
   loadPlayerProgress,
   savePlayerProgress,
 } from '../engine/storage.ts';
 import { normalizeSpriteManifest, resolveAssetUrl } from '../utils/assetUrl.ts';
 import type {
+  AudioSettings,
   GameActionResult,
   GameDataCatalog,
   GamePhase,
@@ -143,6 +145,8 @@ interface GameStore {
   toggleSandboxTowersAction: () => void;
   toggleTacticalOverlayAction: () => void;
   toggleMuteAction: () => void;
+  updateAudioSettingsAction: (patch: Partial<AudioSettings>) => void;
+  resetAudioSettingsAction: () => void;
   toggleLanguageAction: () => void;
   toggleUnlockAllCampaignsAction: () => void;
   resetProgressAction: () => void;
@@ -186,6 +190,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       const catalog = buildGameDataCatalog(raw);
       const saved = loadPlayerProgress();
       soundEngine.setMuted(saved.muted);
+      soundEngine.setAudioSettings(saved.audio);
 
       const engineState = createMatchState(catalog, {
         mapId: 0,
@@ -257,7 +262,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     // 播放積累的音效事件
     while (engineState.soundQueue.length > 0) {
       const snd = engineState.soundQueue.shift();
-      if (snd) soundEngine.play(snd.kind);
+      if (snd) soundEngine.play(snd);
     }
 
     // 勝利時結算軍銜積分、戰役通關與 localStorage 存檔
@@ -333,6 +338,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
   selectSlotAction: (slotIndex) => {
     const { engineState } = get();
     if (!engineState) return;
+    if (slotIndex !== null && engineState.selectedSlotIndex !== slotIndex) {
+      soundEngine.playUi('select');
+    }
     selectSlot(engineState, slotIndex);
     set({ hud: toHudSnapshot(engineState) });
   },
@@ -343,7 +351,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const res = buildTower(engineState, catalog, slotIndex, templateId);
     while (engineState.soundQueue.length > 0) {
       const snd = engineState.soundQueue.shift();
-      if (snd) soundEngine.play(snd.kind);
+      if (snd) soundEngine.play(snd);
     }
     set({
       hud: toHudSnapshot(engineState),
@@ -360,7 +368,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const res = upgradeTower(engineState, catalog, engineState.selectedSlotIndex);
     while (engineState.soundQueue.length > 0) {
       const snd = engineState.soundQueue.shift();
-      if (snd) soundEngine.play(snd.kind);
+      if (snd) soundEngine.play(snd);
     }
     set({
       hud: toHudSnapshot(engineState),
@@ -377,7 +385,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const res = sellTower(engineState, catalog, engineState.selectedSlotIndex);
     while (engineState.soundQueue.length > 0) {
       const snd = engineState.soundQueue.shift();
-      if (snd) soundEngine.play(snd.kind);
+      if (snd) soundEngine.play(snd);
     }
     set({
       hud: toHudSnapshot(engineState),
@@ -392,7 +400,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const res = collectMapDrop(engineState, catalog, dropUid);
     while (engineState.soundQueue.length > 0) {
       const snd = engineState.soundQueue.shift();
-      if (snd) soundEngine.play(snd.kind);
+      if (snd) soundEngine.play(snd);
     }
     set({
       hud: toHudSnapshot(engineState),
@@ -457,6 +465,32 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ progress: next });
   },
 
+  updateAudioSettingsAction: (patch) => {
+    const prev = get().progress;
+    const clamp = (v: number) => Math.max(0, Math.min(1, v));
+    const nextAudio: AudioSettings = {
+      masterVolume: clamp(patch.masterVolume ?? prev.audio.masterVolume),
+      bgmVolume: clamp(patch.bgmVolume ?? prev.audio.bgmVolume),
+      sfxVolume: clamp(patch.sfxVolume ?? prev.audio.sfxVolume),
+      enemyVolume: clamp(patch.enemyVolume ?? prev.audio.enemyVolume),
+      uiVolume: clamp(patch.uiVolume ?? prev.audio.uiVolume),
+    };
+    const next: PlayerProgress = { ...prev, audio: nextAudio };
+    soundEngine.setAudioSettings(nextAudio);
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  resetAudioSettingsAction: () => {
+    const prev = get().progress;
+    const freshAudio = createDefaultAudioSettings();
+    const next: PlayerProgress = { ...prev, muted: false, audio: freshAudio };
+    soundEngine.setMuted(false);
+    soundEngine.setAudioSettings(freshAudio);
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
   toggleLanguageAction: () => {
     const nextLang: 'zh' | 'en' = get().progress.language === 'zh' ? 'en' : 'zh';
     const next: PlayerProgress = { ...get().progress, language: nextLang };
@@ -476,6 +510,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   resetProgressAction: () => {
     const fresh = createDefaultProgress();
     soundEngine.setMuted(fresh.muted);
+    soundEngine.setAudioSettings(fresh.audio);
     savePlayerProgress(fresh);
     set({ progress: fresh });
   },

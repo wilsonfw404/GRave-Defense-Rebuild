@@ -12,6 +12,7 @@ import {
   RotateCcw,
   Shield,
   Skull,
+  SlidersHorizontal,
   Sparkles,
   Volume2,
   VolumeX,
@@ -30,11 +31,13 @@ export function TopBar({
   onOpenWiki,
   onOpenCampaign,
   onOpenMenu,
+  onOpenAudio,
 }: {
   onOpenHelp: () => void;
   onOpenWiki: () => void;
   onOpenCampaign: () => void;
   onOpenMenu: () => void;
+  onOpenAudio: () => void;
 }) {
   const catalog = useGameStore((s) => s.catalog);
   const storyData = useGameStore((s) => s.storyData);
@@ -235,6 +238,17 @@ export function TopBar({
           title={progress.muted ? '開啟音效' : '靜音'}
         >
           {progress.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
+        </button>
+
+        <button
+          type="button"
+          className="btn-control"
+          onClick={onOpenAudio}
+          title="調整背景音樂、砲塔、怪物與介面音量"
+          aria-label="音量設定"
+        >
+          <SlidersHorizontal size={15} />
+          <span>音量</span>
         </button>
 
         <button
