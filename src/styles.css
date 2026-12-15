@@ -2987,3 +2987,337 @@ dialog::backdrop {
     transition: none;
   }
 }
+
+/* === 畫布內多砲塔浮動建塔面板（超過 6 種砲塔時顯示全部可選砲塔） === */
+
+.radial-slot-anchor {
+  position: absolute;
+  inline-size: 38px;
+  block-size: 38px;
+  border-radius: 999px;
+  border: 2px solid rgba(56, 189, 248, 0.85);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.canvas-build-palette {
+  position: absolute;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.38rem;
+  padding: 0.48rem;
+  border-radius: 0.72rem;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(9, 14, 28, 0.92);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.68);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: canvas-palette-in 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.canvas-build-palette-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+  min-block-size: 1.35rem;
+  padding-inline: 0.1rem;
+}
+
+.canvas-build-palette-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #bae6fd;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.canvas-build-palette-close {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 1.3rem;
+  block-size: 1.3rem;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.78);
+  color: var(--text-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.canvas-build-palette-close:hover {
+  color: var(--text-primary);
+  border-color: rgba(56, 189, 248, 0.65);
+}
+
+.canvas-build-palette-grid {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.canvas-palette-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  block-size: 48px;
+  padding: 0.18rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(148, 163, 184, 0.36);
+  background: rgba(15, 23, 42, 0.88);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: transform 110ms ease, border-color 110ms ease, background-color 110ms ease;
+}
+
+.canvas-palette-btn:hover,
+.canvas-palette-btn:focus-visible,
+.canvas-palette-btn.is-previewing {
+  transform: translateY(-1px);
+  border-color: var(--accent-sky);
+  background: rgba(23, 37, 63, 0.96);
+  z-index: 2;
+}
+
+.canvas-palette-btn.is-disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.canvas-palette-hotkey {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 3px;
+  font-size: 0.56rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #94a3b8;
+  pointer-events: none;
+}
+
+@keyframes canvas-palette-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* === 全波次預覽按鈕與彈窗 (Waves Dialog) === */
+
+.btn-inline-waves {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.24rem;
+  padding: 0.16rem 0.46rem;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.42);
+  background: rgba(56, 189, 248, 0.14);
+  color: #bae6fd;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 120ms ease, border-color 120ms ease;
+}
+
+.btn-inline-waves:hover,
+.btn-inline-waves.is-active {
+  background: rgba(56, 189, 248, 0.26);
+  border-color: rgba(56, 189, 248, 0.78);
+  color: #e0f2fe;
+}
+
+.wave-preview-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  flex-shrink: 0;
+}
+
+.waves-dialog {
+  inline-size: min(94dvw, 56rem);
+  max-inline-size: min(94dvw, 56rem);
+  max-block-size: 86dvh;
+}
+
+.waves-scale-note {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.waves-dialog-body {
+  min-block-size: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  padding-inline-end: 0.2rem;
+}
+
+.waves-empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+}
+
+.waves-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.wave-schedule-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.48rem;
+  padding: 0.65rem 0.78rem;
+  border-radius: 0.72rem;
+  border: 1px solid var(--border-subtle);
+  background: rgba(15, 23, 42, 0.72);
+}
+
+.wave-schedule-card.is-cleared {
+  opacity: 0.62;
+  background: rgba(15, 23, 42, 0.44);
+}
+
+.wave-schedule-card.is-active {
+  border-color: rgba(56, 189, 248, 0.65);
+  background: rgba(14, 116, 144, 0.16);
+}
+
+.wave-schedule-card.is-next {
+  border-color: rgba(250, 204, 21, 0.65);
+  background: rgba(250, 204, 21, 0.08);
+}
+
+.wave-schedule-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.wave-schedule-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wave-number-pill {
+  font-size: 0.82rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.wave-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.22rem;
+  padding: 0.08rem 0.42rem;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.wave-status-pill.is-cleared {
+  background: rgba(34, 197, 94, 0.14);
+  color: #86efac;
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.wave-status-pill.is-active {
+  background: rgba(56, 189, 248, 0.2);
+  color: #bae6fd;
+  border: 1px solid rgba(56, 189, 248, 0.55);
+}
+
+.wave-status-pill.is-next {
+  background: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+  border: 1px solid rgba(250, 204, 21, 0.52);
+}
+
+.wave-status-pill.is-upcoming {
+  background: rgba(148, 163, 184, 0.14);
+  color: #cbd5e1;
+  border: 1px solid rgba(148, 163, 184, 0.32);
+}
+
+.wave-total-pill,
+.wave-path-pill {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.wave-schedule-threats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.wave-schedule-enemies {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12.5rem, 1fr));
+  gap: 0.38rem;
+}
+
+.wave-schedule-enemy-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem;
+  border-radius: 0.52rem;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(30, 41, 59, 0.56);
+}
+
+.wave-schedule-enemy-info {
+  flex: 1;
+  min-inline-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.wave-schedule-enemy-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.wave-schedule-enemy-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.24rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas-build-palette {
+    animation: none;
+  }
+
+  .canvas-palette-btn {
+    transition: none;
+  }
+}

@@ -6,6 +6,7 @@ import {
   HelpCircle,
   Languages,
   Layers,
+  ListOrdered,
   Map as MapIcon,
   Maximize2,
   Menu,
@@ -37,6 +38,8 @@ export function TopBar({
   onToggleFullscreen,
   onOpenHelp,
   onOpenWiki,
+  onOpenWaves,
+  wavesOpen = false,
   onOpenCampaign,
   onOpenMenu,
   onOpenAudio,
@@ -49,6 +52,8 @@ export function TopBar({
   onToggleFullscreen: () => void;
   onOpenHelp: () => void;
   onOpenWiki: () => void;
+  onOpenWaves: () => void;
+  wavesOpen?: boolean;
   onOpenCampaign: () => void;
   onOpenMenu: () => void;
   onOpenAudio: () => void;
@@ -168,6 +173,24 @@ export function TopBar({
               ? `S#${hud.survivalCycle + 1} · W${hud.currentWave}`
               : `W${hud.currentWave}/${hud.totalWaves}`}
           </span>
+          <button
+            type="button"
+            className={`btn-inline-waves ${wavesOpen ? 'is-active' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onOpenWaves();
+            }}
+            aria-haspopup="dialog"
+            aria-expanded={wavesOpen}
+            title={
+              isZh
+                ? '點擊查看本關卡所有波次的敵人種類與數量'
+                : 'View all waves and enemy breakdown for this map'
+            }
+          >
+            <ListOrdered size={12} aria-hidden="true" />
+            <span>{isZh ? '全波次' : 'Waves'}</span>
+          </button>
           {topThreatBadges.length > 0 && (
             <button
               type="button"

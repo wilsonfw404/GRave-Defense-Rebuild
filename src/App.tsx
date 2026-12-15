@@ -11,6 +11,7 @@ import {
 import { InspectorPanel } from './components/InspectorPanel.tsx';
 import { PixiBoard, type BoardCameraHandle } from './components/PixiBoard.tsx';
 import { TopBar } from './components/TopBar.tsx';
+import { WavesDialog } from './components/WavesDialog.tsx';
 import { WikiDialog } from './components/WikiDialog.tsx';
 import {
   canUpgradeTower,
@@ -29,6 +30,7 @@ export function App() {
   const initData = useGameStore((s) => s.initData);
   const [helpOpen, setHelpOpen] = useState(false);
   const [wikiOpen, setWikiOpen] = useState(false);
+  const [wavesOpen, setWavesOpen] = useState(false);
   const [campaignOpen, setCampaignOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
@@ -259,7 +261,7 @@ export function App() {
   // Phase C3：完整鍵盤導覽（方向鍵 / WASD 縮放平移、Tab 輪選可升級砲塔、+/- / 0 縮放視野）
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (helpOpen || wikiOpen || campaignOpen || menuOpen || audioOpen || confirmAction) return;
+      if (helpOpen || wikiOpen || wavesOpen || campaignOpen || menuOpen || audioOpen || confirmAction) return;
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -422,6 +424,7 @@ export function App() {
   }, [
     helpOpen,
     wikiOpen,
+    wavesOpen,
     campaignOpen,
     menuOpen,
     audioOpen,
@@ -467,6 +470,8 @@ export function App() {
         onToggleFullscreen={() => void toggleFullscreen()}
         onOpenHelp={() => setHelpOpen(true)}
         onOpenWiki={() => setWikiOpen(true)}
+        onOpenWaves={() => setWavesOpen(true)}
+        wavesOpen={wavesOpen}
         onOpenCampaign={() => setCampaignOpen(true)}
         onOpenMenu={openInGameMenu}
         onOpenAudio={() => setAudioOpen(true)}
@@ -483,6 +488,7 @@ export function App() {
         <InspectorPanel
           isFullscreen={isFullscreen}
           onRequestSellTower={handleRequestSellTower}
+          onOpenWaves={() => setWavesOpen(true)}
         />
       </main>
       <ConfirmActionDialog
@@ -510,6 +516,7 @@ export function App() {
       <AudioSettingsDialog open={audioOpen} onClose={() => setAudioOpen(false)} />
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
       <WikiDialog open={wikiOpen} onClose={() => setWikiOpen(false)} />
+      <WavesDialog open={wavesOpen} onClose={() => setWavesOpen(false)} />
       <CampaignDialog open={campaignOpen} onClose={() => setCampaignOpen(false)} />
       <OutcomeDialog />
     </div>

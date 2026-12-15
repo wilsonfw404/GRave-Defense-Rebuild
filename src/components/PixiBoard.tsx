@@ -157,6 +157,79 @@ function computeRadialPositions(
   return results;
 }
 
+interface BuildPaletteLayout {
+  left: number;
+  top: number;
+  width: number;
+  maxHeight: number;
+  cols: number;
+}
+
+/**
+ * 當可建砲塔超過 6 種時，改用畫布內錨定浮動格狀面板顯示全部砲塔，並自動避開畫布四邊與槽位本身。
+ */
+function computeBuildPaletteLayout(
+  anchorX: number,
+  anchorY: number,
+  count: number,
+  dispW: number,
+  dispH: number,
+): BuildPaletteLayout {
+  const tileW = 46;
+  const tileH = 48;
+  const gap = 4;
+  const pad = 8;
+  const headerH = 22;
+  const headerGap = 6;
+  const margin = 6;
+  const slotClearance = 22;
+
+  let cols = 4;
+  if (dispW < 224) {
+    cols = 3;
+  } else if (count > 12 && dispW >= 276) {
+    cols = 5;
+  }
+
+  const rows = Math.max(1, Math.ceil(count / cols));
+  const naturalW = cols * tileW + (cols - 1) * gap + pad * 2;
+  const naturalH = headerH + headerGap + rows * tileH + (rows - 1) * gap + pad * 2;
+
+  const maxW = Math.max(120, dispW - margin * 2);
+  const maxH = Math.max(110, dispH - margin * 2);
+  const width = Math.min(naturalW, maxW);
+  const height = Math.min(naturalH, maxH);
+
+  const clampX = (x: number) => Math.max(margin, Math.min(dispW - width - margin, x));
+  const clampY = (y: number) => Math.max(margin, Math.min(dispH - height - margin, y));
+
+  let left = clampX(anchorX - width / 2);
+  let top = clampY(anchorY - slotClearance - height);
+
+  if (anchorY - slotClearance - height >= margin) {
+    top = anchorY - slotClearance - height;
+  } else if (anchorY + slotClearance + height <= dispH - margin) {
+    top = anchorY + slotClearance;
+  } else if (anchorX + slotClearance + width <= dispW - margin) {
+    left = anchorX + slotClearance;
+    top = clampY(anchorY - height / 2);
+  } else if (anchorX - slotClearance - width >= margin) {
+    left = anchorX - slotClearance - width;
+    top = clampY(anchorY - height / 2);
+  } else {
+    left = clampX(anchorX - width / 2);
+    top = clampY(anchorY - height / 2);
+  }
+
+  return {
+    left,
+    top,
+    width,
+    maxHeight: maxH,
+    cols,
+  };
+}
+
 export function PixiBoard({
   cameraHandleRef,
   onRequestSellTower,
@@ -918,75 +991,181 @@ export function PixiBoard({
             </div>
           );
         } else {
-          // 空槽位：顯示最多 6 種常用可建砲塔，懸停即時連動 A1 射程與光環預覽
-          const quickTowerIds = getAvailableTowerIdsForMap(
+          // 空槽位：6 種以內用環形輪盤；超過 6 種時於畫布內顯示完整可選砲塔格狀面板，確保全砲塔皆可點擊建造
+          const availableTowerIds = getAvailableTowerIdsForMap(
             map,
             hud.sandboxUnlockAllTowers,
-          ).slice(0, 6);
-          const positions = computeRadialPositions(
-            anchorX,
-            anchorY,
-            quickTowerIds.length,
-            frameSize.w,
-            frameSize.h,
           );
 
-          radialMenuNode = (
-            <div
-              className="radial-menu-overlay"
-              role="group"
-              aria-label={isZh ? '快速建塔環形輪盤' : 'Quick build radial menu'}
-              onMouseLeave={() => setPreviewBuildTowerId(null)}
-            >
+          if (availableTowerIds.length <= 6) {
+            const positions = computeRadialPositions(
+              anchorX,
+              anchorY,
+              availableTowerIds.length,
+              frameSize.w,
+              frameSize.h,
+            );
+
+            radialMenuNode = (
               <div
-                className="radial-ring-guide"
-                style={{ left: `${anchorX}px`, top: `${anchorY}px` }}
-                aria-hidden="true"
-              />
-              {quickTowerIds.map((tid, i) => {
-                const tpl = catalog.towersById.get(tid);
-                if (!tpl) return null;
-                const cost = tpl.levels[0]?.cost ?? 0;
-                const affordable = hud.cash >= cost;
-                const iconUrl = spriteManifest?.towers[String(tid)]?.icons[0];
-                const displayName = getTowerDisplayName(tpl, lang);
-                const isPreviewing = previewBuildTowerId === tid;
-                return (
-                  <button
-                    key={tid}
-                    type="button"
-                    className={`radial-node-btn radial-build ${affordable ? '' : 'is-disabled'} ${isPreviewing ? 'is-previewing' : ''}`}
-                    style={{ left: `${positions[i].x}px`, top: `${positions[i].y}px` }}
-                    aria-disabled={!affordable}
-                    title={`${displayName} ($${cost})`}
-                    aria-label={`${isZh ? '建造' : 'Build'} ${displayName} ($${cost})`}
-                    onPointerDown={(e) => e.stopPropagation()}
-                    onMouseEnter={() => setPreviewBuildTowerId(tid)}
-                    onFocus={() => setPreviewBuildTowerId(tid)}
-                    onBlur={() => {
-                      if (useGameStore.getState().previewBuildTowerId === tid) {
-                        setPreviewBuildTowerId(null);
-                      }
-                    }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      if (!affordable) return;
-                      buildTowerAction(hud.selectedSlotIndex!, tid);
+                className="radial-menu-overlay"
+                role="group"
+                aria-label={isZh ? '快速建塔環形輪盤' : 'Quick build radial menu'}
+                onMouseLeave={() => setPreviewBuildTowerId(null)}
+              >
+                <div
+                  className="radial-ring-guide"
+                  style={{ left: `${anchorX}px`, top: `${anchorY}px` }}
+                  aria-hidden="true"
+                />
+                {availableTowerIds.map((tid, i) => {
+                  const tpl = catalog.towersById.get(tid);
+                  if (!tpl) return null;
+                  const cost = tpl.levels[0]?.cost ?? 0;
+                  const affordable = hud.cash >= cost;
+                  const iconUrl = spriteManifest?.towers[String(tid)]?.icons[0];
+                  const displayName = getTowerDisplayName(tpl, lang);
+                  const isPreviewing = previewBuildTowerId === tid;
+                  return (
+                    <button
+                      key={tid}
+                      type="button"
+                      className={`radial-node-btn radial-build ${affordable ? '' : 'is-disabled'} ${isPreviewing ? 'is-previewing' : ''}`}
+                      style={{ left: `${positions[i].x}px`, top: `${positions[i].y}px` }}
+                      aria-disabled={!affordable}
+                      title={`${displayName} ($${cost})`}
+                      aria-label={`${isZh ? '建造' : 'Build'} ${displayName} ($${cost})`}
+                      onPointerDown={(e) => e.stopPropagation()}
+                      onMouseEnter={() => setPreviewBuildTowerId(tid)}
+                      onFocus={() => setPreviewBuildTowerId(tid)}
+                      onBlur={() => {
+                        if (useGameStore.getState().previewBuildTowerId === tid) {
+                          setPreviewBuildTowerId(null);
+                        }
+                      }}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (!affordable) return;
+                        buildTowerAction(hud.selectedSlotIndex!, tid);
+                      }}
+                    >
+                      {iconUrl ? (
+                        <img src={iconUrl} alt={displayName} className="radial-tower-icon" />
+                      ) : (
+                        <span className="radial-tower-fallback">{i + 1}</span>
+                      )}
+                      <span className={`radial-node-cost ${affordable ? '' : 'is-expensive'}`}>
+                        ${cost}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            );
+          } else {
+            const paletteLayout = computeBuildPaletteLayout(
+              anchorX,
+              anchorY,
+              availableTowerIds.length,
+              frameSize.w,
+              frameSize.h,
+            );
+
+            radialMenuNode = (
+              <div
+                className="radial-menu-overlay"
+                role="group"
+                aria-label={isZh ? '畫布快速建塔選單' : 'Canvas tower build menu'}
+              >
+                <div
+                  className="radial-slot-anchor"
+                  style={{ left: `${anchorX}px`, top: `${anchorY}px` }}
+                  aria-hidden="true"
+                />
+                <div
+                  className="canvas-build-palette"
+                  style={{
+                    left: `${paletteLayout.left}px`,
+                    top: `${paletteLayout.top}px`,
+                    width: `${paletteLayout.width}px`,
+                    maxHeight: `${paletteLayout.maxHeight}px`,
+                  }}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onWheel={(e) => e.stopPropagation()}
+                  onMouseLeave={() => setPreviewBuildTowerId(null)}
+                >
+                  <div className="canvas-build-palette-head">
+                    <span className="canvas-build-palette-title">
+                      {isZh
+                        ? `槽位 #${hud.selectedSlotIndex + 1} · ${availableTowerIds.length} 種砲塔`
+                        : `Slot #${hud.selectedSlotIndex + 1} · ${availableTowerIds.length} Towers`}
+                    </span>
+                    <button
+                      type="button"
+                      className="canvas-build-palette-close"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        selectSlotAction(null);
+                      }}
+                      aria-label={isZh ? '關閉建塔選單' : 'Close tower menu'}
+                      title={isZh ? '關閉' : 'Close'}
+                    >
+                      <X size={13} aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div
+                    className="canvas-build-palette-grid"
+                    style={{
+                      gridTemplateColumns: `repeat(${paletteLayout.cols}, minmax(0, 1fr))`,
                     }}
                   >
-                    {iconUrl ? (
-                      <img src={iconUrl} alt={displayName} className="radial-tower-icon" />
-                    ) : (
-                      <span className="radial-tower-fallback">{i + 1}</span>
-                    )}
-                    <span className={`radial-node-cost ${affordable ? '' : 'is-expensive'}`}>
-                      ${cost}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          );
+                    {availableTowerIds.map((tid, i) => {
+                      const tpl = catalog.towersById.get(tid);
+                      if (!tpl) return null;
+                      const cost = tpl.levels[0]?.cost ?? 0;
+                      const affordable = hud.cash >= cost;
+                      const iconUrl = spriteManifest?.towers[String(tid)]?.icons[0];
+                      const displayName = getTowerDisplayName(tpl, lang);
+                      const isPreviewing = previewBuildTowerId === tid;
+                      return (
+                        <button
+                          key={tid}
+                          type="button"
+                          className={`canvas-palette-btn ${affordable ? '' : 'is-disabled'} ${isPreviewing ? 'is-previewing' : ''}`}
+                          aria-disabled={!affordable}
+                          title={`${displayName} ($${cost})`}
+                          aria-label={`${isZh ? '建造' : 'Build'} ${displayName} ($${cost})`}
+                          onMouseEnter={() => setPreviewBuildTowerId(tid)}
+                          onFocus={() => setPreviewBuildTowerId(tid)}
+                          onBlur={() => {
+                            if (useGameStore.getState().previewBuildTowerId === tid) {
+                              setPreviewBuildTowerId(null);
+                            }
+                          }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (!affordable) return;
+                            buildTowerAction(hud.selectedSlotIndex!, tid);
+                          }}
+                        >
+                          {i < 9 && <span className="canvas-palette-hotkey">{i + 1}</span>}
+                          {iconUrl ? (
+                            <img src={iconUrl} alt={displayName} className="radial-tower-icon" />
+                          ) : (
+                            <span className="radial-tower-fallback">{i + 1}</span>
+                          )}
+                          <span className={`radial-node-cost ${affordable ? '' : 'is-expensive'}`}>
+                            ${cost}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            );
+          }
         }
       }
     }

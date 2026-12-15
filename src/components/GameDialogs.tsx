@@ -30,7 +30,7 @@ export interface ConfirmActionRequest {
   onConfirm: () => void;
 }
 
-function useLightDismissFallback(
+export function useLightDismissFallback(
   dialogRef: React.RefObject<HTMLDialogElement | null>,
   onClose?: () => void,
 ) {

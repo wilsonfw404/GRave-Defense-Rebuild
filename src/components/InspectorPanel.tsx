@@ -5,6 +5,7 @@ import {
   DollarSign,
   Eye,
   Flame,
+  ListOrdered,
   ShieldAlert,
   Sparkles,
   Trash2,
@@ -44,9 +45,11 @@ function getTargetShapeSymbol(targeting: string): string {
 export function InspectorPanel({
   isFullscreen = false,
   onRequestSellTower,
+  onOpenWaves,
 }: {
   isFullscreen?: boolean;
   onRequestSellTower?: () => void;
+  onOpenWaves?: () => void;
 }) {
   const catalog = useGameStore((s) => s.catalog);
   const storyData = useGameStore((s) => s.storyData);
@@ -675,35 +678,55 @@ export function InspectorPanel({
                   ? `下一波：W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`
                   : `Next: W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`}
             </h3>
-            <button
-              type="button"
-              className={`wave-preview-toggle ${previewWavePinned ? 'is-pinned' : ''}`}
-              aria-pressed={previewWavePinned}
-              onClick={(e) => {
-                e.stopPropagation();
-                togglePreviewWavePinned();
-              }}
-              title={
-                isZh
-                  ? '點擊切換鎖定預覽下一波進攻路徑與出怪口'
-                  : 'Click to toggle pinned next wave path preview'
-              }
-            >
-              <Eye size={13} aria-hidden="true" />
-              <span>
-                {previewWavePinned
-                  ? isZh
-                    ? '已鎖定路徑'
-                    : 'Path Pinned'
-                  : wavePathCount > 1
+            <div className="wave-preview-actions">
+              {onOpenWaves && (
+                <button
+                  type="button"
+                  className="wave-preview-toggle"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onOpenWaves();
+                  }}
+                  title={
+                    isZh
+                      ? '展開檢視本關卡所有波次與怪物明細'
+                      : 'View all waves and enemy breakdown for this map'
+                  }
+                >
+                  <ListOrdered size={13} aria-hidden="true" />
+                  <span>{isZh ? '全波次' : 'All Waves'}</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className={`wave-preview-toggle ${previewWavePinned ? 'is-pinned' : ''}`}
+                aria-pressed={previewWavePinned}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  togglePreviewWavePinned();
+                }}
+                title={
+                  isZh
+                    ? '點擊切換鎖定預覽下一波進攻路徑與出怪口'
+                    : 'Click to toggle pinned next wave path preview'
+                }
+              >
+                <Eye size={13} aria-hidden="true" />
+                <span>
+                  {previewWavePinned
                     ? isZh
-                      ? `${wavePathCount} 條路徑`
-                      : `${wavePathCount} Paths`
-                    : isZh
-                      ? '預覽路徑'
-                      : 'Preview Path'}
-              </span>
-            </button>
+                      ? '已鎖定路徑'
+                      : 'Path Pinned'
+                    : wavePathCount > 1
+                      ? isZh
+                        ? `${wavePathCount} 條路徑`
+                        : `${wavePathCount} Paths`
+                      : isZh
+                        ? '預覽路徑'
+                        : 'Preview Path'}
+                </span>
+              </button>
+            </div>
           </div>
 
           {waveThreatBadges.length > 0 && (
