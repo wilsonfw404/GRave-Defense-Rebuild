@@ -2,6 +2,12 @@ import { Award, CheckCircle2, Lock, MapPin, Play, RotateCcw, Unlock, X } from 'l
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { getPlayerRankProgress } from '../engine/rules/sharedRules.ts';
 import { useGameStore } from '../store/useGameStore.ts';
+import {
+  getCampaignDisplayName,
+  getMapDisplayName,
+  getRankDisplayName,
+  getTowerDisplayName,
+} from '../utils/i18n.ts';
 import { MapThumbnail } from './MapThumbnail.tsx';
 
 export function CampaignDialog({
@@ -25,6 +31,9 @@ export function CampaignDialog({
   const [selectedCampaignTab, setSelectedCampaignTab] = useState<number>(0);
   const [previewMapId, setPreviewMapId] = useState<number>(hud?.mapId ?? 0);
   const [chosenDifficulty, setChosenDifficulty] = useState<number>(hud?.difficultyIndex ?? 1);
+
+  const lang = progress.language;
+  const isZh = lang === 'zh';
 
   useEffect(() => {
     if (open) {
@@ -60,10 +69,7 @@ export function CampaignDialog({
       const st = storyData?.campaigns[idx];
       return {
         id: idx,
-        title:
-          progress.language === 'zh'
-            ? st?.name_zh || st?.name_en || `戰役 ${idx + 1}`
-            : st?.name_en || `Campaign ${idx + 1}`,
+        title: getCampaignDisplayName(idx, st, lang),
         mapIds: seq.map_ids,
       };
     });
@@ -73,24 +79,25 @@ export function CampaignDialog({
     if (specialIds.length > 0) {
       seqs.push({
         id: 99,
-        title: progress.language === 'zh' ? '特殊 / 測試地圖' : 'Special / Test Maps',
+        title: isZh ? '特殊 / 測試地圖' : 'Special / Test Maps',
         mapIds: specialIds,
       });
     }
     return seqs;
-  }, [catalog, storyData, progress.language]);
+  }, [catalog, storyData, lang, isZh]);
 
   if (!catalog || !hud) return null;
 
   const rankInfo = getPlayerRankProgress(catalog, progress.totalPoints);
+  const curRankLabel = getRankDisplayName(rankInfo.current, lang);
+  const nextRankLabel = rankInfo.next ? getRankDisplayName(rankInfo.next, lang) : null;
   const activeGroup =
     campaignGroups.find((g) => g.id === selectedCampaignTab) ?? campaignGroups[0];
   const previewMap = catalog.mapsById.get(previewMapId) ?? catalog.mapsById.get(0)!;
   const mapStory = storyData?.maps[String(previewMap.numeric_id)];
-  const storyText =
-    progress.language === 'zh'
-      ? mapStory?.desc_zh || mapStory?.desc_en || previewMap.description
-      : mapStory?.desc_en || previewMap.description;
+  const storyText = isZh
+    ? mapStory?.desc_zh || mapStory?.desc_en || previewMap.description
+    : mapStory?.desc_en || previewMap.description;
   const rankStory = storyData?.ranks[String(rankInfo.current.id)];
 
   const isMapUnlocked = (mapId: number, idxInSeq: number, seqMapIds: number[]): boolean => {
@@ -114,14 +121,26 @@ export function CampaignDialog({
           <MapPin size={20} />
           <div>
             <h1 id={titleId} className="dialog-title">
-              戰役地圖與故事劇情（Campaign & Story）
+              {isZh ? '戰役地圖與故事劇情（Campaign & Story）' : 'Campaign Maps & Mission Briefings'}
             </h1>
             <p className="wiki-subtitle">
-              軍銜：<strong>{rankInfo.current.name_zh} ({rankInfo.current.name})</strong> ·{' '}
-              積分 <strong>{progress.totalPoints}</strong>
-              {rankInfo.next
-                ? ` · 距離 ${rankInfo.next.name_zh} 還差 ${Math.max(0, rankInfo.next.required_points - progress.totalPoints)} 分`
-                : ' · 已達最高軍銜！'}
+              {isZh ? (
+                <>
+                  軍銜：<strong>{curRankLabel} ({rankInfo.current.name})</strong> · 積分{' '}
+                  <strong>{progress.totalPoints}</strong>
+                  {rankInfo.next && nextRankLabel
+                    ? ` · 距離 ${nextRankLabel} 還差 ${Math.max(0, rankInfo.next.required_points - progress.totalPoints)} 分`
+                    : ' · 已達最高軍銜！'}
+                </>
+              ) : (
+                <>
+                  Rank: <strong>{curRankLabel}</strong> · Points{' '}
+                  <strong>{progress.totalPoints}</strong>
+                  {rankInfo.next && nextRankLabel
+                    ? ` · ${Math.max(0, rankInfo.next.required_points - progress.totalPoints)} pt to ${nextRankLabel}`
+                    : ' · Max Rank Achieved!'}
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -131,19 +150,31 @@ export function CampaignDialog({
             type="button"
             className={`btn-control ${progress.unlockedAllCampaigns ? 'is-active' : ''}`}
             onClick={toggleUnlockAllCampaignsAction}
-            title="切換自由挑戰所有 44 張地圖或依戰役順序解鎖"
+            title={
+              isZh
+                ? '切換自由挑戰所有 44 張地圖或依戰役順序解鎖'
+                : 'Toggle free access to all 44 maps or campaign unlock progression'
+            }
           >
             {progress.unlockedAllCampaigns ? <Unlock size={14} /> : <Lock size={14} />}
-            <span>{progress.unlockedAllCampaigns ? '已自由解鎖全部' : '解鎖全部關卡'}</span>
+            <span>
+              {progress.unlockedAllCampaigns
+                ? isZh
+                  ? '已自由解鎖全部'
+                  : 'All Unlocked'
+                : isZh
+                  ? '解鎖全部關卡'
+                  : 'Unlock All'}
+            </span>
           </button>
           <button
             type="button"
             className="btn-control"
             onClick={resetProgressAction}
-            title="重置戰役通關紀錄與軍銜積分"
+            title={isZh ? '重置戰役通關紀錄與軍銜積分' : 'Reset campaign progress and rank points'}
           >
             <RotateCcw size={14} />
-            <span>重置存檔</span>
+            <span>{isZh ? '重置存檔' : 'Reset Save'}</span>
           </button>
           <button
             type="button"
@@ -151,13 +182,17 @@ export function CampaignDialog({
             onClick={() => dialogRef.current?.close()}
           >
             <X size={16} />
-            <span>關閉</span>
+            <span>{isZh ? '關閉' : 'Close'}</span>
           </button>
         </div>
       </header>
 
       <div className="wiki-toolbar">
-        <div className="wiki-tablist" role="tablist" aria-label="戰役章節">
+        <div
+          className="wiki-tablist"
+          role="tablist"
+          aria-label={isZh ? '戰役章節' : 'Campaign chapters'}
+        >
           {campaignGroups.map((g) => (
             <button
               key={g.id}
@@ -179,19 +214,25 @@ export function CampaignDialog({
         <div className="rank-quote-pill">
           <Award size={14} />
           <span>
-            已通關 {Object.keys(progress.completedMaps).length} / 41 戰役關卡
+            {isZh
+              ? `已通關 ${Object.keys(progress.completedMaps).length} / 41 戰役關卡`
+              : `Cleared ${Object.keys(progress.completedMaps).length} / 41 Campaign Maps`}
           </span>
         </div>
       </div>
 
       <div className="wiki-body campaign-split">
-        <div className="campaign-map-list" role="listbox" aria-label="關卡列表">
+        <div
+          className="campaign-map-list"
+          role="listbox"
+          aria-label={isZh ? '關卡列表' : 'Map list'}
+        >
           {activeGroup?.mapIds.map((mid, idx) => {
             const m = catalog.mapsById.get(mid);
             if (!m) return null;
             const st = storyData?.maps[String(mid)];
-            const displayZh = st?.name_zh || m.name_zh || m.name;
-            const displayEn = st?.name_en || m.name;
+            const displayName = getMapDisplayName(m, st, lang);
+            const displayEn = getMapDisplayName(m, st, 'en');
             const unlocked = isMapUnlocked(mid, idx, activeGroup.mapIds);
             const rec = progress.completedMaps[mid];
             const isSelected = previewMap.numeric_id === mid;
@@ -207,24 +248,25 @@ export function CampaignDialog({
               >
                 <div className="wiki-item-top">
                   <strong>
-                    #{idx + 1} Map {mid}: {progress.language === 'zh' ? displayZh : displayEn}
+                    #{idx + 1} Map {mid}: {displayName}
                   </strong>
                   {rec ? (
                     <span className="status-badge status-done">
                       <CheckCircle2 size={11} /> {rec.bestHpPct}% HP
                     </span>
                   ) : unlocked ? (
-                    <span className="status-badge status-m2">可挑戰</span>
+                    <span className="status-badge status-m2">{isZh ? '可挑戰' : 'Open'}</span>
                   ) : (
                     <span className="status-badge status-m3">
-                      <Lock size={11} /> 未解鎖
+                      <Lock size={11} /> {isZh ? '未解鎖' : 'Locked'}
                     </span>
                   )}
                 </div>
                 <div className="wiki-item-sub">
-                  <span>{displayEn}</span>
+                  <span>{isZh ? displayEn : `${m.grid_size.width_px}×${m.grid_size.height_px}`}</span>
                   <span>
-                    {m.waves.length} 波 · ${m.starting_cash} · {m.starting_lives_hp} HP
+                    {m.waves.length} {isZh ? '波' : 'waves'} · ${m.starting_cash} ·{' '}
+                    {m.starting_lives_hp} HP
                   </span>
                 </div>
               </button>
@@ -236,24 +278,28 @@ export function CampaignDialog({
           <div className="campaign-briefing-head">
             <MapThumbnail
               background={previewMap.background}
-              alt={previewMap.name}
+              alt={getMapDisplayName(previewMap, mapStory, lang)}
               className="campaign-preview-img"
             />
             <div className="campaign-meta-col">
               <h2 className="panel-title">
-                Map {previewMap.numeric_id}:{' '}
-                {progress.language === 'zh'
-                  ? mapStory?.name_zh || previewMap.name_zh || previewMap.name
-                  : mapStory?.name_en || previewMap.name}
+                Map {previewMap.numeric_id}: {getMapDisplayName(previewMap, mapStory, lang)}
               </h2>
               <div className="slot-coord">
                 {previewMap.grid_size.width_px}×{previewMap.grid_size.height_px} px ·{' '}
-                {previewMap.waves.length} 波 · {Object.keys(previewMap.paths).length} 條路徑 ·{' '}
-                {previewMap.tower_slots.length} 個建築槽位
+                {previewMap.waves.length} {isZh ? '波' : 'waves'} ·{' '}
+                {Object.keys(previewMap.paths).length} {isZh ? '條路徑' : 'paths'} ·{' '}
+                {previewMap.tower_slots.length} {isZh ? '個建築槽位' : 'slots'}
               </div>
               <div className="wiki-map-stats">
-                <span>起始金幣 ${previewMap.starting_cash}</span>
-                <span>基地生命池 {previewMap.starting_lives_hp} HP</span>
+                <span>
+                  {isZh ? `起始金幣 $${previewMap.starting_cash}` : `Starting Cash $${previewMap.starting_cash}`}
+                </span>
+                <span>
+                  {isZh
+                    ? `基地生命池 ${previewMap.starting_lives_hp} HP`
+                    : `Vault Pool ${previewMap.starting_lives_hp} HP`}
+                </span>
               </div>
 
               <div className="enabled-towers-strip">
@@ -261,10 +307,11 @@ export function CampaignDialog({
                   const tpl = catalog.towersById.get(tid);
                   const iconUrl = spriteManifest?.towers[String(tid)]?.icons[0];
                   if (!tpl) return null;
+                  const tName = getTowerDisplayName(tpl, lang);
                   return (
                     <div key={tid} className="mini-tower-chip" title={tpl.name}>
-                      {iconUrl && <img src={iconUrl} alt={tpl.name} className="mini-tower-icon" />}
-                      <span>{tpl.name_zh || tpl.name}</span>
+                      {iconUrl && <img src={iconUrl} alt={tName} className="mini-tower-icon" />}
+                      <span>{tName}</span>
                     </div>
                   );
                 })}
@@ -273,21 +320,23 @@ export function CampaignDialog({
           </div>
 
           <div className="story-scroll-box">
-            <h3 className="panel-subtitle">戰役劇情簡報（Mission Story）</h3>
-            <p className="story-prose">{storyText || '（無劇情文字）'}</p>
+            <h3 className="panel-subtitle">
+              {isZh ? '戰役劇情簡報（Mission Story）' : 'Mission Briefing'}
+            </h3>
+            <p className="story-prose">{storyText || (isZh ? '（無劇情文字）' : '(No briefing text)')}</p>
             {rankStory && (
               <blockquote className="rank-blockquote">
                 <strong>
-                  {rankInfo.current.name_zh} ({rankInfo.current.name})
+                  {isZh ? `${curRankLabel} (${rankInfo.current.name})` : curRankLabel}
                 </strong>
-                ：{progress.language === 'zh' ? rankStory.desc_zh || rankStory.desc_en : rankStory.desc_en}
+                ：{isZh ? rankStory.desc_zh || rankStory.desc_en : rankStory.desc_en}
               </blockquote>
             )}
           </div>
 
           <div className="campaign-launch-row">
             <label className="difficulty-select-wrap">
-              <span>選擇難度：</span>
+              <span>{isZh ? '選擇難度：' : 'Difficulty: '}</span>
               <select
                 className="difficulty-select"
                 value={chosenDifficulty}
@@ -295,8 +344,8 @@ export function CampaignDialog({
               >
                 {previewMap.difficulty_multipliers.levels.map((lvl, i) => (
                   <option key={lvl} value={i}>
-                    {lvl} (HP {previewMap.difficulty_multipliers.creeps_hp_pct[i]}% / 速度{' '}
-                    {previewMap.difficulty_multipliers.creeps_speed_pct[i]}%)
+                    {lvl} (HP {previewMap.difficulty_multipliers.creeps_hp_pct[i]}% /{' '}
+                    {isZh ? '速度' : 'Speed'} {previewMap.difficulty_multipliers.creeps_speed_pct[i]}%)
                   </option>
                 ))}
               </select>
@@ -321,7 +370,7 @@ export function CampaignDialog({
               }}
             >
               <Play size={16} />
-              <span>出擊此關卡</span>
+              <span>{isZh ? '出擊此關卡' : 'Deploy to Map'}</span>
             </button>
           </div>
         </div>

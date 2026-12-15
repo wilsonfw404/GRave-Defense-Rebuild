@@ -7,7 +7,7 @@ import {
   TextStyle,
   type Texture,
 } from 'pixi.js';
-import { getTowerLevelData, getTowerVisualTier } from '../engine/rules/sharedRules.ts';
+import { distanceSq, getTowerLevelData, getTowerVisualTier } from '../engine/rules/sharedRules.ts';
 import { resolveAssetUrl } from '../utils/assetUrl.ts';
 import type {
   CreepInstance,
@@ -73,6 +73,11 @@ export interface CameraTransform {
   y: number;
 }
 
+export interface BattlefieldRenderOverlays {
+  previewBuildTowerId?: number | null;
+  previewWavePathIds?: string[] | null;
+}
+
 /**
  * 負責將純引擎狀態與原版精靈素材渲染至 PixiJS 畫布。
  * 所有遊戲數值皆來自 src/engine/，此類別僅負責視覺呈現。
@@ -102,6 +107,7 @@ export class BattlefieldRenderer {
   private readonly pathHintGraphics = new Graphics();
   private readonly slotGraphics = new Graphics();
   private readonly rangeGraphics = new Graphics();
+  private readonly previewGhostSprite = new Sprite();
   private readonly dynamicGraphics = new Graphics();
 
   private readonly slotSprites: Sprite[] = [];
@@ -157,7 +163,9 @@ export class BattlefieldRenderer {
     this.overlayLayer.addChild(this.pathGraphics);
     this.flagAndPathLayer.addChild(this.pathHintGraphics);
     this.slotLayer.addChild(this.slotGraphics);
-    this.rangeLayer.addChild(this.rangeGraphics);
+    this.previewGhostSprite.anchor.set(0.5);
+    this.previewGhostSprite.visible = false;
+    this.rangeLayer.addChild(this.rangeGraphics, this.previewGhostSprite);
     this.fxLayer.addChild(this.dynamicGraphics);
     this.preloadOriginalAssets();
   }
@@ -361,6 +369,12 @@ export class BattlefieldRenderer {
     return this.setCameraTransform(1, 0, 0);
   }
 
+  centerOnWorldPoint(worldX: number, worldY: number): CameraTransform {
+    const nextX = this.viewportWidth / 2 - worldX * this.cameraScale;
+    const nextY = this.viewportHeight / 2 - worldY * this.cameraScale;
+    return this.setCameraTransform(this.cameraScale, nextX, nextY);
+  }
+
   canvasToWorld(canvasX: number, canvasY: number): [number, number] {
     return [
       (canvasX - this.cameraX) / this.cameraScale,
@@ -434,6 +448,50 @@ export class BattlefieldRenderer {
     }
   }
 
+  private drawSpawnTriangleMarker(
+    g: Graphics,
+    x: number,
+    y: number,
+    angleRad: number,
+    radius: number,
+    fillColor: number,
+    strokeColor: number,
+    alpha = 0.9,
+  ): void {
+    const cos = Math.cos(angleRad);
+    const sin = Math.sin(angleRad);
+    const tipX = x + cos * radius * 1.15;
+    const tipY = y + sin * radius * 1.15;
+    const backLX = x - cos * radius * 0.85 - sin * radius * 0.9;
+    const backLY = y - sin * radius * 0.85 + cos * radius * 0.9;
+    const backRX = x - cos * radius * 0.85 + sin * radius * 0.9;
+    const backRY = y - sin * radius * 0.85 - cos * radius * 0.9;
+    g.poly([tipX, tipY, backLX, backLY, backRX, backRY])
+      .fill({ color: fillColor, alpha })
+      .stroke({ color: strokeColor, width: 1.5, alpha: Math.min(1, alpha + 0.1) });
+  }
+
+  private drawExitShieldMarker(
+    g: Graphics,
+    x: number,
+    y: number,
+    halfSize: number,
+    fillColor: number,
+    strokeColor: number,
+    alpha = 0.9,
+  ): void {
+    g.roundRect(x - halfSize, y - halfSize, halfSize * 2, halfSize * 2, 3)
+      .fill({ color: fillColor, alpha })
+      .stroke({ color: strokeColor, width: 1.5, alpha: Math.min(1, alpha + 0.1) });
+    // 內嵌十字盾徽形狀（色盲友善區分入口三角形與終點堡壘）
+    const arm = halfSize * 0.52;
+    g.moveTo(x - arm, y)
+      .lineTo(x + arm, y)
+      .moveTo(x, y - arm)
+      .lineTo(x, y + arm)
+      .stroke({ color: 0xffffff, width: 1.6, alpha: Math.min(1, alpha + 0.05) });
+  }
+
   private drawStaticBackdropAndPaths(map: MapTemplate): void {
     const { width_px: w, height_px: h, tile_size_px: tile } = map.grid_size;
 
@@ -479,10 +537,9 @@ export class BattlefieldRenderer {
 
       const [sx, sy] = pts[0];
       const [ex, ey] = pts[pts.length - 1];
-      this.pathGraphics.circle(sx, sy, 8).fill({ color: 0xef4444, alpha: 0.85 });
-      this.pathGraphics.circle(sx, sy, 8).stroke({ color: 0xfca5a5, width: 1.5 });
-      this.pathGraphics.rect(ex - 9, ey - 9, 18, 18).fill({ color: 0x2563eb, alpha: 0.88 });
-      this.pathGraphics.rect(ex - 9, ey - 9, 18, 18).stroke({ color: 0x93c5fd, width: 1.5 });
+      const entryAngle = Math.atan2(pts[1][1] - sy, pts[1][0] - sx);
+      this.drawSpawnTriangleMarker(this.pathGraphics, sx, sy, entryAngle, 8.5, 0xef4444, 0xfca5a5, 0.88);
+      this.drawExitShieldMarker(this.pathGraphics, ex, ey, 9, 0x2563eb, 0x93c5fd, 0.9);
     }
 
     // 隧道/橋下 area 區域標示
@@ -509,10 +566,36 @@ export class BattlefieldRenderer {
     return frames[idx];
   }
 
+  private drawAuraLink(
+    fromX: number,
+    fromY: number,
+    toX: number,
+    toY: number,
+    glowColor: number,
+    coreColor: number,
+    pulse: number,
+  ): void {
+    this.rangeGraphics
+      .moveTo(fromX, fromY)
+      .lineTo(toX, toY)
+      .stroke({ color: glowColor, width: 4.4, alpha: 0.22 + pulse * 0.14, cap: 'round' });
+    this.rangeGraphics
+      .moveTo(fromX, fromY)
+      .lineTo(toX, toY)
+      .stroke({ color: coreColor, width: 1.5, alpha: 0.78 + pulse * 0.2, cap: 'round' });
+    this.rangeGraphics
+      .circle(toX, toY, 15.5)
+      .stroke({ color: glowColor, width: 1.8, alpha: 0.75 + pulse * 0.2 });
+    this.rangeGraphics
+      .circle(toX, toY, 3)
+      .fill({ color: coreColor, alpha: 0.92 });
+  }
+
   render(
     state: GameState,
     catalog: GameDataCatalog,
     showTacticalOverlay: boolean,
+    overlays?: BattlefieldRenderOverlays,
   ): void {
     const map = catalog.mapsById.get(state.mapId);
     if (!map) return;
@@ -539,7 +622,9 @@ export class BattlefieldRenderer {
     const drawnExits: Array<[number, number]> = [];
     const hasNearbyPoint = (list: Array<[number, number]>, x: number, y: number) =>
       list.some(([px, py]) => Math.hypot(px - x, py - y) < 18);
-    const flagFrame = Math.floor(state.elapsedMs / 160) % 4;
+    const nowUiMs = typeof performance !== 'undefined' ? performance.now() : state.elapsedMs;
+    const flagFrame = Math.floor(nowUiMs / 160) % 4;
+    const uiPulse = 0.5 + 0.5 * Math.sin(nowUiMs / 240);
 
     this.pathHintGraphics.clear();
     for (const hint of state.pathHints) {
@@ -645,6 +730,128 @@ export class BattlefieldRenderer {
       }
     }
 
+    // 0.5 Phase A2：懸停／釘選下一波預告時，在畫布上高亮下一波進攻路徑與出怪口
+    const previewWavePathIds = overlays?.previewWavePathIds;
+    if (previewWavePathIds && previewWavePathIds.length > 0) {
+      const seenPreviewPaths = new Set<string>();
+      for (const pathId of previewWavePathIds) {
+        if (seenPreviewPaths.has(pathId)) continue;
+        seenPreviewPaths.add(pathId);
+        const pts = map.paths[pathId];
+        if (!pts || pts.length < 2) continue;
+
+        // 路徑外光暈與核心路線
+        this.pathHintGraphics.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          this.pathHintGraphics.lineTo(pts[i][0], pts[i][1]);
+        }
+        this.pathHintGraphics.stroke({
+          color: 0xf97316,
+          width: 7.5,
+          alpha: 0.2 + uiPulse * 0.1,
+          cap: 'round',
+          join: 'round',
+        });
+
+        this.pathHintGraphics.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          this.pathHintGraphics.lineTo(pts[i][0], pts[i][1]);
+        }
+        this.pathHintGraphics.stroke({
+          color: 0xfbbf24,
+          width: 2.2,
+          alpha: 0.85,
+          cap: 'round',
+          join: 'round',
+        });
+
+        // 動態行進箭頭（暫停時亦可流暢運作）
+        const steps = samplePathStepsFrom(pts, 0, 0, 20);
+        const wavePhase = (nowUiMs / 170) % 4;
+        for (let i = 0; i < steps.length; i++) {
+          const st = steps[i];
+          const phaseDist = ((i - wavePhase) % 4 + 4) % 4;
+          const chevronAlpha = phaseDist < 1.3 ? 0.98 : 0.35;
+          const cos = Math.cos(st.angleRad);
+          const sin = Math.sin(st.angleRad);
+          const tipX = st.x + cos * 5.2;
+          const tipY = st.y + sin * 5.2;
+          const backL = {
+            x: st.x - cos * 3.2 - sin * 4.2,
+            y: st.y - sin * 3.2 + cos * 4.2,
+          };
+          const backR = {
+            x: st.x - cos * 3.2 + sin * 4.2,
+            y: st.y - sin * 3.2 - cos * 4.2,
+          };
+          this.pathHintGraphics
+            .moveTo(backL.x, backL.y)
+            .lineTo(tipX, tipY)
+            .lineTo(backR.x, backR.y)
+            .stroke({
+              color: 0xfef08a,
+              width: 2,
+              alpha: chevronAlpha,
+              cap: 'round',
+              join: 'round',
+            });
+        }
+
+        // 出怪口脈衝警示環、方向三角形（色盲友善）與紅旗
+        const [fx0, fy0] = clampFlagPos(pts[0][0], pts[0][1], mapW, mapH);
+        const entryAngle = Math.atan2(pts[1][1] - pts[0][1], pts[1][0] - pts[0][0]);
+        const radarR = 11 + uiPulse * 7;
+        this.pathHintGraphics
+          .circle(fx0, fy0, radarR)
+          .stroke({ color: 0xef4444, width: 2, alpha: 0.9 - uiPulse * 0.45 });
+        this.drawSpawnTriangleMarker(
+          this.pathHintGraphics,
+          fx0,
+          fy0,
+          entryAngle,
+          8,
+          0xef4444,
+          0xfef08a,
+          0.35,
+        );
+        if (!hasNearbyPoint(drawnSpawns, fx0, fy0)) {
+          drawnSpawns.push([fx0, fy0]);
+          this.drawAnimFrame(
+            this.flagSpritePool,
+            this.flagAndPathLayer,
+            flagPoolIdx,
+            68,
+            flagFrame,
+            fx0,
+            fy0,
+            0,
+            0.46,
+            0.98,
+          );
+        }
+
+        // 終點目標盾徽標記與綠旗
+        const last = pts[pts.length - 1];
+        const [ex0, ey0] = clampFlagPos(last[0], last[1], mapW, mapH);
+        this.drawExitShieldMarker(this.pathHintGraphics, ex0, ey0, 10, 0x2563eb, 0x7dd3fc, 0.34);
+        if (!hasNearbyPoint(drawnExits, ex0, ey0)) {
+          drawnExits.push([ex0, ey0]);
+          this.drawAnimFrame(
+            this.flagSpritePool,
+            this.flagAndPathLayer,
+            flagPoolIdx,
+            67,
+            flagFrame,
+            ex0,
+            ey0,
+            0,
+            0.44,
+            0.95,
+          );
+        }
+      }
+    }
+
     for (let i = flagPoolIdx.count; i < this.flagSpritePool.length; i++) {
       this.flagSpritePool[i].visible = false;
     }
@@ -705,8 +912,9 @@ export class BattlefieldRenderer {
       this.slotSprites[i].visible = false;
     }
 
-    // 2. 射程預覽圈、冰凍力場與燃燒區域 (FirePatch)
+    // 2. 射程預覽圈、光環覆蓋連線、冰凍力場與燃燒區域 (FirePatch)
     this.rangeGraphics.clear();
+    this.previewGhostSprite.visible = false;
     for (const patch of state.firePatches) {
       const pulse = 0.88 + Math.sin(state.elapsedMs / 90 + patch.uid) * 0.12;
       this.rangeGraphics
@@ -753,6 +961,91 @@ export class BattlefieldRenderer {
               this.rangeGraphics
                 .circle(selectedTower.x, selectedTower.y, nextLv.range)
                 .stroke({ color: 0x22c55e, width: 1, alpha: 0.55 });
+            }
+          }
+
+          // 已建成的 PowerTower / MoneyTower：同步顯示覆蓋範圍內的相鄰砲塔光環連線
+          if (tpl.tower_class === 'PowerTower' || tpl.tower_class === 'MoneyTower') {
+            const rSq = lv.range * lv.range;
+            const glowColor = tpl.tower_class === 'PowerTower' ? 0xc084fc : 0xfacc15;
+            const coreColor = tpl.tower_class === 'PowerTower' ? 0xf3e8ff : 0xfef08a;
+            for (const ally of state.towers) {
+              if (ally.uid === selectedTower.uid) continue;
+              if (distanceSq(selectedTower.x, selectedTower.y, ally.x, ally.y) <= rSq) {
+                this.drawAuraLink(
+                  selectedTower.x,
+                  selectedTower.y,
+                  ally.x,
+                  ally.y,
+                  glowColor,
+                  coreColor,
+                  uiPulse,
+                );
+              }
+            }
+          }
+        }
+      } else if (
+        overlays?.previewBuildTowerId !== null &&
+        overlays?.previewBuildTowerId !== undefined
+      ) {
+        // Phase A1：建塔即時 Lv.1 射程圈、幽靈預覽與 PowerTower / MoneyTower 光環連線
+        const slotPos = map.tower_slots[state.selectedSlotIndex];
+        const previewTpl = catalog.towersById.get(overlays.previewBuildTowerId);
+        if (slotPos && previewTpl) {
+          const [sx, sy] = slotPos;
+          const lv1 = getTowerLevelData(previewTpl, 0);
+          const affordable = state.cash >= lv1.cost;
+          const isPower = previewTpl.tower_class === 'PowerTower';
+          const isMoney = previewTpl.tower_class === 'MoneyTower';
+          const ringColor = isMoney ? 0xfacc15 : isPower ? 0xa855f7 : 0x38bdf8;
+          const strokeColor = affordable ? ringColor : 0xf59e0b;
+
+          this.rangeGraphics
+            .circle(sx, sy, lv1.range)
+            .fill({ color: ringColor, alpha: affordable ? 0.14 : 0.08 });
+          this.rangeGraphics
+            .circle(sx, sy, lv1.range)
+            .stroke({ color: strokeColor, width: 1.75, alpha: 0.78 + uiPulse * 0.2 });
+          this.rangeGraphics
+            .circle(sx, sy, Math.max(12, lv1.range - 2.5))
+            .stroke({ color: 0xffffff, width: 0.75, alpha: 0.22 + uiPulse * 0.12 });
+
+          // 槽位上顯示半透明預覽砲塔貼圖
+          const ghostTex = this.getTexture(this.getTowerSpriteUrl(previewTpl.numeric_id, 0));
+          if (ghostTex) {
+            this.previewGhostSprite.texture = ghostTex;
+            this.previewGhostSprite.visible = true;
+            this.previewGhostSprite.x = sx;
+            this.previewGhostSprite.y = sy;
+            const scale = Math.min(
+              32 / Math.max(ghostTex.width, 1),
+              32 / Math.max(ghostTex.height, 1),
+            );
+            this.previewGhostSprite.scale.set(scale);
+            this.previewGhostSprite.rotation = 0;
+            this.previewGhostSprite.alpha = affordable ? 0.68 : 0.42;
+            this.previewGhostSprite.tint = affordable ? 0xffffff : 0xfdba74;
+          }
+
+          if (isPower || isMoney) {
+            const rSq = lv1.range * lv1.range;
+            const glowColor = isPower ? 0xc084fc : 0xfacc15;
+            const coreColor = isPower ? 0xf3e8ff : 0xfef08a;
+            for (const ally of state.towers) {
+              if (distanceSq(sx, sy, ally.x, ally.y) <= rSq) {
+                this.drawAuraLink(sx, sy, ally.x, ally.y, glowColor, coreColor, uiPulse);
+              }
+            }
+          } else {
+            // 若預覽建造的砲塔位於現有 Booster 光環內，亦以紫色連線提示受增益
+            for (const booster of state.towers) {
+              const bTpl = catalog.towersById.get(booster.templateId);
+              if (!bTpl || bTpl.tower_class !== 'PowerTower') continue;
+              const bLv = getTowerLevelData(bTpl, booster.levelIndex);
+              if (distanceSq(booster.x, booster.y, sx, sy) <= bLv.range * bLv.range) {
+                this.drawAuraLink(booster.x, booster.y, sx, sy, 0xc084fc, 0xf3e8ff, uiPulse);
+              }
             }
           }
         }
@@ -1022,7 +1315,9 @@ export class BattlefieldRenderer {
 
       // 血條（進入隧道保護時隱藏）
       const hpRatio = Math.max(0, Math.min(1, creep.hp / creep.maxHp));
-      if (!creep.underTunnel && (hpRatio < 1 || creep.templateId === 15 || creep.templateId === 28)) {
+      const hasHpBar =
+        !creep.underTunnel && (hpRatio < 1 || creep.templateId === 15 || creep.templateId === 28);
+      if (hasHpBar) {
         const barW = creep.templateId === 15 || creep.templateId === 28 ? 22 : 15;
         const barH = 2.6;
         const bx = creep.x - barW / 2;
@@ -1030,6 +1325,19 @@ export class BattlefieldRenderer {
         g.rect(bx - 0.5, by - 0.5, barW + 1, barH + 1).fill(0x090d16);
         const barColor = hpRatio > 0.5 ? 0x22c55e : hpRatio > 0.25 ? 0xfacc15 : 0xef4444;
         g.rect(bx, by, barW * hpRatio, barH).fill(barColor);
+      }
+
+      // 色盲友善：空中單位附加高對比向上羽翼箭頭（▲）形狀區分
+      if (creep.layer === 'air' && !creep.underTunnel) {
+        const wy = hasHpBar ? creep.y - 17.5 : creep.y - 13.5;
+        g.moveTo(creep.x - 3.6, wy + 2.2)
+          .lineTo(creep.x, wy - 1.4)
+          .lineTo(creep.x + 3.6, wy + 2.2)
+          .stroke({ color: 0x090d16, width: 2.8, cap: 'round', join: 'round' });
+        g.moveTo(creep.x - 3.6, wy + 2.2)
+          .lineTo(creep.x, wy - 1.4)
+          .lineTo(creep.x + 3.6, wy + 2.2)
+          .stroke({ color: 0xf3e8ff, width: 1.4, cap: 'round', join: 'round' });
       }
       cIdx++;
     }
@@ -1404,6 +1712,22 @@ export class BattlefieldRenderer {
   }
 
   private drawCreepFallback(g: Graphics, creep: CreepInstance): void {
-    g.circle(creep.x, creep.y, 5.5).fill(creep.layer === 'air' ? 0xa855f7 : 0x84cc16);
+    if (creep.layer === 'air') {
+      // 空中單位幾何備援採用菱形（區別於地面圓形）
+      g.poly([
+        creep.x,
+        creep.y - 6.5,
+        creep.x + 6.5,
+        creep.y,
+        creep.x,
+        creep.y + 6.5,
+        creep.x - 6.5,
+        creep.y,
+      ])
+        .fill(0xa855f7)
+        .stroke({ color: 0xf3e8ff, width: 1.1 });
+    } else {
+      g.circle(creep.x, creep.y, 5.5).fill(0x84cc16);
+    }
   }
 }

@@ -25,6 +25,10 @@ export function createDefaultProgress(): PlayerProgress {
     language: 'zh',
     muted: false,
     audio: createDefaultAudioSettings(),
+    autoPauseOnHide: true,
+    confirmDangerousActions: true,
+    radialMenuEnabled: true,
+    hapticsEnabled: true,
   };
 }
 
@@ -55,6 +59,16 @@ export function loadPlayerProgress(): PlayerProgress {
         enemyVolume: clampVolume(parsedAudio.enemyVolume, defaults.enemyVolume),
         uiVolume: clampVolume(parsedAudio.uiVolume, defaults.uiVolume),
       },
+      autoPauseOnHide:
+        parsed.autoPauseOnHide !== undefined ? Boolean(parsed.autoPauseOnHide) : true,
+      confirmDangerousActions:
+        parsed.confirmDangerousActions !== undefined
+          ? Boolean(parsed.confirmDangerousActions)
+          : true,
+      radialMenuEnabled:
+        parsed.radialMenuEnabled !== undefined ? Boolean(parsed.radialMenuEnabled) : true,
+      hapticsEnabled:
+        parsed.hapticsEnabled !== undefined ? Boolean(parsed.hapticsEnabled) : true,
     };
   } catch {
     return createDefaultProgress();

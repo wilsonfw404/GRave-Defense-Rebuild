@@ -1,9 +1,15 @@
-import { RotateCcw, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowUpCircle, RotateCcw, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { Application } from 'pixi.js';
 import { useEffect, useRef, useState } from 'react';
+import { getAvailableTowerIdsForMap } from '../engine/rules/sharedRules.ts';
 import type { GameState, MapTemplate } from '../engine/types.ts';
-import { BattlefieldRenderer, clampFlagPos } from '../render/BattlefieldRenderer.ts';
-import { useGameStore } from '../store/useGameStore.ts';
+import {
+  BattlefieldRenderer,
+  clampFlagPos,
+  type CameraTransform,
+} from '../render/BattlefieldRenderer.ts';
+import { getSelectedTowerDetails, useGameStore } from '../store/useGameStore.ts';
+import { getTowerDisplayName } from '../utils/i18n.ts';
 
 function findNearestSlot(
   x: number,
@@ -41,9 +47,12 @@ interface SingleDownState {
   moved: boolean;
 }
 
-interface CameraController {
+export interface BoardCameraHandle {
   zoomBy: (delta: number) => void;
+  panBy: (dx: number, dy: number) => void;
   reset: () => void;
+  focusWorldPoint: (wx: number, wy: number) => void;
+  getScale: () => number;
 }
 
 function computeNativeRenderResolution(
@@ -60,21 +69,131 @@ function computeNativeRenderResolution(
   return Math.round(clamped * 20) / 20;
 }
 
-export function PixiBoard() {
+/**
+ * 計算環形輪盤按鈕座標，並於鄰近畫布四邊或角落時自動反轉展開方向，避免裁切。
+ */
+function computeRadialPositions(
+  anchorX: number,
+  anchorY: number,
+  count: number,
+  dispW: number,
+  dispH: number,
+): Array<{ x: number; y: number }> {
+  if (count <= 0) return [];
+  const baseRadius = Math.min(70, Math.max(52, Math.min(dispW, dispH) * 0.16));
+  const btnHalf = 26;
+  const edgeMargin = baseRadius + btnHalf + 6;
+
+  const nearTop = anchorY < edgeMargin;
+  const nearBottom = anchorY > dispH - edgeMargin;
+  const nearLeft = anchorX < edgeMargin;
+  const nearRight = anchorX > dispW - edgeMargin;
+
+  let startDeg = -90;
+  let endDeg = 270;
+  let fullCircle = true;
+  let radius = baseRadius;
+
+  if (nearTop && nearLeft) {
+    startDeg = 5;
+    endDeg = 85;
+    fullCircle = false;
+    radius = baseRadius + (count >= 4 ? 14 : 4);
+  } else if (nearTop && nearRight) {
+    startDeg = 95;
+    endDeg = 175;
+    fullCircle = false;
+    radius = baseRadius + (count >= 4 ? 14 : 4);
+  } else if (nearBottom && nearLeft) {
+    startDeg = -85;
+    endDeg = -5;
+    fullCircle = false;
+    radius = baseRadius + (count >= 4 ? 14 : 4);
+  } else if (nearBottom && nearRight) {
+    startDeg = -175;
+    endDeg = -95;
+    fullCircle = false;
+    radius = baseRadius + (count >= 4 ? 14 : 4);
+  } else if (nearTop) {
+    startDeg = 12;
+    endDeg = 168;
+    fullCircle = false;
+    radius = baseRadius + (count >= 5 ? 8 : 0);
+  } else if (nearBottom) {
+    startDeg = -168;
+    endDeg = -12;
+    fullCircle = false;
+    radius = baseRadius + (count >= 5 ? 8 : 0);
+  } else if (nearLeft) {
+    startDeg = -78;
+    endDeg = 78;
+    fullCircle = false;
+    radius = baseRadius + (count >= 5 ? 8 : 0);
+  } else if (nearRight) {
+    startDeg = 102;
+    endDeg = 258;
+    fullCircle = false;
+    radius = baseRadius + (count >= 5 ? 8 : 0);
+  }
+
+  const results: Array<{ x: number; y: number }> = [];
+  for (let i = 0; i < count; i++) {
+    let deg: number;
+    if (fullCircle) {
+      deg = startDeg + (360 / count) * i;
+    } else if (count === 1) {
+      deg = (startDeg + endDeg) / 2;
+    } else {
+      deg = startDeg + ((endDeg - startDeg) / (count - 1)) * i;
+    }
+    const rad = (deg * Math.PI) / 180;
+    const rawX = anchorX + Math.cos(rad) * radius;
+    const rawY = anchorY + Math.sin(rad) * radius;
+    results.push({
+      x: Math.max(btnHalf, Math.min(dispW - btnHalf, rawX)),
+      y: Math.max(btnHalf, Math.min(dispH - btnHalf, rawY)),
+    });
+  }
+  return results;
+}
+
+export function PixiBoard({
+  cameraHandleRef,
+  onRequestSellTower,
+}: {
+  cameraHandleRef?: React.MutableRefObject<BoardCameraHandle | null>;
+  onRequestSellTower?: () => void;
+}) {
   const stageRef = useRef<HTMLDivElement>(null);
   const hostRef = useRef<HTMLDivElement>(null);
-  const cameraControllerRef = useRef<CameraController | null>(null);
+  const localCameraRef = useRef<BoardCameraHandle | null>(null);
   const syncResolutionRef = useRef<((displayW: number, displayH: number) => void) | null>(null);
   const frameSizeRef = useRef<{ w: number; h: number } | null>(null);
+
   const catalog = useGameStore((s) => s.catalog);
   const spriteManifest = useGameStore((s) => s.spriteManifest);
-  const mapId = useGameStore((s) => s.hud?.mapId ?? 0);
+  const progress = useGameStore((s) => s.progress);
+  const hud = useGameStore((s) => s.hud);
+  const previewBuildTowerId = useGameStore((s) => s.previewBuildTowerId);
+  const buildTowerAction = useGameStore((s) => s.buildTowerAction);
+  const upgradeSelectedTowerAction = useGameStore((s) => s.upgradeSelectedTowerAction);
+  const sellSelectedTowerAction = useGameStore((s) => s.sellSelectedTowerAction);
+  const selectSlotAction = useGameStore((s) => s.selectSlotAction);
+  const setPreviewBuildTowerId = useGameStore((s) => s.setPreviewBuildTowerId);
+
+  const mapId = hud?.mapId ?? 0;
   const map = catalog?.mapsById.get(mapId);
+  const lang = progress.language;
+  const isZh = lang === 'zh';
 
   const widthPx = map?.grid_size.width_px ?? 320;
   const heightPx = map?.grid_size.height_px ?? 480;
   const [frameSize, setFrameSize] = useState<{ w: number; h: number } | null>(null);
-  const [zoomLevel, setZoomLevel] = useState(1);
+  const [cameraTransform, setCameraTransform] = useState<CameraTransform>({
+    scale: 1,
+    x: 0,
+    y: 0,
+  });
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -127,24 +246,43 @@ export function PixiBoard() {
     const app = new Application();
     const renderer = new BattlefieldRenderer(spriteManifest);
     renderer.setViewportSize(widthPx, heightPx);
-    setZoomLevel(1);
+    setCameraTransform({ scale: 1, x: 0, y: 0 });
 
-    const syncZoomState = (scale: number) => {
-      const rounded = Math.round(scale * 100) / 100;
-      setZoomLevel((prev) => (Math.abs(prev - rounded) >= 0.01 ? rounded : prev));
+    const syncCameraState = (tr: CameraTransform) => {
+      setCameraTransform((prev) =>
+        Math.abs(prev.scale - tr.scale) >= 0.005 ||
+        Math.abs(prev.x - tr.x) >= 0.5 ||
+        Math.abs(prev.y - tr.y) >= 0.5
+          ? { scale: tr.scale, x: tr.x, y: tr.y }
+          : prev,
+      );
     };
 
-    cameraControllerRef.current = {
+    const handle: BoardCameraHandle = {
       zoomBy: (delta: number) => {
         const current = renderer.getCameraTransform();
         const next = renderer.zoomAt(current.scale + delta, widthPx / 2, heightPx / 2);
-        syncZoomState(next.scale);
+        syncCameraState(next);
+      },
+      panBy: (dx: number, dy: number) => {
+        const next = renderer.panBy(dx, dy);
+        syncCameraState(next);
       },
       reset: () => {
         const next = renderer.resetCamera();
-        syncZoomState(next.scale);
+        syncCameraState(next);
       },
+      focusWorldPoint: (wx: number, wy: number) => {
+        const next = renderer.centerOnWorldPoint(wx, wy);
+        syncCameraState(next);
+      },
+      getScale: () => renderer.getCameraTransform().scale,
     };
+
+    localCameraRef.current = handle;
+    if (cameraHandleRef) {
+      cameraHandleRef.current = handle;
+    }
 
     const setup = async () => {
       const hostRect = host.getBoundingClientRect();
@@ -292,7 +430,7 @@ export function PixiBoard() {
           return;
         }
 
-        // 3. 原版 `World::OnTap` / `0x073a8c`：點擊目前顯示的出怪紅旗顯示該路徑動態箭頭指示
+        // 3. 點擊目前顯示的出怪紅旗顯示該路徑動態箭頭指示
         const flagPaths = findSpawnPathIdsAt(
           lx,
           ly,
@@ -309,7 +447,7 @@ export function PixiBoard() {
           return;
         }
 
-        // 4. 原版 `Creep::OnClick` (`0x009910`)：點擊場上怪物顯示其後續剩餘路徑脈衝
+        // 4. 點擊場上怪物顯示其後續剩餘路徑脈衝
         const clickedCreep = findCreepAt(lx, ly, store.engineState, creepRadius);
         if (clickedCreep) {
           lastEmptyTap = null;
@@ -330,7 +468,7 @@ export function PixiBoard() {
           Math.hypot(clientX - lastEmptyTap.clientX, clientY - lastEmptyTap.clientY) <= 32
         ) {
           const next = renderer.resetCamera();
-          syncZoomState(next.scale);
+          syncCameraState(next);
           lastEmptyTap = null;
           store.selectSlotAction(null);
           return;
@@ -403,7 +541,7 @@ export function PixiBoard() {
               metrics.midCanvas[0],
               metrics.midCanvas[1],
             );
-            syncZoomState(next.scale);
+            syncCameraState(next);
           }
           if (metrics) {
             lastPinchDist = metrics.dist;
@@ -428,7 +566,8 @@ export function PixiBoard() {
               if (rect.width > 0 && rect.height > 0) {
                 const dx = ((e.clientX - singleDown.lastClientX) / rect.width) * widthPx;
                 const dy = ((e.clientY - singleDown.lastClientY) / rect.height) * heightPx;
-                renderer.panBy(dx, dy);
+                const next = renderer.panBy(dx, dy);
+                syncCameraState(next);
               }
               singleDown.lastClientX = e.clientX;
               singleDown.lastClientY = e.clientY;
@@ -518,7 +657,7 @@ export function PixiBoard() {
         const current = renderer.getCameraTransform();
         const factor = e.deltaY < 0 ? 1.16 : 1 / 1.16;
         const next = renderer.zoomAt(current.scale * factor, cx, cy);
-        syncZoomState(next.scale);
+        syncCameraState(next);
       };
 
       canvas.addEventListener('pointerdown', onPointerDown);
@@ -541,7 +680,15 @@ export function PixiBoard() {
         const store = useGameStore.getState();
         store.tickFrame(ticker.deltaMS);
         if (store.engineState && store.catalog) {
-          renderer.render(store.engineState, store.catalog, store.showTacticalOverlay);
+          const showWavePreview = store.previewWaveHover || store.previewWavePinned;
+          const previewWavePathIds =
+            showWavePreview && store.hud && store.hud.nextWavePathIds.length > 0
+              ? store.hud.nextWavePathIds
+              : null;
+          renderer.render(store.engineState, store.catalog, store.showTacticalOverlay, {
+            previewBuildTowerId: store.previewBuildTowerId,
+            previewWavePathIds,
+          });
         }
       });
     };
@@ -550,21 +697,212 @@ export function PixiBoard() {
 
     return () => {
       disposed = true;
-      cameraControllerRef.current = null;
+      localCameraRef.current = null;
+      if (cameraHandleRef) {
+        cameraHandleRef.current = null;
+      }
       syncResolutionRef.current = null;
       cleanupListeners?.();
       if (initialized) {
         app.destroy(true, { children: true });
       }
     };
-  }, [catalog, spriteManifest, map, widthPx, heightPx]);
+  }, [catalog, spriteManifest, map, widthPx, heightPx, cameraHandleRef]);
 
+  const zoomLevel = Math.round(cameraTransform.scale * 100) / 100;
   const isZoomed = zoomLevel > 1.01;
+
+  // Phase C2：戰場環形快捷輪盤定位與項目計算
+  const selectedDetails = getSelectedTowerDetails(catalog, map, hud);
+  let radialMenuNode: React.ReactNode = null;
+  if (
+    progress.radialMenuEnabled &&
+    catalog &&
+    map &&
+    hud &&
+    hud.phase === 'playing' &&
+    hud.selectedSlotIndex !== null &&
+    frameSize
+  ) {
+    const slotPos = map.tower_slots[hud.selectedSlotIndex];
+    if (slotPos) {
+      const cxCanvas = slotPos[0] * cameraTransform.scale + cameraTransform.x;
+      const cyCanvas = slotPos[1] * cameraTransform.scale + cameraTransform.y;
+      const anchorX = (cxCanvas / widthPx) * frameSize.w;
+      const anchorY = (cyCanvas / heightPx) * frameSize.h;
+
+      if (anchorX >= 0 && anchorX <= frameSize.w && anchorY >= 0 && anchorY <= frameSize.h) {
+        if (selectedDetails) {
+          const canUpgrade =
+            selectedDetails.upgradeCost !== null &&
+            selectedDetails.tower.buildState === 'active' &&
+            hud.cash >= selectedDetails.upgradeCost;
+          const actions = [
+            {
+              key: 'upgrade',
+              kind: 'upgrade' as const,
+              disabled: !canUpgrade,
+              label:
+                selectedDetails.upgradeCost !== null
+                  ? isZh
+                    ? `升級 Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`
+                    : `Upgrade Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`
+                  : isZh
+                    ? '已滿級 Lv.5'
+                    : 'Max Lv.5',
+              subText:
+                selectedDetails.upgradeCost !== null ? `$${selectedDetails.upgradeCost}` : 'MAX',
+              onClick: () => {
+                if (canUpgrade) upgradeSelectedTowerAction();
+              },
+            },
+            {
+              key: 'sell',
+              kind: 'sell' as const,
+              disabled: false,
+              label: isZh
+                ? `出售 +$${selectedDetails.sellRefund}`
+                : `Sell +$${selectedDetails.sellRefund}`,
+              subText: `+$${selectedDetails.sellRefund}`,
+              onClick: () => {
+                if (onRequestSellTower) onRequestSellTower();
+                else sellSelectedTowerAction();
+              },
+            },
+            {
+              key: 'close',
+              kind: 'close' as const,
+              disabled: false,
+              label: isZh ? '關閉輪盤' : 'Close menu',
+              subText: '',
+              onClick: () => selectSlotAction(null),
+            },
+          ];
+
+          const positions = computeRadialPositions(
+            anchorX,
+            anchorY,
+            actions.length,
+            frameSize.w,
+            frameSize.h,
+          );
+
+          radialMenuNode = (
+            <div
+              className="radial-menu-overlay"
+              role="group"
+              aria-label={isZh ? '砲塔環形快捷操作' : 'Tower radial quick actions'}
+            >
+              <div
+                className="radial-ring-guide"
+                style={{ left: `${anchorX}px`, top: `${anchorY}px` }}
+                aria-hidden="true"
+              />
+              {actions.map((act, i) => (
+                <button
+                  key={act.key}
+                  type="button"
+                  className={`radial-node-btn radial-${act.kind} ${act.disabled ? 'is-disabled' : ''}`}
+                  style={{ left: `${positions[i].x}px`, top: `${positions[i].y}px` }}
+                  disabled={act.disabled}
+                  title={act.label}
+                  aria-label={act.label}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    act.onClick();
+                  }}
+                >
+                  {act.kind === 'upgrade' ? (
+                    <ArrowUpCircle size={17} aria-hidden="true" />
+                  ) : act.kind === 'sell' ? (
+                    <Trash2 size={16} aria-hidden="true" />
+                  ) : (
+                    <X size={16} aria-hidden="true" />
+                  )}
+                  {act.subText && <span className="radial-node-cost">{act.subText}</span>}
+                </button>
+              ))}
+            </div>
+          );
+        } else {
+          // 空槽位：顯示最多 6 種常用可建砲塔，懸停即時連動 A1 射程與光環預覽
+          const quickTowerIds = getAvailableTowerIdsForMap(
+            map,
+            hud.sandboxUnlockAllTowers,
+          ).slice(0, 6);
+          const positions = computeRadialPositions(
+            anchorX,
+            anchorY,
+            quickTowerIds.length,
+            frameSize.w,
+            frameSize.h,
+          );
+
+          radialMenuNode = (
+            <div
+              className="radial-menu-overlay"
+              role="group"
+              aria-label={isZh ? '快速建塔環形輪盤' : 'Quick build radial menu'}
+              onMouseLeave={() => setPreviewBuildTowerId(null)}
+            >
+              <div
+                className="radial-ring-guide"
+                style={{ left: `${anchorX}px`, top: `${anchorY}px` }}
+                aria-hidden="true"
+              />
+              {quickTowerIds.map((tid, i) => {
+                const tpl = catalog.towersById.get(tid);
+                if (!tpl) return null;
+                const cost = tpl.levels[0]?.cost ?? 0;
+                const affordable = hud.cash >= cost;
+                const iconUrl = spriteManifest?.towers[String(tid)]?.icons[0];
+                const displayName = getTowerDisplayName(tpl, lang);
+                const isPreviewing = previewBuildTowerId === tid;
+                return (
+                  <button
+                    key={tid}
+                    type="button"
+                    className={`radial-node-btn radial-build ${affordable ? '' : 'is-disabled'} ${isPreviewing ? 'is-previewing' : ''}`}
+                    style={{ left: `${positions[i].x}px`, top: `${positions[i].y}px` }}
+                    aria-disabled={!affordable}
+                    title={`${displayName} ($${cost})`}
+                    aria-label={`${isZh ? '建造' : 'Build'} ${displayName} ($${cost})`}
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onMouseEnter={() => setPreviewBuildTowerId(tid)}
+                    onFocus={() => setPreviewBuildTowerId(tid)}
+                    onBlur={() => {
+                      if (useGameStore.getState().previewBuildTowerId === tid) {
+                        setPreviewBuildTowerId(null);
+                      }
+                    }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (!affordable) return;
+                      buildTowerAction(hud.selectedSlotIndex!, tid);
+                    }}
+                  >
+                    {iconUrl ? (
+                      <img src={iconUrl} alt={displayName} className="radial-tower-icon" />
+                    ) : (
+                      <span className="radial-tower-fallback">{i + 1}</span>
+                    )}
+                    <span className={`radial-node-cost ${affordable ? '' : 'is-expensive'}`}>
+                      ${cost}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          );
+        }
+      }
+    }
+  }
 
   return (
     <div ref={stageRef} className="board-stage">
       <div
-        ref={hostRef}
         className="board-frame"
         style={
           frameSize
@@ -577,17 +915,24 @@ export function PixiBoard() {
                 '--map-aspect': String(widthPx / heightPx),
               } as React.CSSProperties)
         }
-        aria-label="遊戲戰場畫布"
-      />
+        aria-label={isZh ? '遊戲戰場畫布' : 'Battlefield canvas'}
+      >
+        <div ref={hostRef} className="board-canvas-host" />
+        {radialMenuNode}
+      </div>
 
-      <div className="camera-controls" role="group" aria-label="戰場視野縮放控制">
+      <div
+        className="camera-controls"
+        role="group"
+        aria-label={isZh ? '戰場視野縮放控制' : 'Battlefield zoom controls'}
+      >
         <button
           type="button"
           className="btn-camera"
-          onClick={() => cameraControllerRef.current?.zoomBy(-0.35)}
+          onClick={() => localCameraRef.current?.zoomBy(-0.35)}
           disabled={!isZoomed}
-          title="縮小視野"
-          aria-label="縮小視野"
+          title={isZh ? '縮小視野（快捷鍵 -）' : 'Zoom out (-)'}
+          aria-label={isZh ? '縮小視野' : 'Zoom out'}
         >
           <ZoomOut size={15} aria-hidden="true" />
         </button>
@@ -595,10 +940,22 @@ export function PixiBoard() {
         <button
           type="button"
           className={`btn-camera btn-camera-reset ${isZoomed ? 'is-zoomed' : ''}`}
-          onClick={() => cameraControllerRef.current?.reset()}
+          onClick={() => localCameraRef.current?.reset()}
           disabled={!isZoomed}
-          title="重置視野為 1x 全圖（也可雙擊空白處重置）"
-          aria-label={isZoomed ? `目前 ${zoomLevel.toFixed(1)} 倍，點擊重置為 1x 全圖` : '目前為 1x 全圖'}
+          title={
+            isZh
+              ? '重置視野為 1x 全圖（快捷鍵 0，或雙擊空白處）'
+              : 'Reset zoom to 1x (hotkey 0, or double-tap empty space)'
+          }
+          aria-label={
+            isZoomed
+              ? isZh
+                ? `目前 ${zoomLevel.toFixed(1)} 倍，點擊重置為 1x 全圖`
+                : `Current zoom ${zoomLevel.toFixed(1)}x, click to reset to 1x`
+              : isZh
+                ? '目前為 1x 全圖'
+                : 'Currently at 1x full view'
+          }
         >
           {isZoomed && <RotateCcw size={13} aria-hidden="true" />}
           <span>{zoomLevel.toFixed(1)}x</span>
@@ -607,10 +964,10 @@ export function PixiBoard() {
         <button
           type="button"
           className="btn-camera"
-          onClick={() => cameraControllerRef.current?.zoomBy(0.35)}
+          onClick={() => localCameraRef.current?.zoomBy(0.35)}
           disabled={zoomLevel >= BattlefieldRenderer.MAX_ZOOM - 0.01}
-          title="放大視野"
-          aria-label="放大視野"
+          title={isZh ? '放大視野（快捷鍵 +）' : 'Zoom in (+)'}
+          aria-label={isZh ? '放大視野' : 'Zoom in'}
         >
           <ZoomIn size={15} aria-hidden="true" />
         </button>

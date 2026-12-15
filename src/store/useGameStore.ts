@@ -29,6 +29,8 @@ import {
   savePlayerProgress,
 } from '../engine/storage.ts';
 import { normalizeSpriteManifest, resolveAssetUrl } from '../utils/assetUrl.ts';
+import { triggerHaptic } from '../utils/haptics.ts';
+import { buildMatchBattleReport, type MatchBattleReport } from '../utils/tacticalMeta.ts';
 import type {
   AudioSettings,
   GameActionResult,
@@ -68,6 +70,9 @@ export interface HudSnapshot {
   selectedTower: TowerInstance | null;
   towerCount: number;
   dropCount: number;
+  nextWaveNumber: number | null;
+  nextWavePathIds: string[];
+  nextWaveEnemyCounts: Array<{ enemyId: number; count: number }>;
 }
 
 export interface LastVictorySummary {
@@ -81,6 +86,23 @@ function toHudSnapshot(state: GameState): HudSnapshot {
     state.selectedSlotIndex !== null
       ? state.towers.find((t) => t.slotIndex === state.selectedSlotIndex) ?? null
       : null;
+
+  const previewWaveNumber =
+    state.totalWaves > 0
+      ? state.currentWave < state.totalWaves
+        ? state.currentWave + 1
+        : state.totalWaves
+      : null;
+
+  const pathSet = new Set<string>();
+  const enemyCountsMap = new Map<number, number>();
+  if (previewWaveNumber !== null) {
+    for (const item of state.spawnQueue) {
+      if (item.waveNumber !== previewWaveNumber) continue;
+      pathSet.add(item.pathId);
+      enemyCountsMap.set(item.enemyId, (enemyCountsMap.get(item.enemyId) ?? 0) + 1);
+    }
+  }
 
   return {
     phase: state.phase,
@@ -105,6 +127,12 @@ function toHudSnapshot(state: GameState): HudSnapshot {
     selectedTower: selectedTower ? { ...selectedTower } : null,
     towerCount: state.towers.length,
     dropCount: state.drops.length,
+    nextWaveNumber: previewWaveNumber,
+    nextWavePathIds: Array.from(pathSet),
+    nextWaveEnemyCounts: Array.from(enemyCountsMap.entries()).map(([enemyId, count]) => ({
+      enemyId,
+      count,
+    })),
   };
 }
 
@@ -118,8 +146,12 @@ interface GameStore {
   engineState: GameState | null;
   hud: HudSnapshot | null;
   showTacticalOverlay: boolean;
+  previewBuildTowerId: number | null;
+  previewWaveHover: boolean;
+  previewWavePinned: boolean;
   lastToast: string | null;
   lastVictorySummary: LastVictorySummary | null;
+  lastMatchReport: MatchBattleReport | null;
   initData: () => Promise<void>;
   restartMatch: (options?: {
     mapId?: number;
@@ -129,6 +161,10 @@ interface GameStore {
   }) => void;
   tickFrame: (deltaMs: number) => void;
   selectSlotAction: (slotIndex: number | null) => void;
+  setPreviewBuildTowerId: (templateId: number | null) => void;
+  setPreviewWaveHover: (hover: boolean) => void;
+  togglePreviewWavePinned: () => void;
+  clearWavePreview: () => void;
   buildTowerAction: (slotIndex: number, templateId: number) => GameActionResult;
   upgradeSelectedTowerAction: () => GameActionResult;
   sellSelectedTowerAction: () => GameActionResult;
@@ -148,8 +184,13 @@ interface GameStore {
   updateAudioSettingsAction: (patch: Partial<AudioSettings>) => void;
   resetAudioSettingsAction: () => void;
   toggleLanguageAction: () => void;
+  toggleAutoPauseOnHideAction: () => void;
+  toggleConfirmDangerousActionsAction: () => void;
+  toggleRadialMenuAction: () => void;
+  toggleHapticsAction: () => void;
   toggleUnlockAllCampaignsAction: () => void;
   resetProgressAction: () => void;
+  setToastAction: (message: string | null) => void;
   clearToast: () => void;
 }
 
@@ -167,8 +208,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
   engineState: null,
   hud: null,
   showTacticalOverlay: false,
+  previewBuildTowerId: null,
+  previewWaveHover: false,
+  previewWavePinned: false,
   lastToast: null,
   lastVictorySummary: null,
+  lastMatchReport: null,
 
   initData: async () => {
     if (get().catalog || get().loading) return;
@@ -234,8 +279,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({
       engineState: nextState,
       hud: toHudSnapshot(nextState),
+      previewBuildTowerId: null,
+      previewWaveHover: false,
+      previewWavePinned: false,
       lastToast: null,
       lastVictorySummary: null,
+      lastMatchReport: null,
     });
   },
 
@@ -265,60 +314,65 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (snd) soundEngine.play(snd);
     }
 
-    // 勝利時結算軍銜積分、戰役通關與 localStorage 存檔
+    // 結束時（勝利或戰敗）產出結算 MVP 戰報；勝利時額外結算軍銜積分、戰役通關與存檔
     let updatedProgress: PlayerProgress | null = null;
     let victorySummary: LastVictorySummary | null = null;
-    if ((engineState.phase as GamePhase) === 'won' && !matchOutcomeRecorded) {
+    let matchReport: MatchBattleReport | null = null;
+    const prevHudWave = get().hud?.currentWave ?? engineState.currentWave;
+    if ((engineState.phase as GamePhase) !== 'playing' && !matchOutcomeRecorded) {
       matchOutcomeRecorded = true;
-      const map = catalog.mapsById.get(engineState.mapId);
-      if (map) {
-        const earnedPoints = calculateMatchScorePoints(
-          map,
-          engineState.difficultyIndex,
-          engineState.livesHp,
-          engineState.maxLivesHp,
-          engineState.kills,
-        );
-        const prevRank = getPlayerRankProgress(catalog, progress.totalPoints).current;
-        const nextTotal = progress.totalPoints + earnedPoints;
-        const nextRank = getPlayerRankProgress(catalog, nextTotal).current;
+      matchReport = buildMatchBattleReport(engineState);
+      if ((engineState.phase as GamePhase) === 'won') {
+        const map = catalog.mapsById.get(engineState.mapId);
+        if (map) {
+          const earnedPoints = calculateMatchScorePoints(
+            map,
+            engineState.difficultyIndex,
+            engineState.livesHp,
+            engineState.maxLivesHp,
+            engineState.kills,
+          );
+          const prevRank = getPlayerRankProgress(catalog, progress.totalPoints).current;
+          const nextTotal = progress.totalPoints + earnedPoints;
+          const nextRank = getPlayerRankProgress(catalog, nextTotal).current;
 
-        const prevRec = progress.completedMaps[map.numeric_id];
-        const hpPct =
-          engineState.maxLivesHp > 0
-            ? Math.round((engineState.livesHp / engineState.maxLivesHp) * 100)
-            : 0;
+          const prevRec = progress.completedMaps[map.numeric_id];
+          const hpPct =
+            engineState.maxLivesHp > 0
+              ? Math.round((engineState.livesHp / engineState.maxLivesHp) * 100)
+              : 0;
 
-        const nextCompleted = {
-          ...progress.completedMaps,
-          [map.numeric_id]: {
-            bestScore: Math.max(prevRec?.bestScore ?? 0, engineState.score),
-            bestHpPct: Math.max(prevRec?.bestHpPct ?? 0, hpPct),
-            bestDifficulty: Math.max(prevRec?.bestDifficulty ?? 0, engineState.difficultyIndex),
-            clears: (prevRec?.clears ?? 0) + 1,
-          },
-        };
+          const nextCompleted = {
+            ...progress.completedMaps,
+            [map.numeric_id]: {
+              bestScore: Math.max(prevRec?.bestScore ?? 0, engineState.score),
+              bestHpPct: Math.max(prevRec?.bestHpPct ?? 0, hpPct),
+              bestDifficulty: Math.max(prevRec?.bestDifficulty ?? 0, engineState.difficultyIndex),
+              clears: (prevRec?.clears ?? 0) + 1,
+            },
+          };
 
-        let completedCampaignId: number | null = null;
-        catalog.raw.economy_and_rules.campaign_sequences.forEach((seq, idx) => {
-          const lastMapId = seq.map_ids[seq.map_ids.length - 1];
-          if (lastMapId === map.numeric_id) {
-            completedCampaignId = idx;
-          }
-        });
+          let completedCampaignId: number | null = null;
+          catalog.raw.economy_and_rules.campaign_sequences.forEach((seq, idx) => {
+            const lastMapId = seq.map_ids[seq.map_ids.length - 1];
+            if (lastMapId === map.numeric_id) {
+              completedCampaignId = idx;
+            }
+          });
 
-        updatedProgress = {
-          ...progress,
-          totalPoints: nextTotal,
-          completedMaps: nextCompleted,
-        };
-        savePlayerProgress(updatedProgress);
+          updatedProgress = {
+            ...progress,
+            totalPoints: nextTotal,
+            completedMaps: nextCompleted,
+          };
+          savePlayerProgress(updatedProgress);
 
-        victorySummary = {
-          earnedPoints,
-          promotedToRankId: nextRank.id > prevRank.id ? nextRank.id : null,
-          completedCampaignId,
-        };
+          victorySummary = {
+            earnedPoints,
+            promotedToRankId: nextRank.id > prevRank.id ? nextRank.id : null,
+            completedCampaignId,
+          };
+        }
       }
     }
 
@@ -327,41 +381,73 @@ export const useGameStore = create<GameStore>((set, get) => ({
       (engineState.phase !== 'playing' || engineState.elapsedMs - lastHudSyncElapsed >= 100)
     ) {
       lastHudSyncElapsed = engineState.elapsedMs;
+      const waveAdvanced = engineState.currentWave !== prevHudWave;
       set({
         hud: toHudSnapshot(engineState),
+        ...(waveAdvanced ? { previewWavePinned: false } : {}),
         ...(updatedProgress ? { progress: updatedProgress } : {}),
         ...(victorySummary ? { lastVictorySummary: victorySummary } : {}),
+        ...(matchReport ? { lastMatchReport: matchReport } : {}),
       });
     }
   },
 
   selectSlotAction: (slotIndex) => {
-    const { engineState } = get();
+    const { engineState, progress } = get();
     if (!engineState) return;
     if (slotIndex !== null && engineState.selectedSlotIndex !== slotIndex) {
       soundEngine.playUi('select');
+      triggerHaptic('select', progress.hapticsEnabled);
     }
     selectSlot(engineState, slotIndex);
-    set({ hud: toHudSnapshot(engineState) });
+    set({ hud: toHudSnapshot(engineState), previewBuildTowerId: null });
+  },
+
+  setPreviewBuildTowerId: (templateId) => {
+    if (get().previewBuildTowerId === templateId) return;
+    set({ previewBuildTowerId: templateId });
+  },
+
+  setPreviewWaveHover: (hover) => {
+    if (get().previewWaveHover === hover) return;
+    set({ previewWaveHover: hover });
+  },
+
+  togglePreviewWavePinned: () => {
+    const { previewWavePinned, hud, engineState } = get();
+    const nextPinned = !previewWavePinned;
+    if (nextPinned && engineState && hud?.nextWavePathIds) {
+      for (const pid of hud.nextWavePathIds) {
+        triggerPathHint(engineState, pid, 0, 0, 3200);
+      }
+    }
+    set({ previewWavePinned: nextPinned });
+  },
+
+  clearWavePreview: () => {
+    if (!get().previewWaveHover && !get().previewWavePinned) return;
+    set({ previewWaveHover: false, previewWavePinned: false });
   },
 
   buildTowerAction: (slotIndex, templateId) => {
-    const { catalog, engineState } = get();
+    const { catalog, engineState, progress } = get();
     if (!catalog || !engineState) return { ok: false, reason: '引擎尚未就緒' };
     const res = buildTower(engineState, catalog, slotIndex, templateId);
     while (engineState.soundQueue.length > 0) {
       const snd = engineState.soundQueue.shift();
       if (snd) soundEngine.play(snd);
     }
+    triggerHaptic(res.ok ? 'build' : 'error', progress.hapticsEnabled);
     set({
       hud: toHudSnapshot(engineState),
+      previewBuildTowerId: res.ok ? null : get().previewBuildTowerId,
       lastToast: res.ok ? null : res.reason,
     });
     return res;
   },
 
   upgradeSelectedTowerAction: () => {
-    const { catalog, engineState } = get();
+    const { catalog, engineState, progress } = get();
     if (!catalog || !engineState || engineState.selectedSlotIndex === null) {
       return { ok: false, reason: '請先選擇一座砲塔' };
     }
@@ -370,6 +456,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       const snd = engineState.soundQueue.shift();
       if (snd) soundEngine.play(snd);
     }
+    triggerHaptic(res.ok ? 'upgrade' : 'error', progress.hapticsEnabled);
     set({
       hud: toHudSnapshot(engineState),
       lastToast: res.ok ? null : res.reason,
@@ -378,7 +465,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   sellSelectedTowerAction: () => {
-    const { catalog, engineState } = get();
+    const { catalog, engineState, progress } = get();
     if (!catalog || !engineState || engineState.selectedSlotIndex === null) {
       return { ok: false, reason: '請先選擇一座砲塔' };
     }
@@ -387,6 +474,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       const snd = engineState.soundQueue.shift();
       if (snd) soundEngine.play(snd);
     }
+    triggerHaptic(res.ok ? 'sell' : 'error', progress.hapticsEnabled);
     set({
       hud: toHudSnapshot(engineState),
       lastToast: res.ok ? null : res.reason,
@@ -395,13 +483,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   collectDropAction: (dropUid) => {
-    const { catalog, engineState } = get();
+    const { catalog, engineState, progress } = get();
     if (!catalog || !engineState) return { ok: false, reason: '引擎尚未就緒' };
     const res = collectMapDrop(engineState, catalog, dropUid);
     while (engineState.soundQueue.length > 0) {
       const snd = engineState.soundQueue.shift();
       if (snd) soundEngine.play(snd);
     }
+    triggerHaptic(res.ok ? 'bonus' : 'error', progress.hapticsEnabled);
     set({
       hud: toHudSnapshot(engineState),
       lastToast: res.ok ? res.message ?? null : res.reason,
@@ -416,17 +505,24 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   togglePauseAction: () => {
-    const { engineState } = get();
+    const { engineState, lastToast } = get();
     if (!engineState) return;
-    setPaused(engineState, !engineState.paused);
-    set({ hud: toHudSnapshot(engineState) });
+    const nextPaused = !engineState.paused;
+    setPaused(engineState, nextPaused);
+    set({
+      hud: toHudSnapshot(engineState),
+      ...(!nextPaused && lastToast?.includes('自動暫停') ? { lastToast: null } : {}),
+    });
   },
 
   setPausedAction: (paused) => {
-    const { engineState } = get();
+    const { engineState, lastToast } = get();
     if (!engineState || engineState.paused === paused) return;
     setPaused(engineState, paused);
-    set({ hud: toHudSnapshot(engineState) });
+    set({
+      hud: toHudSnapshot(engineState),
+      ...(!paused && lastToast?.includes('自動暫停') ? { lastToast: null } : {}),
+    });
   },
 
   setSpeedAction: (speed) => {
@@ -437,9 +533,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   callNextWaveAction: () => {
-    const { engineState } = get();
+    const { engineState, progress } = get();
     if (!engineState) return { ok: false, reason: '引擎尚未就緒' };
     const res = callNextWaveEarly(engineState);
+    triggerHaptic(res.ok ? 'wave' : 'error', progress.hapticsEnabled);
     set({
       hud: toHudSnapshot(engineState),
       lastToast: res.ok ? null : res.reason,
@@ -498,6 +595,44 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ progress: next });
   },
 
+  toggleAutoPauseOnHideAction: () => {
+    const next: PlayerProgress = {
+      ...get().progress,
+      autoPauseOnHide: !get().progress.autoPauseOnHide,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleConfirmDangerousActionsAction: () => {
+    const next: PlayerProgress = {
+      ...get().progress,
+      confirmDangerousActions: !get().progress.confirmDangerousActions,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleRadialMenuAction: () => {
+    const next: PlayerProgress = {
+      ...get().progress,
+      radialMenuEnabled: !get().progress.radialMenuEnabled,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleHapticsAction: () => {
+    const nextEnabled = !get().progress.hapticsEnabled;
+    const next: PlayerProgress = {
+      ...get().progress,
+      hapticsEnabled: nextEnabled,
+    };
+    if (nextEnabled) triggerHaptic('select', true);
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
   toggleUnlockAllCampaignsAction: () => {
     const next = {
       ...get().progress,
@@ -514,6 +649,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     savePlayerProgress(fresh);
     set({ progress: fresh });
   },
+
+  setToastAction: (message) => set({ lastToast: message }),
 
   clearToast: () => set({ lastToast: null }),
 }));

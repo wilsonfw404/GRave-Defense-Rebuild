@@ -3,19 +3,18 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { getTowerDps } from '../engine/rules/sharedRules.ts';
 import type { EnemyTemplate, MapTemplate, TowerTemplate } from '../engine/types.ts';
 import { useGameStore } from '../store/useGameStore.ts';
+import {
+  formatCreepLayer,
+  formatTargetLayer,
+  getBonusDisplayName,
+  getEnemyDisplayName,
+  getMapDisplayName,
+  getRankDisplayNameById,
+  getTowerDisplayName,
+} from '../utils/i18n.ts';
 import { MapThumbnail } from './MapThumbnail.tsx';
 
 type WikiTab = 'towers' | 'enemies' | 'maps' | 'bonuses' | 'rules';
-
-function getTowerStatusLabel(_towerClass: string): { label: string; kind: 'done' | 'm2' | 'm3' } {
-  return { label: '已實作', kind: 'done' };
-}
-
-function formatTargetLayer(targeting: string): string {
-  if (targeting === 'ground_and_air') return '地 + 空';
-  if (targeting === 'air') return '僅空中';
-  return '僅地面';
-}
 
 function getEnemyCreepType(enemy: EnemyTemplate): string {
   const found = enemy.traits.find((t) => t.startsWith('creep_type:'));
@@ -37,6 +36,7 @@ export function WikiDialog({
   const catalog = useGameStore((s) => s.catalog);
   const storyData = useGameStore((s) => s.storyData);
   const spriteManifest = useGameStore((s) => s.spriteManifest);
+  const language = useGameStore((s) => s.progress.language);
   const restartMatch = useGameStore((s) => s.restartMatch);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -46,6 +46,7 @@ export function WikiDialog({
   const [enemyFilter, setEnemyFilter] = useState<'all' | 'ground' | 'air' | 'special'>('all');
   const [mapFilter, setMapFilter] = useState<'all' | 'campaign' | 'special'>('all');
   const [selectedTowerId, setSelectedTowerId] = useState<number>(1);
+  const isZh = language === 'zh';
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -101,8 +102,10 @@ export function WikiDialog({
     return catalog.raw.towers.filter((t) => {
       if (layerFilter !== 'all' && t.targeting !== layerFilter) return false;
       if (!q) return true;
+      const zhName = getTowerDisplayName(t, 'zh').toLowerCase();
       return (
         t.name.toLowerCase().includes(q) ||
+        zhName.includes(q) ||
         (t.name_zh ?? '').toLowerCase().includes(q) ||
         t.tower_class.toLowerCase().includes(q) ||
         String(t.numeric_id) === q
@@ -128,8 +131,10 @@ export function WikiDialog({
       if (enemyFilter === 'air' && e.layer !== 'air') return false;
       if (enemyFilter === 'special' && creepType === 'TYPE_SIMPLE') return false;
       if (!q) return true;
+      const zhName = getEnemyDisplayName(e, 'zh').toLowerCase();
       return (
         e.name.toLowerCase().includes(q) ||
+        zhName.includes(q) ||
         (e.name_zh ?? '').toLowerCase().includes(q) ||
         creepType.toLowerCase().includes(q) ||
         String(e.id) === q
@@ -143,14 +148,18 @@ export function WikiDialog({
       if (mapFilter === 'campaign' && m.is_test_or_special) return false;
       if (mapFilter === 'special' && !m.is_test_or_special) return false;
       if (!q) return true;
+      const st = storyData?.maps[String(m.numeric_id)];
+      const zhName = getMapDisplayName(m, st, 'zh').toLowerCase();
+      const enName = getMapDisplayName(m, st, 'en').toLowerCase();
       return (
-        m.name.toLowerCase().includes(q) ||
+        enName.includes(q) ||
+        zhName.includes(q) ||
         (m.name_zh ?? '').toLowerCase().includes(q) ||
         m.background.toLowerCase().includes(q) ||
         String(m.numeric_id) === q
       );
     });
-  }, [catalog, mapFilter, q]);
+  }, [catalog, storyData, mapFilter, q]);
 
   if (!catalog) return null;
 
@@ -164,11 +173,11 @@ export function WikiDialog({
       ?.entries as Array<Record<string, unknown>> | undefined) ?? [];
 
   const tabs: Array<{ id: WikiTab; label: string; count: number }> = [
-    { id: 'towers', label: '砲塔圖鑑', count: catalog.raw.towers.length },
-    { id: 'enemies', label: '怪物圖鑑', count: catalog.raw.enemies.length },
-    { id: 'maps', label: '地圖與波次', count: catalog.raw.maps.length },
-    { id: 'bonuses', label: '戰場掉落物', count: bonuses.length },
-    { id: 'rules', label: '軍銜與規則', count: ranks.length },
+    { id: 'towers', label: isZh ? '砲塔圖鑑' : 'Towers', count: catalog.raw.towers.length },
+    { id: 'enemies', label: isZh ? '怪物圖鑑' : 'Enemies', count: catalog.raw.enemies.length },
+    { id: 'maps', label: isZh ? '地圖與波次' : 'Maps', count: catalog.raw.maps.length },
+    { id: 'bonuses', label: isZh ? '戰場掉落物' : 'Drops', count: bonuses.length },
+    { id: 'rules', label: isZh ? '軍銜與規則' : 'Ranks & Rules', count: ranks.length },
   ];
 
   const handleTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -194,12 +203,24 @@ export function WikiDialog({
           <BookOpen size={20} />
           <div>
             <h1 id={titleId} className="dialog-title">
-              GRave Defense HD — 全物件百科圖鑑（Wiki）
+              {isZh
+                ? 'GRave Defense HD — 全物件百科圖鑑（Wiki）'
+                : 'GRave Defense HD — Encyclopedia Wiki'}
             </h1>
             <p className="wiki-subtitle">
-              資料即時讀取自 <code>game_data.json</code>（{catalog.raw.towers.length} 砲塔 ·{' '}
-              {catalog.raw.enemies.length} 怪物 · {catalog.raw.maps.length} 地圖 ·{' '}
-              {bonuses.length} 掉落物 · {ranks.length} 軍銜）
+              {isZh ? (
+                <>
+                  資料即時讀取自 <code>game_data.json</code>（{catalog.raw.towers.length} 砲塔 ·{' '}
+                  {catalog.raw.enemies.length} 怪物 · {catalog.raw.maps.length} 地圖 ·{' '}
+                  {bonuses.length} 掉落物 · {ranks.length} 軍銜）
+                </>
+              ) : (
+                <>
+                  Live data from <code>game_data.json</code> ({catalog.raw.towers.length} Towers ·{' '}
+                  {catalog.raw.enemies.length} Enemies · {catalog.raw.maps.length} Maps ·{' '}
+                  {bonuses.length} Drops · {ranks.length} Ranks)
+                </>
+              )}
             </p>
           </div>
         </div>
@@ -207,10 +228,10 @@ export function WikiDialog({
           type="button"
           className="btn-control"
           onClick={() => dialogRef.current?.close()}
-          aria-label="關閉物件圖鑑"
+          aria-label={isZh ? '關閉物件圖鑑' : 'Close Wiki'}
         >
           <X size={16} />
-          <span>關閉</span>
+          <span>{isZh ? '關閉' : 'Close'}</span>
         </button>
       </header>
 
@@ -218,7 +239,7 @@ export function WikiDialog({
         <div
           className="wiki-tablist"
           role="tablist"
-          aria-label="圖鑑分類"
+          aria-label={isZh ? '圖鑑分類' : 'Wiki categories'}
           onKeyDown={handleTabKeyDown}
         >
           {tabs.map((tab) => (
@@ -244,8 +265,8 @@ export function WikiDialog({
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="搜尋名稱、ID、類型…"
-              aria-label="搜尋圖鑑物件"
+              placeholder={isZh ? '搜尋名稱、ID、類型…' : 'Search name, ID, class…'}
+              aria-label={isZh ? '搜尋圖鑑物件' : 'Search wiki entries'}
             />
           </label>
         )}
@@ -262,10 +283,10 @@ export function WikiDialog({
           <div className="wiki-filter-row">
             {(
               [
-                ['all', '全部目標'],
-                ['ground', '僅地面'],
-                ['air', '僅空中'],
-                ['ground_and_air', '地 + 空'],
+                ['all', isZh ? '全部目標' : 'All Targets'],
+                ['ground', isZh ? '■ 僅地面' : '■ Ground Only'],
+                ['air', isZh ? '▲ 僅空中' : '▲ Air Only'],
+                ['ground_and_air', isZh ? '◆ 地 + 空' : '◆ Ground & Air'],
               ] as const
             ).map(([val, text]) => (
               <button
@@ -280,10 +301,14 @@ export function WikiDialog({
           </div>
 
           <div className="wiki-split">
-            <div className="wiki-list" role="listbox" aria-label="砲塔列表">
+            <div
+              className="wiki-list"
+              role="listbox"
+              aria-label={isZh ? '砲塔列表' : 'Tower list'}
+            >
               {filteredTowers.map((t) => {
-                const status = getTowerStatusLabel(t.tower_class);
                 const isSelected = selectedTower?.numeric_id === t.numeric_id;
+                const displayName = getTowerDisplayName(t, language);
                 return (
                   <button
                     key={t.numeric_id}
@@ -298,18 +323,18 @@ export function WikiDialog({
                         {spriteManifest?.towers[String(t.numeric_id)]?.icons[0] && (
                           <img
                             src={spriteManifest.towers[String(t.numeric_id)].icons[0]}
-                            alt={t.name}
+                            alt={displayName}
                             className="mini-tower-icon"
                           />
                         )}
                         <strong>
-                          #{t.numeric_id} {t.name_zh || t.name}
+                          #{t.numeric_id} {displayName}
                         </strong>
                       </span>
-                      <span className={`status-badge status-${status.kind}`}>{status.label}</span>
+                      <span className="status-badge status-done">{isZh ? '已實作' : 'Ready'}</span>
                     </div>
                     <div className="wiki-item-sub">
-                      <span>{t.name}</span>
+                      <span>{isZh ? t.name : t.tower_class}</span>
                       <span>${t.levels[0]?.cost}</span>
                     </div>
                   </button>
@@ -322,19 +347,17 @@ export function WikiDialog({
                 <div className="panel-header-row">
                   <div>
                     <h2 className="panel-title">
-                      #{selectedTower.numeric_id} {selectedTower.name_zh || selectedTower.name}{' '}
-                      <span className="tower-en-name">({selectedTower.name})</span>
+                      #{selectedTower.numeric_id} {getTowerDisplayName(selectedTower, language)}{' '}
+                      {isZh && <span className="tower-en-name">({selectedTower.name})</span>}
                     </h2>
                     <div className="slot-coord">
-                      類別：<code>{selectedTower.tower_class}</code> · 目標：
-                      <strong>{formatTargetLayer(selectedTower.targeting)}</strong> · type_id:{' '}
-                      {selectedTower.type_id}
+                      {isZh ? '類別：' : 'Class: '}
+                      <code>{selectedTower.tower_class}</code> · {isZh ? '目標：' : 'Target: '}
+                      <strong>{formatTargetLayer(selectedTower.targeting, language)}</strong> ·
+                      type_id: {selectedTower.type_id}
                     </div>
                   </div>
-                  {(() => {
-                    const st = getTowerStatusLabel(selectedTower.tower_class);
-                    return <span className={`status-badge status-${st.kind}`}>{st.label}</span>;
-                  })()}
+                  <span className="status-badge status-done">{isZh ? '已實作' : 'Ready'}</span>
                 </div>
 
                 <p className="panel-desc">{selectedTower.description}</p>
@@ -347,17 +370,17 @@ export function WikiDialog({
                 >
                   <table className="wiki-table">
                     <caption id="tower-levels-caption" className="sr-only">
-                      {selectedTower.name} 各等級數值表
+                      {selectedTower.name} {isZh ? '各等級數值表' : 'level stats table'}
                     </caption>
                     <thead>
                       <tr>
-                        <th>等級</th>
-                        <th>費用（累計）</th>
-                        <th>傷害</th>
-                        <th>射程</th>
-                        <th>冷卻 / 射速</th>
+                        <th>{isZh ? '等級' : 'Level'}</th>
+                        <th>{isZh ? '費用（累計）' : 'Cost (Total)'}</th>
+                        <th>{isZh ? '傷害' : 'DMG'}</th>
+                        <th>{isZh ? '射程' : 'Range'}</th>
+                        <th>{isZh ? '冷卻 / 射速' : 'CD / ROF'}</th>
                         <th>DPS</th>
-                        <th>濺射</th>
+                        <th>{isZh ? '濺射' : 'Splash'}</th>
                         <th>extra_params</th>
                       </tr>
                     </thead>
@@ -370,8 +393,7 @@ export function WikiDialog({
                           <tr key={lv.level}>
                             <th>Lv.{lv.level}</th>
                             <td>
-                              ${lv.cost}{' '}
-                              <span className="muted-sep">(${cumulative})</span>
+                              ${lv.cost} <span className="muted-sep">(${cumulative})</span>
                             </td>
                             <td>{lv.damage}</td>
                             <td>{lv.range}px</td>
@@ -406,10 +428,10 @@ export function WikiDialog({
           <div className="wiki-filter-row">
             {(
               [
-                ['all', '全部怪物'],
-                ['ground', '地面單位'],
-                ['air', '空中單位'],
-                ['special', '特殊機制怪'],
+                ['all', isZh ? '全部怪物' : 'All Enemies'],
+                ['ground', isZh ? '■ 地面單位' : '■ Ground'],
+                ['air', isZh ? '▲ 空中單位' : '▲ Air'],
+                ['special', isZh ? '★ 特殊機制怪' : '★ Special'],
               ] as const
             ).map(([val, text]) => (
               <button
@@ -431,22 +453,23 @@ export function WikiDialog({
           >
             <table className="wiki-table">
               <caption id="enemies-table-caption" className="sr-only">
-                全 29 種怪物圖鑑數值表
+                {isZh ? '全 29 種怪物圖鑑數值表' : 'All 29 enemies stats table'}
               </caption>
               <thead>
                 <tr>
-                  <th>ID / 名稱</th>
-                  <th>層級</th>
+                  <th>{isZh ? 'ID / 名稱' : 'ID / Name'}</th>
+                  <th>{isZh ? '層級' : 'Layer'}</th>
                   <th>HP</th>
-                  <th>速度 (px/s)</th>
-                  <th>賞金</th>
-                  <th>行為類型</th>
-                  <th>extra_params / 說明</th>
+                  <th>{isZh ? '速度 (px/s)' : 'Speed (px/s)'}</th>
+                  <th>{isZh ? '賞金' : 'Bounty'}</th>
+                  <th>{isZh ? '行為類型' : 'Behavior'}</th>
+                  <th>{isZh ? 'extra_params / 說明' : 'extra_params / Description'}</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredEnemies.map((e) => {
                   const creepType = getEnemyCreepType(e);
+                  const displayName = getEnemyDisplayName(e, language);
                   return (
                     <tr key={e.id}>
                       <th>
@@ -454,19 +477,20 @@ export function WikiDialog({
                           {spriteManifest?.mutants[String(e.id)]?.[0] && (
                             <img
                               src={spriteManifest.mutants[String(e.id)][0]}
-                              alt={e.name}
+                              alt={displayName}
                               className="mini-mutant-icon"
                             />
                           )}
                           <div>
-                            #{e.id} {e.name_zh || e.name}
-                            <div className="table-sub">{e.name}</div>
+                            #{e.id} {displayName}
+                            {isZh && <div className="table-sub">{e.name}</div>}
                           </div>
                         </div>
                       </th>
                       <td>
                         <span className={`layer-pill layer-${e.layer}`}>
-                          {e.layer === 'air' ? '空中' : '地面'}
+                          <span aria-hidden="true">{e.layer === 'air' ? '▲' : '■'}</span>{' '}
+                          {formatCreepLayer(e.layer, language)}
                         </span>
                       </td>
                       <td>{e.hp}</td>
@@ -503,9 +527,9 @@ export function WikiDialog({
           <div className="wiki-filter-row">
             {(
               [
-                ['all', '全部地圖 (44)'],
-                ['campaign', '戰役地圖 (0–40)'],
-                ['special', '特殊 / 測試圖 (98, 99, 255)'],
+                ['all', isZh ? '全部地圖 (44)' : 'All Maps (44)'],
+                ['campaign', isZh ? '戰役地圖 (0–40)' : 'Campaign (0–40)'],
+                ['special', isZh ? '特殊 / 測試圖 (98, 99, 255)' : 'Special / Test (98, 99, 255)'],
               ] as const
             ).map(([val, text]) => (
               <button
@@ -520,47 +544,62 @@ export function WikiDialog({
           </div>
 
           <div className="wiki-map-grid">
-            {filteredMaps.map((m: MapTemplate) => (
-              <article key={m.numeric_id} className="wiki-map-card">
-                <MapThumbnail
-                  background={m.background}
-                  alt={`${m.name} 背景預覽`}
-                  className="wiki-map-thumb"
-                />
-                <div className="wiki-map-info">
-                  <div className="wiki-item-top">
-                    <strong>
-                      Map {m.numeric_id}: {storyData?.maps[String(m.numeric_id)]?.name_zh || m.name_zh || m.name}
-                    </strong>
-                    <button
-                      type="button"
-                      className="btn-ghost-sm"
-                      onClick={() => {
-                        restartMatch({ mapId: m.numeric_id });
-                        dialogRef.current?.close();
-                      }}
-                    >
-                      開戰
-                    </button>
+            {filteredMaps.map((m: MapTemplate) => {
+              const st = storyData?.maps[String(m.numeric_id)];
+              const displayName = getMapDisplayName(m, st, language);
+              const enName = getMapDisplayName(m, st, 'en');
+              return (
+                <article key={m.numeric_id} className="wiki-map-card">
+                  <MapThumbnail
+                    background={m.background}
+                    alt={`${displayName} ${isZh ? '背景預覽' : 'preview'}`}
+                    className="wiki-map-thumb"
+                  />
+                  <div className="wiki-map-info">
+                    <div className="wiki-item-top">
+                      <strong>
+                        Map {m.numeric_id}: {displayName}
+                      </strong>
+                      <button
+                        type="button"
+                        className="btn-ghost-sm"
+                        onClick={() => {
+                          restartMatch({ mapId: m.numeric_id });
+                          dialogRef.current?.close();
+                        }}
+                      >
+                        {isZh ? '開戰' : 'Play'}
+                      </button>
+                    </div>
+                    <div className="slot-coord">
+                      {isZh ? `${enName} · ` : ''}
+                      {m.grid_size.width_px}×{m.grid_size.height_px} · <code>{m.background}</code>
+                    </div>
+                    <div className="wiki-map-stats">
+                      <span>{isZh ? `起始金 $${m.starting_cash}` : `Cash $${m.starting_cash}`}</span>
+                      <span>
+                        {isZh ? `基地 ${m.starting_lives_hp} HP` : `Vault ${m.starting_lives_hp} HP`}
+                      </span>
+                      <span>
+                        {m.waves.length} {isZh ? '波' : 'waves'}
+                      </span>
+                      <span>
+                        {Object.keys(m.paths).length} {isZh ? '路徑' : 'paths'}
+                      </span>
+                      <span>
+                        {m.tower_slots.length} {isZh ? '槽位' : 'slots'}
+                      </span>
+                    </div>
+                    <div className="wiki-map-sub">
+                      {isZh ? '可用砲塔：' : 'Towers: '}
+                      {m.towers_enabled.map((id) => `#${id}`).join(', ') || (isZh ? '無' : 'None')}{' '}
+                      · {isZh ? '難度 HP%' : 'HP%'}{' '}
+                      <code>[{m.difficulty_multipliers.creeps_hp_pct.join('/')}]</code>
+                    </div>
                   </div>
-                  <div className="slot-coord">
-                    {storyData?.maps[String(m.numeric_id)]?.name_en || m.name} ·{' '}
-                    {m.grid_size.width_px}×{m.grid_size.height_px} · <code>{m.background}</code>
-                  </div>
-                  <div className="wiki-map-stats">
-                    <span>起始金 ${m.starting_cash}</span>
-                    <span>基地 {m.starting_lives_hp} HP</span>
-                    <span>{m.waves.length} 波</span>
-                    <span>{Object.keys(m.paths).length} 路徑</span>
-                    <span>{m.tower_slots.length} 槽位</span>
-                  </div>
-                  <div className="wiki-map-sub">
-                    可用砲塔：{m.towers_enabled.map((id) => `#${id}`).join(', ') || '無'} · 難度 HP%{' '}
-                    <code>[{m.difficulty_multipliers.creeps_hp_pct.join('/')}]</code>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -572,29 +611,38 @@ export function WikiDialog({
           className="wiki-panel"
         >
           <div className="wiki-bonus-grid">
-            {bonuses.map((b) => (
-              <article key={String(b.id)} className="wiki-detail-card">
-                <div className="panel-header-row">
-                  <span className="tower-card-title-wrap">
-                    {spriteManifest?.bonuses[String(b.id)] && (
-                      <img
-                        src={spriteManifest.bonuses[String(b.id)]}
-                        alt={String(b.name)}
-                        className="mini-tower-icon"
-                      />
-                    )}
-                    <h2 className="panel-title">
-                      #{String(b.id)} {String(b.name_zh || b.name)}
-                    </h2>
-                  </span>
-                  <span className="status-badge status-done">已實作</span>
-                </div>
-                <div className="slot-coord">
-                  <code>{String(b.type)}</code> · view: <code>{String(b.view)}</code>
-                </div>
-                <p className="panel-desc">{String(b.description)}</p>
-              </article>
-            ))}
+            {bonuses.map((b) => {
+              const bid = Number(b.id);
+              const bonusName = getBonusDisplayName(
+                bid,
+                String(b.name),
+                b.name_zh ? String(b.name_zh) : null,
+                language,
+              );
+              return (
+                <article key={String(b.id)} className="wiki-detail-card">
+                  <div className="panel-header-row">
+                    <span className="tower-card-title-wrap">
+                      {spriteManifest?.bonuses[String(b.id)] && (
+                        <img
+                          src={spriteManifest.bonuses[String(b.id)]}
+                          alt={bonusName}
+                          className="mini-tower-icon"
+                        />
+                      )}
+                      <h2 className="panel-title">
+                        #{String(b.id)} {bonusName}
+                      </h2>
+                    </span>
+                    <span className="status-badge status-done">{isZh ? '已實作' : 'Ready'}</span>
+                  </div>
+                  <div className="slot-coord">
+                    <code>{String(b.type)}</code> · view: <code>{String(b.view)}</code>
+                  </div>
+                  <p className="panel-desc">{String(b.description)}</p>
+                </article>
+              );
+            })}
           </div>
         </section>
 
@@ -607,7 +655,9 @@ export function WikiDialog({
         >
           <div className="wiki-rules-grid">
             <div className="wiki-detail-card">
-              <h2 className="panel-title">玩家軍銜系統（10 階）</h2>
+              <h2 className="panel-title">
+                {isZh ? '玩家軍銜系統（10 階）' : 'Player Rank System (10 Tiers)'}
+              </h2>
               <div
                 tabIndex={0}
                 role="region"
@@ -616,39 +666,59 @@ export function WikiDialog({
               >
                 <table className="wiki-table">
                   <caption id="ranks-table-caption" className="sr-only">
-                    軍銜積分與獎勵表
+                    {isZh ? '軍銜積分與獎勵表' : 'Rank points & bonus table'}
                   </caption>
                   <thead>
                     <tr>
-                      <th>階級</th>
-                      <th>英文 / 中文</th>
-                      <th>所需積分</th>
-                      <th>獎勵加成</th>
+                      <th>{isZh ? '階級' : 'Tier'}</th>
+                      <th>{isZh ? '中文 / 英文' : 'Rank Name'}</th>
+                      <th>{isZh ? '所需積分' : 'Points'}</th>
+                      <th>{isZh ? '獎勵加成' : 'Bonus'}</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {ranks.map((r) => (
-                      <tr key={String(r.id)}>
-                        <th>#{String(r.id)}</th>
-                        <td>
-                          {String(r.name_zh || r.name)}{' '}
-                          <span className="muted-sep">({String(r.name)})</span>
-                        </td>
-                        <td>{String(r.required_points)}</td>
-                        <td>+{String(r.bonus)}</td>
-                      </tr>
-                    ))}
+                    {ranks.map((r) => {
+                      const rid = Number(r.id);
+                      const zhRank = getRankDisplayNameById(
+                        rid,
+                        String(r.name),
+                        r.name_zh ? String(r.name_zh) : undefined,
+                        'zh',
+                      );
+                      return (
+                        <tr key={String(r.id)}>
+                          <th>#{String(r.id)}</th>
+                          <td>
+                            {isZh ? (
+                              <>
+                                {zhRank} <span className="muted-sep">({String(r.name)})</span>
+                              </>
+                            ) : (
+                              String(r.name)
+                            )}
+                          </td>
+                          <td>{String(r.required_points)}</td>
+                          <td>+{String(r.bonus)}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
             </div>
 
             <div className="wiki-detail-card">
-              <h2 className="panel-title">戰役順序與待實作 Unknowns</h2>
+              <h2 className="panel-title">
+                {isZh ? '戰役順序與技術註記' : 'Campaign Sequences & Notes'}
+              </h2>
               <div className="wiki-unknowns-list">
                 {catalog.raw.economy_and_rules.campaign_sequences.map((seq, i) => (
                   <div key={i} className="wiki-rule-box">
-                    <strong>戰役章節 {i + 1}（{seq.map_ids.length} 關）</strong>
+                    <strong>
+                      {isZh
+                        ? `戰役章節 ${i + 1}（${seq.map_ids.length} 關）`
+                        : `Campaign ${i + 1} (${seq.map_ids.length} Maps)`}
+                    </strong>
                     <div className="slot-coord">Map IDs: {seq.map_ids.join(' → ')}</div>
                   </div>
                 ))}

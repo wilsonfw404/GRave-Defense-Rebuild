@@ -97,9 +97,11 @@ class WebSoundEngine {
   private readonly currentTrack: MusicTrack = 'level_bg';
   private userUnlocked = false;
   private unlockBound = false;
+  private unloadBound = false;
 
   constructor() {
     this.bindUnlockListeners();
+    this.bindUnloadListeners();
   }
 
   private bindUnlockListeners(): void {
@@ -119,6 +121,25 @@ class WebSoundEngine {
     };
     window.addEventListener('pointerdown', onUnlock, true);
     window.addEventListener('keydown', onUnlock, true);
+  }
+
+  private bindUnloadListeners(): void {
+    if (this.unloadBound || typeof window === 'undefined') return;
+    this.unloadBound = true;
+    const onTeardown = () => {
+      this.stopBgmForTeardown();
+    };
+    window.addEventListener('pagehide', onTeardown);
+    window.addEventListener('beforeunload', onTeardown);
+  }
+
+  private stopBgmForTeardown(): void {
+    if (this.bgmAudio && !this.bgmAudio.paused) {
+      this.bgmAudio.pause();
+    }
+    if (this.ctx && this.ctx.state === 'running') {
+      void this.ctx.suspend().catch(() => {});
+    }
   }
 
   setMuted(muted: boolean): void {

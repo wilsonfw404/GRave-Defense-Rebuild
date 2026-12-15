@@ -606,6 +606,14 @@ export interface PlayerProgress {
   language: 'zh' | 'en';
   muted: boolean;
   audio: AudioSettings;
+  /** 切換瀏覽器分頁或鎖屏時自動暫停（預設開啟） */
+  autoPauseOnHide: boolean;
+  /** 重開關卡、切換難度／模式或低血量敏感操作時顯示防誤觸確認（預設開啟） */
+  confirmDangerousActions: boolean;
+  /** 選取戰場槽位時於周邊展開半透明環形快捷輪盤（預設開啟） */
+  radialMenuEnabled: boolean;
+  /** 行動裝置操作觸覺震動回饋（預設開啟） */
+  hapticsEnabled: boolean;
 }
 
 export type GameActionResult =
