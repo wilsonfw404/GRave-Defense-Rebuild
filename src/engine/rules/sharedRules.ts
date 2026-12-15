@@ -9,6 +9,8 @@ import type {
   TowerInstance,
   TowerLevelData,
   TowerTemplate,
+  WaveData,
+  WaveSpawnData,
 } from '../types.ts';
 
 export const FIXED_STEP_MS = 1000 / 60;
@@ -280,4 +282,72 @@ export function calculateMatchScorePoints(
   const diffMult = 1 + difficultyIndex * 0.35;
   const basePts = 15 + map.waves.length * 2 + Math.floor(kills / 25);
   return Math.max(10, Math.round(basePts * diffMult * (0.6 + 0.4 * hpRatio)));
+}
+
+function getRawSpawnEnemyPool(spawn: WaveSpawnData): number[] {
+  return spawn.random_enemy_ids && spawn.random_enemy_ids.length > 0
+    ? spawn.random_enemy_ids.map((id) => Number(id))
+    : [Number(spawn.enemy_id)];
+}
+
+/**
+ * 解析波次中單隻怪獸的候選 ID 清單（C++ `Wave::Update` @ `0x07d270..0x07d324`）：
+ * 當 `reuse_rolled_flag != 0` 且 `currentIndex > refIdx`（`refIdx = pool[0]`）時，
+ * `pool[0]` 為該波 0-based 前置怪獸索引，需沿用第 `refIdx` 隻怪獸的候選池。
+ */
+export function resolveWaveCreepCandidates(
+  spawn: WaveSpawnData,
+  resolvedCandidatesByIndex: number[][],
+): number[] {
+  const pool = getRawSpawnEnemyPool(spawn);
+  const currentIndex = resolvedCandidatesByIndex.length;
+  const refIdx = pool[0];
+  const candidates =
+    spawn.reuse_rolled_flag && refIdx >= 0 && currentIndex > refIdx
+      ? resolvedCandidatesByIndex[refIdx]
+      : pool;
+  resolvedCandidatesByIndex.push(candidates);
+  return candidates;
+}
+
+/**
+ * 解析並記錄波次中單隻怪獸實際生成的 ID（C++ `Wave::Update` @ `0x07d270..0x07d324`）。
+ */
+export function resolveWaveCreepEnemyId(
+  spawn: WaveSpawnData,
+  rolledEnemyIds: number[],
+  pickRandom?: (pool: number[]) => number,
+): number {
+  const pool = getRawSpawnEnemyPool(spawn);
+  const currentIndex = rolledEnemyIds.length;
+  const refIdx = pool[0];
+  let enemyId: number;
+  if (spawn.reuse_rolled_flag && refIdx >= 0 && currentIndex > refIdx) {
+    enemyId = rolledEnemyIds[refIdx];
+  } else if (pool.length > 1 && pickRandom) {
+    enemyId = pickRandom(pool);
+  } else {
+    enemyId = pool[0];
+  }
+  rolledEnemyIds.push(enemyId);
+  return enemyId;
+}
+
+/**
+ * 靜態彙總單一波次的怪獸種類與數量（供 UI 無對戰狀態時預覽使用）。
+ */
+export function summarizeWaveEnemyCounts(
+  wave: WaveData,
+): Array<{ enemyId: number; count: number }> {
+  const counts = new Map<number, number>();
+  const rolledEnemyIds: number[] = [];
+  for (const sp of wave.spawns) {
+    for (let i = 0; i < sp.count; i++) {
+      const eid = resolveWaveCreepEnemyId(sp, rolledEnemyIds);
+      if (!Number.isNaN(eid)) {
+        counts.set(eid, (counts.get(eid) ?? 0) + 1);
+      }
+    }
+  }
+  return Array.from(counts.entries()).map(([enemyId, count]) => ({ enemyId, count }));
 }

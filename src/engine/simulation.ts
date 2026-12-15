@@ -14,6 +14,7 @@ import {
   getTowerSecondaryDamage,
   getTowerSellRefund,
   parseEnemyBehaviorType,
+  resolveWaveCreepEnemyId,
 } from './rules/sharedRules.ts';
 import type {
   CreepInstance,
@@ -136,6 +137,7 @@ function appendWavesToQueue(
 
     // 累加型波次時間（C++ `0x025a6c`: startTime = elapsed + wave_delay_ms）
     let cursorMs = baseOffsetMs + wave.wave_delay_ms;
+    const rolledEnemyIds: number[] = [];
 
     for (let sIdx = 0; sIdx < wave.spawns.length; sIdx++) {
       const spawn = wave.spawns[sIdx];
@@ -144,26 +146,13 @@ function appendWavesToQueue(
       }
 
       const intervalMs = spawn.interval > 0 ? spawn.interval : wave.creep_interval_ms;
-      const randomPool = spawn.random_enemy_ids?.map((id) => Number(id)) ?? null;
-
-      let rolledEnemyId: number | null = null;
-      if (randomPool && randomPool.length > 0 && spawn.reuse_rolled_flag) {
-        const roll = nextRandomInt(rngState, randomPool.length);
-        rngState = roll.nextState;
-        rolledEnemyId = randomPool[roll.value];
-      }
 
       for (let i = 0; i < spawn.count; i++) {
-        let enemyId: number;
-        if (rolledEnemyId !== null) {
-          enemyId = rolledEnemyId;
-        } else if (randomPool && randomPool.length > 0) {
-          const roll = nextRandomInt(rngState, randomPool.length);
+        const enemyId = resolveWaveCreepEnemyId(spawn, rolledEnemyIds, (pool) => {
+          const roll = nextRandomInt(rngState, pool.length);
           rngState = roll.nextState;
-          enemyId = randomPool[roll.value];
-        } else {
-          enemyId = Number(spawn.enemy_id);
-        }
+          return pool[roll.value];
+        });
 
         queue.push({
           waveNumber: waveNumberOffset + (waveNumberOffset === 0 ? wave.wave : wIdx + 1),

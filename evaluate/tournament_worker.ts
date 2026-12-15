@@ -8,6 +8,7 @@ import {
   getTowerSellRefund,
   getTowerUpgradeCost,
   parseEnemyBehaviorType,
+  resolveWaveCreepCandidates,
 } from '../src/engine/rules/sharedRules.ts';
 import {
   buildTower,
@@ -209,17 +210,20 @@ function buildMapProfile(map: MapTemplate, catalog: GameDataCatalog): MapProfile
   const bossIds = new Set([10, 11, 12, 20, 24]);
 
   for (const w of map.waves) {
+    const resolvedCandidatesByIndex: number[][] = [];
     for (const s of w.spawns) {
       totalCreeps += s.count;
-      const ids = s.random_enemy_ids && s.random_enemy_ids.length > 0 ? s.random_enemy_ids.map(Number) : [Number(s.enemy_id)];
-      for (const id of ids) {
-        const e = catalog.enemiesById.get(id);
-        if (!e) continue;
-        if (e.layer === 'air') airCreeps += s.count / ids.length;
-        const beh = parseEnemyBehaviorType(e);
-        if (beh === 'TYPE_EXPLODE') hasExplode = true;
-        if (beh === 'TYPE_LOCK' || beh === 'TYPE_DOWNGRADE') hasLockOrDowngrade = true;
-        if (bossIds.has(e.id)) hasHeavyBoss = true;
+      for (let i = 0; i < s.count; i++) {
+        const ids = resolveWaveCreepCandidates(s, resolvedCandidatesByIndex);
+        for (const id of ids) {
+          const e = catalog.enemiesById.get(id);
+          if (!e) continue;
+          if (e.layer === 'air') airCreeps += 1 / ids.length;
+          const beh = parseEnemyBehaviorType(e);
+          if (beh === 'TYPE_EXPLODE') hasExplode = true;
+          if (beh === 'TYPE_LOCK' || beh === 'TYPE_DOWNGRADE') hasLockOrDowngrade = true;
+          if (bossIds.has(e.id)) hasHeavyBoss = true;
+        }
       }
     }
   }

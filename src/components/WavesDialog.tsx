@@ -3,6 +3,7 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   getScaledEnemyStats,
   getSurvivalScaledValues,
+  summarizeWaveEnemyCounts,
 } from '../engine/rules/sharedRules.ts';
 import type { EnemyTemplate } from '../engine/types.ts';
 import { useGameStore } from '../store/useGameStore.ts';
@@ -133,18 +134,8 @@ export function WavesDialog({
     }
 
     return map.waves.map((wave) => {
-      const counts = new Map<number, number>();
-      let total = 0;
-      for (const sp of wave.spawns) {
-        const eid =
-          sp.random_enemy_ids && sp.random_enemy_ids.length > 0
-            ? Number(sp.random_enemy_ids[0])
-            : Number(sp.enemy_id);
-        if (!Number.isNaN(eid)) {
-          counts.set(eid, (counts.get(eid) ?? 0) + sp.count);
-        }
-        total += sp.count;
-      }
+      const enemies = summarizeWaveEnemyCounts(wave);
+      const total = enemies.reduce((acc, e) => acc + e.count, 0);
 
       let status: WaveStatus = 'upcoming';
       if (wave.wave < currentWave) status = 'cleared';
@@ -157,10 +148,7 @@ export function WavesDialog({
         status,
         totalEnemies: total,
         pathCount: wave.path_ids.length,
-        enemies: Array.from(counts.entries()).map(([enemyId, count]) => ({
-          enemyId,
-          count,
-        })),
+        enemies,
       };
     });
   }, [

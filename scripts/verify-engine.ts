@@ -9,6 +9,7 @@ import {
   getSurvivalScaledValues,
   getTowerSellRefund,
   getTowerVisualTier,
+  summarizeWaveEnemyCounts,
 } from '../src/engine/rules/sharedRules.ts';
 import {
   buildTower,
@@ -568,4 +569,29 @@ function runMs(state: ReturnType<typeof createMatchState>, durationMs: number): 
   runMs(sMap2, 4000);
   assert(sMap2.pathHints.length === 0, `Wave 2 path hint should expire after 4s`);
   console.log('[PASS] Per-wave approaching path flag hint (single-show, wave-specific path only)');
+}
+
+// 13. 驗證 Map 6 (The Park) 波次 reuse_rolled_flag 依原版 C++ (0x07d270..0x07d324) 解析為「波內 0-based 前置怪獸回溯索引」
+{
+  const map6 = catalog.mapsById.get(6);
+  assert(map6, 'Map 6 missing');
+  const sMap6 = createMatchState(catalog, { mapId: 6, difficultyIndex: 1, seed: 42 });
+  const w3Spawns = sMap6.spawnQueue.filter((q) => q.waveNumber === 3).map((q) => q.enemyId);
+  assert(!w3Spawns.includes(8), `Map 6 Wave 3 must not contain Gargoyle (8), got ${w3Spawns.join(',')}`);
+  assert(
+    w3Spawns.join(',') === '2,4,4,2,4,2,4,2,0,0,0,4,4,4,4',
+    `Map 6 Wave 3 exact spawn mismatch: ${w3Spawns.join(',')}`,
+  );
+  const w9Spawns = sMap6.spawnQueue.filter((q) => q.waveNumber === 9).map((q) => q.enemyId);
+  assert(!w9Spawns.includes(8), `Map 6 Wave 9 must not contain Gargoyle (8), got ${w9Spawns.join(',')}`);
+  const w10Spawns = sMap6.spawnQueue.filter((q) => q.waveNumber === 10).map((q) => q.enemyId);
+  assert(w10Spawns.join(',') === '5,5,5,5', `Map 6 Wave 10 should copy index 0 (5), got ${w10Spawns.join(',')}`);
+  const allMap6EnemyIds = new Set(sMap6.spawnQueue.map((q) => q.enemyId));
+  assert(!allMap6EnemyIds.has(8), 'Map 6 should never spawn Gargoyle (8)');
+
+  const w3Preview = summarizeWaveEnemyCounts(map6.waves[2]);
+  assert(!w3Preview.some((e) => e.enemyId === 8), 'Map 6 Wave 3 static preview must not contain Gargoyle (8)');
+  const w3Worm = w3Preview.find((e) => e.enemyId === 0);
+  assert(w3Worm?.count === 3, `Map 6 Wave 3 static preview should have 3 Creepy worms, got ${w3Worm?.count}`);
+  console.log('[PASS] Map 6 wave back-reference resolution (no Gargoyle in Wave 3/9, matches C++ Wave::Update)');
 }

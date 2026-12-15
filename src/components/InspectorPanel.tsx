@@ -23,6 +23,7 @@ import {
   getTowerLevelData,
   getTowerSecondaryDamage,
   getTowerVisualTier,
+  summarizeWaveEnemyCounts,
 } from '../engine/rules/sharedRules.ts';
 import type { EnemyTemplate } from '../engine/types.ts';
 import { getTowerBuildRemainingMs } from '../engine/simulation.ts';
@@ -134,23 +135,9 @@ export function InspectorPanel({
   const waveEnemyEntries: Array<{ enemyId: number; count: number }> =
     hud.nextWaveEnemyCounts.length > 0
       ? hud.nextWaveEnemyCounts
-      : (() => {
-          const counts = new Map<number, number>();
-          if (previewWave) {
-            for (const sp of previewWave.spawns) {
-              if (sp.random_enemy_ids && sp.random_enemy_ids.length > 0) {
-                const eid = Number(sp.random_enemy_ids[0]);
-                counts.set(eid, (counts.get(eid) ?? 0) + sp.count);
-              } else {
-                const eid = Number(sp.enemy_id);
-                if (!Number.isNaN(eid)) {
-                  counts.set(eid, (counts.get(eid) ?? 0) + sp.count);
-                }
-              }
-            }
-          }
-          return Array.from(counts.entries()).map(([enemyId, count]) => ({ enemyId, count }));
-        })();
+      : previewWave
+        ? summarizeWaveEnemyCounts(previewWave)
+        : [];
 
   const waveEnemies = waveEnemyEntries
     .map((entry) => catalog.enemiesById.get(entry.enemyId))

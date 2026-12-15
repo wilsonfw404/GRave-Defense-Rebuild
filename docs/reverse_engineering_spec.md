@@ -52,7 +52,7 @@ Source binaries analyzed:
 - **Cumulative wave timers** (`Wave::Wave` @ `0x066ce8`, `Wave::Update` @ `0x066d24`, `Waves::Init` @ `0x025a14`):
   - Each wave `i` has `nextSpawnTimeMs = baseTimeMs + wave.wave_delay_ms` cumulatively on map start (waves do **NOT** wait for all creeps from prior waves to die; if a wave runs past the next wave's start time, they overlap).
   - Inside a started wave, each expanded creep entry spawns when `world.elapsedMs >= wave.nextSpawnTimeMs`, advancing `nextSpawnTimeMs = world.elapsedMs + wave.creep_interval_ms` (plus per-spawn `delay` if specified).
-  - `random_enemy_ids` / `reuse_rolled_flag`: when `reuse_rolled_flag != 0` and multiple candidates exist, rolls once per wave; otherwise rolls per spawn.
+  - `random_enemy_ids` / `reuse_rolled_flag` (`Wave::Update` @ `0x07d270..0x07d324`): when `reuse_rolled_flag != 0` and `currentCreepIndex > refIdx` (`refIdx = enemy_ids[0]`), reuses `wave.rolledEnemyIds[refIdx]` (the 0-based earlier creep in the same wave); otherwise rolls uniformly from `random_enemy_ids` per spawn.
 - **Call Next Wave Early** (`0x068698` -> `0x025280`):
   - Computes `minDelta = min(wave.nextSpawnTimeMs - world.elapsedMs)` across all unstarted waves.
   - Subtracts `minDelta` from every unstarted wave's `nextSpawnTimeMs`.

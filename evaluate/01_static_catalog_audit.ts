@@ -8,6 +8,7 @@ import {
   getTowerSecondaryDamage,
   getTowerSellRefund,
   parseEnemyBehaviorType,
+  resolveWaveCreepCandidates,
 } from '../src/engine/rules/sharedRules.ts';
 import type { Point2D, RawGameData, TowerTemplate } from '../src/engine/types.ts';
 
@@ -183,35 +184,38 @@ const mapAudits = raw.maps.map((m) => {
   const bossIds = new Set([10, 11, 12, 20, 24]);
 
   for (const w of m.waves) {
+    const resolvedCandidatesByIndex: number[][] = [];
     for (const s of w.spawns) {
       totalCreepCount += s.count;
-      const ids = s.random_enemy_ids && s.random_enemy_ids.length > 0 ? s.random_enemy_ids.map(Number) : [Number(s.enemy_id)];
-      let avgHp = 0;
-      let avgRew = 0;
-      let airFrac = 0;
-      let expFrac = 0;
-      let lockFrac = 0;
-      let downFrac = 0;
-      let bossFrac = 0;
-      for (const id of ids) {
-        const e = catalog.enemiesById.get(id);
-        if (!e) continue;
-        avgHp += e.hp / ids.length;
-        avgRew += e.reward / ids.length;
-        if (e.layer === 'air') airFrac += 1 / ids.length;
-        const beh = parseEnemyBehaviorType(e);
-        if (beh === 'TYPE_EXPLODE') expFrac += 1 / ids.length;
-        if (beh === 'TYPE_LOCK') lockFrac += 1 / ids.length;
-        if (beh === 'TYPE_DOWNGRADE') downFrac += 1 / ids.length;
-        if (bossIds.has(e.id)) bossFrac += 1 / ids.length;
+      for (let i = 0; i < s.count; i++) {
+        const ids = resolveWaveCreepCandidates(s, resolvedCandidatesByIndex);
+        let avgHp = 0;
+        let avgRew = 0;
+        let airFrac = 0;
+        let expFrac = 0;
+        let lockFrac = 0;
+        let downFrac = 0;
+        let bossFrac = 0;
+        for (const id of ids) {
+          const e = catalog.enemiesById.get(id);
+          if (!e) continue;
+          avgHp += e.hp / ids.length;
+          avgRew += e.reward / ids.length;
+          if (e.layer === 'air') airFrac += 1 / ids.length;
+          const beh = parseEnemyBehaviorType(e);
+          if (beh === 'TYPE_EXPLODE') expFrac += 1 / ids.length;
+          if (beh === 'TYPE_LOCK') lockFrac += 1 / ids.length;
+          if (beh === 'TYPE_DOWNGRADE') downFrac += 1 / ids.length;
+          if (bossIds.has(e.id)) bossFrac += 1 / ids.length;
+        }
+        totalHpBase += avgHp;
+        totalRewardBase += avgRew;
+        airCreepCount += airFrac;
+        explodeCount += expFrac;
+        lockCount += lockFrac;
+        downgradeCount += downFrac;
+        bossCount += bossFrac;
       }
-      totalHpBase += avgHp * s.count;
-      totalRewardBase += avgRew * s.count;
-      airCreepCount += airFrac * s.count;
-      explodeCount += expFrac * s.count;
-      lockCount += lockFrac * s.count;
-      downgradeCount += downFrac * s.count;
-      bossCount += bossFrac * s.count;
     }
   }
 
