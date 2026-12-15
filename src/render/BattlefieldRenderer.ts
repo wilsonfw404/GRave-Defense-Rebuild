@@ -2,13 +2,23 @@ import {
   Assets,
   Container,
   Graphics,
+  Rectangle,
   Sprite,
   Text,
   TextStyle,
+  type BLEND_MODES,
   type Texture,
 } from 'pixi.js';
 import { distanceSq, getTowerLevelData, getTowerVisualTier } from '../engine/rules/sharedRules.ts';
 import { resolveAssetUrl } from '../utils/assetUrl.ts';
+import { isBossEnemyId } from '../utils/tacticalMeta.ts';
+import {
+  createAmbientParticles,
+  resolveAmbientTheme,
+  type AmbientParticle,
+  type AmbientThemeConfig,
+} from './ambientThemes.ts';
+import { createCasSharpenFilter, type CasSharpenFilter } from './casFilter.ts';
 import type {
   CreepInstance,
   GameDataCatalog,
@@ -76,7 +86,36 @@ export interface CameraTransform {
 export interface BattlefieldRenderOverlays {
   previewBuildTowerId?: number | null;
   previewWavePathIds?: string[] | null;
+  deltaMs?: number;
+  hdEffectsEnabled?: boolean;
+  casSharpenEnabled?: boolean;
+  screenShakeEnabled?: boolean;
+  ambientParticlesEnabled?: boolean;
+  prefersReducedMotion?: boolean;
 }
+
+interface CombatParticle {
+  active: boolean;
+  kind: 'spark' | 'smoke';
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  radius: number;
+  color: number;
+  ageMs: number;
+  maxLifeMs: number;
+  drag: number;
+  gravityY: number;
+}
+
+interface CreepTrailEntry {
+  trailRatio: number;
+  lastHpRatio: number;
+  holdMs: number;
+}
+
+const MAX_COMBAT_PARTICLES = 180;
 
 /**
  * 負責將純引擎狀態與原版精靈素材渲染至 PixiJS 畫布。
@@ -97,6 +136,7 @@ export class BattlefieldRenderer {
   private readonly groundCreepLayer = new Container();
   private readonly towerLayer = new Container();
   private readonly airCreepLayer = new Container();
+  private readonly ambientLayer = new Container();
   private readonly dropLayer = new Container();
   private readonly projectileLayer = new Container();
   private readonly fxLayer = new Container();
@@ -108,7 +148,11 @@ export class BattlefieldRenderer {
   private readonly slotGraphics = new Graphics();
   private readonly rangeGraphics = new Graphics();
   private readonly previewGhostSprite = new Sprite();
+  private readonly ambientGraphics = new Graphics();
+  private readonly ambientGlowGraphics = new Graphics();
+  private readonly smokeGraphics = new Graphics();
   private readonly dynamicGraphics = new Graphics();
+  private readonly additiveGlowGraphics = new Graphics();
 
   private readonly slotSprites: Sprite[] = [];
   private readonly flagSpritePool: Sprite[] = [];
@@ -134,6 +178,37 @@ export class BattlefieldRenderer {
   private viewportWidth = 320;
   private viewportHeight = 480;
 
+  // Phase B：CAS 銳化濾鏡、物件池粒子、延遲血條、螢幕震動與地圖環境粒子
+  private casFilter: CasSharpenFilter | null = null;
+  private casActive = false;
+  private readonly combatParticles: CombatParticle[] = Array.from(
+    { length: MAX_COMBAT_PARTICLES },
+    () => ({
+      active: false,
+      kind: 'spark',
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      radius: 1.5,
+      color: 0xfde047,
+      ageMs: 0,
+      maxLifeMs: 250,
+      drag: 0.94,
+      gravityY: 0,
+    }),
+  );
+  private particleCursor = 0;
+  private readonly seenFxUids = new Set<number>();
+  private readonly creepTrailHp = new Map<number, CreepTrailEntry>();
+  private lastSimElapsedMs = -1;
+  private shakeIntensity = 0;
+  private shakeClock = 0;
+  private ambientTheme: AmbientThemeConfig | null = null;
+  private ambientParticles: AmbientParticle[] = [];
+  private ambientClockSec = 0;
+  private fxRandSeed = 0x51f15e;
+
   private readonly fxStyle = new TextStyle({
     fontFamily: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
     fontSize: 10,
@@ -154,6 +229,7 @@ export class BattlefieldRenderer {
       this.groundCreepLayer,
       this.towerLayer,
       this.airCreepLayer,
+      this.ambientLayer,
       this.dropLayer,
       this.projectileLayer,
       this.fxLayer,
@@ -166,7 +242,10 @@ export class BattlefieldRenderer {
     this.previewGhostSprite.anchor.set(0.5);
     this.previewGhostSprite.visible = false;
     this.rangeLayer.addChild(this.rangeGraphics, this.previewGhostSprite);
-    this.fxLayer.addChild(this.dynamicGraphics);
+    this.ambientGlowGraphics.blendMode = 'add';
+    this.ambientLayer.addChild(this.ambientGraphics, this.ambientGlowGraphics);
+    this.additiveGlowGraphics.blendMode = 'add';
+    this.fxLayer.addChild(this.smokeGraphics, this.dynamicGraphics, this.additiveGlowGraphics);
     this.preloadOriginalAssets();
   }
 
@@ -222,6 +301,7 @@ export class BattlefieldRenderer {
     alpha = 1,
     tint = 0xffffff,
     ignoreOffset = false,
+    blendMode: BLEND_MODES = 'normal',
   ): boolean {
     const anim = this.getAnim(animId);
     if (!anim || anim.frames.length === 0) return false;
@@ -252,6 +332,7 @@ export class BattlefieldRenderer {
       sp.scale.set(scale);
       sp.alpha = alpha;
       sp.tint = tint;
+      sp.blendMode = blendMode;
       sp.visible = true;
       anyDrawn = true;
     }
@@ -270,6 +351,7 @@ export class BattlefieldRenderer {
     thicknessPx: number,
     alpha = 1,
     tint = 0xffffff,
+    blendMode: BLEND_MODES = 'normal',
   ): boolean {
     const tex = this.getTexture(url);
     if (!tex) return false;
@@ -285,6 +367,7 @@ export class BattlefieldRenderer {
     sp.height = thicknessPx;
     sp.alpha = alpha;
     sp.tint = tint;
+    sp.blendMode = blendMode;
     sp.visible = true;
     return true;
   }
@@ -320,7 +403,245 @@ export class BattlefieldRenderer {
   setViewportSize(widthPx: number, heightPx: number): void {
     this.viewportWidth = Math.max(1, widthPx);
     this.viewportHeight = Math.max(1, heightPx);
+    if (this.casActive && this.casFilter) {
+      this.camera.filterArea = new Rectangle(0, 0, this.viewportWidth, this.viewportHeight);
+    }
     this.setCameraTransform(this.cameraScale, this.cameraX, this.cameraY);
+  }
+
+  destroy(): void {
+    this.camera.filters = null;
+    this.camera.filterArea = undefined;
+    if (this.casFilter) {
+      this.casFilter.destroy();
+      this.casFilter = null;
+    }
+    this.casActive = false;
+  }
+
+  private nextVisualRand(): number {
+    this.fxRandSeed = (Math.imul(this.fxRandSeed, 1664525) + 1013904223) >>> 0;
+    return this.fxRandSeed / 4294967296;
+  }
+
+  private resetTransientVisualState(): void {
+    this.seenFxUids.clear();
+    this.creepTrailHp.clear();
+    this.shakeIntensity = 0;
+    this.shakeClock = 0;
+    this.root.position.set(0, 0);
+    for (let i = 0; i < this.combatParticles.length; i++) {
+      this.combatParticles[i].active = false;
+    }
+  }
+
+  private syncCasFilter(enabled: boolean): void {
+    if (enabled === this.casActive) return;
+    this.casActive = enabled;
+    if (enabled) {
+      if (!this.casFilter) {
+        this.casFilter = createCasSharpenFilter(0.52);
+      }
+      if (this.casFilter) {
+        this.camera.filterArea = new Rectangle(0, 0, this.viewportWidth, this.viewportHeight);
+        this.camera.filters = [this.casFilter];
+      }
+    } else {
+      this.camera.filters = null;
+      this.camera.filterArea = undefined;
+    }
+  }
+
+  private addScreenShake(impulse: number): void {
+    this.shakeIntensity = Math.min(5.5, Math.max(this.shakeIntensity, impulse));
+  }
+
+  private spawnCombatParticle(
+    kind: 'spark' | 'smoke',
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
+    radius: number,
+    color: number,
+    maxLifeMs: number,
+    drag = 0.92,
+    gravityY = 0,
+  ): void {
+    const p = this.combatParticles[this.particleCursor];
+    this.particleCursor = (this.particleCursor + 1) % MAX_COMBAT_PARTICLES;
+    p.active = true;
+    p.kind = kind;
+    p.x = x;
+    p.y = y;
+    p.vx = vx;
+    p.vy = vy;
+    p.radius = radius;
+    p.color = color;
+    p.ageMs = 0;
+    p.maxLifeMs = maxLifeMs;
+    p.drag = drag;
+    p.gravityY = gravityY;
+  }
+
+  private spawnExplosionBurst(x: number, y: number, radius: number, color: number, isCryo: boolean): void {
+    const sparkCount = radius >= 55 ? 12 : radius >= 30 ? 8 : 5;
+    const smokeCount = radius >= 55 ? 5 : 3;
+    const sparkPalette = isCryo
+      ? [0xe0f2fe, 0x7dd3fc, 0x38bdf8]
+      : [0xfef08a, 0xfbbf24, 0xf97316, color];
+
+    for (let i = 0; i < sparkCount; i++) {
+      const ang = this.nextVisualRand() * Math.PI * 2;
+      const spd = (28 + this.nextVisualRand() * 68) * Math.min(1.4, Math.max(0.65, radius / 38));
+      const c = sparkPalette[Math.floor(this.nextVisualRand() * sparkPalette.length)] ?? color;
+      this.spawnCombatParticle(
+        'spark',
+        x + Math.cos(ang) * 2,
+        y + Math.sin(ang) * 2,
+        Math.cos(ang) * spd,
+        Math.sin(ang) * spd,
+        1.1 + this.nextVisualRand() * 1.4,
+        c,
+        180 + this.nextVisualRand() * 200,
+        0.9,
+        isCryo ? 6 : -8,
+      );
+    }
+
+    for (let i = 0; i < smokeCount; i++) {
+      const ang = this.nextVisualRand() * Math.PI * 2;
+      const spd = 8 + this.nextVisualRand() * 18;
+      this.spawnCombatParticle(
+        'smoke',
+        x + Math.cos(ang) * 4,
+        y + Math.sin(ang) * 4,
+        Math.cos(ang) * spd,
+        Math.sin(ang) * spd - 10,
+        3.5 + this.nextVisualRand() * 3.5,
+        isCryo ? 0xbae6fd : 0x475569,
+        320 + this.nextVisualRand() * 260,
+        0.94,
+        -12,
+      );
+    }
+  }
+
+  private updateAndDrawCombatParticles(dtMs: number, paused: boolean, hdEnabled: boolean): void {
+    this.smokeGraphics.clear();
+    if (!hdEnabled) {
+      for (let i = 0; i < this.combatParticles.length; i++) {
+        this.combatParticles[i].active = false;
+      }
+      return;
+    }
+
+    const dtSec = paused ? 0 : dtMs / 1000;
+    const frameDragPow = dtSec > 0 ? dtSec * 60 : 0;
+
+    for (let i = 0; i < this.combatParticles.length; i++) {
+      const p = this.combatParticles[i];
+      if (!p.active) continue;
+      if (!paused) {
+        p.ageMs += dtMs;
+        if (p.ageMs >= p.maxLifeMs) {
+          p.active = false;
+          continue;
+        }
+        const damp = frameDragPow > 0 ? Math.pow(p.drag, frameDragPow) : 1;
+        p.vx *= damp;
+        p.vy = p.vy * damp + p.gravityY * dtSec;
+        p.x += p.vx * dtSec;
+        p.y += p.vy * dtSec;
+      }
+
+      const lifeT = Math.max(0, Math.min(1, p.ageMs / p.maxLifeMs));
+      const invT = 1 - lifeT;
+
+      if (p.kind === 'smoke') {
+        const r = p.radius * (0.85 + lifeT * 1.15);
+        this.smokeGraphics.circle(p.x, p.y, r).fill({
+          color: p.color,
+          alpha: 0.24 * invT * invT,
+        });
+      } else {
+        const r = Math.max(0.55, p.radius * (0.45 + 0.55 * invT));
+        this.additiveGlowGraphics.circle(p.x, p.y, r * 1.8).fill({
+          color: p.color,
+          alpha: 0.28 * invT,
+        });
+        this.additiveGlowGraphics.circle(p.x, p.y, r).fill({
+          color: 0xffffff,
+          alpha: 0.72 * invT,
+        });
+      }
+    }
+  }
+
+  private updateAndDrawAmbientParticles(
+    map: MapTemplate,
+    dtMs: number,
+    paused: boolean,
+    enabled: boolean,
+    hdEnabled: boolean,
+    reducedMotion: boolean,
+  ): void {
+    this.ambientGraphics.clear();
+    this.ambientGlowGraphics.clear();
+
+    if (!enabled || !this.ambientTheme || this.ambientParticles.length === 0) {
+      this.ambientLayer.visible = false;
+      return;
+    }
+
+    this.ambientLayer.visible = true;
+    const theme = this.ambientTheme;
+    const { width_px: w, height_px: h } = map.grid_size;
+    const margin = theme.shape === 'mist' ? 28 : 8;
+    const motionScale = reducedMotion ? 0.3 : 1;
+    const dtSec = paused ? 0 : (dtMs / 1000) * motionScale;
+    this.ambientClockSec += dtSec;
+
+    for (let i = 0; i < this.ambientParticles.length; i++) {
+      const p = this.ambientParticles[i];
+      if (dtSec > 0) {
+        const swayX = Math.sin(this.ambientClockSec * theme.swayFreq + p.swayOffset) * theme.swayAmp;
+        p.x += (p.vx + swayX) * dtSec;
+        p.y += p.vy * dtSec;
+
+        if (p.x < -margin) p.x = w + margin;
+        else if (p.x > w + margin) p.x = -margin;
+        if (p.y < -margin) p.y = h + margin;
+        else if (p.y > h + margin) p.y = -margin;
+      }
+
+      const pulse = 0.65 + 0.35 * Math.sin(this.ambientClockSec * theme.pulseFreq + p.phase);
+      const alpha = p.baseAlpha * pulse;
+
+      if (theme.shape === 'mist') {
+        this.ambientGraphics.circle(p.x, p.y, p.radius).fill({
+          color: p.color,
+          alpha,
+        });
+      } else if (theme.shape === 'streak') {
+        const len = 4.5 + p.radius * 3;
+        this.ambientGraphics
+          .moveTo(p.x, p.y)
+          .lineTo(p.x - len, p.y - len * 0.22)
+          .stroke({ color: p.color, width: Math.max(0.8, p.radius * 0.7), alpha, cap: 'round' });
+      } else {
+        this.ambientGraphics.circle(p.x, p.y, p.radius).fill({
+          color: p.color,
+          alpha,
+        });
+        if (theme.glow && hdEnabled) {
+          this.ambientGlowGraphics.circle(p.x, p.y, p.radius * 2.4).fill({
+            color: p.color,
+            alpha: alpha * 0.38,
+          });
+        }
+      }
+    }
   }
 
   getCameraTransform(): CameraTransform {
@@ -600,13 +921,35 @@ export class BattlefieldRenderer {
     const map = catalog.mapsById.get(state.mapId);
     if (!map) return;
 
+    const frameDtMs = Math.max(0, Math.min(100, overlays?.deltaMs ?? 16.67));
+    const hdEnabled = overlays?.hdEffectsEnabled ?? true;
+    const casEnabled = overlays?.casSharpenEnabled ?? true;
+    const shakeEnabled = overlays?.screenShakeEnabled ?? true;
+    const ambientEnabled = overlays?.ambientParticlesEnabled ?? true;
+    const reducedMotion = overlays?.prefersReducedMotion ?? false;
+    const isPaused = state.paused || state.phase !== 'playing';
+
     if (this.currentMapId !== map.numeric_id) {
       this.currentMapId = map.numeric_id;
+      this.resetTransientVisualState();
+      this.ambientTheme = resolveAmbientTheme(map.background);
+      this.ambientParticles = createAmbientParticles(
+        this.ambientTheme,
+        map.grid_size.width_px,
+        map.grid_size.height_px,
+        map.numeric_id,
+      );
+      this.ambientClockSec = 0;
       this.drawStaticBackdropAndPaths(map);
       void this.loadMapTexture(map);
+    } else if (state.elapsedMs < this.lastSimElapsedMs) {
+      this.resetTransientVisualState();
     }
+    this.lastSimElapsedMs = state.elapsedMs;
 
+    this.syncCasFilter(casEnabled);
     this.overlayLayer.visible = showTacticalOverlay;
+    this.additiveGlowGraphics.clear();
 
     const flagPoolIdx = { count: 0 };
     const pathHintPoolIdx = { count: 0 };
@@ -1248,6 +1591,15 @@ export class BattlefieldRenderer {
         color: 0xf97316,
         alpha: 0.16 * fadeAlpha,
       });
+      if (hdEnabled) {
+        const flicker = 0.85 + 0.15 * Math.sin(nowUiMs / 75 + patch.uid);
+        this.additiveGlowGraphics
+          .circle(patch.x, patch.y, Math.max(12, patch.radius * 0.72 * flicker))
+          .fill({ color: 0xf97316, alpha: 0.18 * fadeAlpha });
+        this.additiveGlowGraphics
+          .circle(patch.x, patch.y, Math.max(6, patch.radius * 0.35 * flicker))
+          .fill({ color: 0xfef08a, alpha: 0.16 * fadeAlpha });
+      }
       for (let f = 0; f < fireOffsets.length; f++) {
         const [ox, oy, animId] = fireOffsets[f];
         const flameFrame = Math.floor(state.elapsedMs / 95 + patch.uid + f) % (animId === 86 ? 5 : 4);
@@ -1264,6 +1616,7 @@ export class BattlefieldRenderer {
           fadeAlpha,
           0xffffff,
           true,
+          hdEnabled ? 'add' : 'normal',
         );
       }
     }
@@ -1271,12 +1624,15 @@ export class BattlefieldRenderer {
       this.firePatchSpritePool[i].visible = false;
     }
 
-    // 4. 怪物精靈（地面與空中排序 + 動畫幀 + 血條）
+    // 4. 怪物精靈（地面與空中排序 + 動畫幀 + Phase B3 受擊延遲血條）
     const sortedCreeps = [...state.creeps].sort((a, b) =>
       a.layer === b.layer ? 0 : a.layer === 'ground' ? -1 : 1,
     );
+    const activeCreepUids = new Set<number>();
+    const trailDecayDtSec = isPaused ? 0 : frameDtMs / 1000;
     let cIdx = 0;
     for (const creep of sortedCreeps) {
+      activeCreepUids.add(creep.uid);
       const tex = this.getTexture(this.getMutantSpriteUrl(creep.templateId, state.elapsedMs));
       let sp = this.creepSpritePool[cIdx];
       if (!sp) {
@@ -1313,23 +1669,49 @@ export class BattlefieldRenderer {
         g.circle(creep.x, creep.y, 10).stroke({ color: 0x84cc16, width: 1.2, alpha: 0.8 });
       }
 
-      // 血條（進入隧道保護時隱藏）
-      const hpRatio = Math.max(0, Math.min(1, creep.hp / creep.maxHp));
+      // 血條 + Phase B3 白色受擊延遲殘影條（進入隧道保護時隱藏）
+      const hpRatio = Math.max(0, Math.min(1, creep.hp / Math.max(1, creep.maxHp)));
+      let trail = this.creepTrailHp.get(creep.uid);
+      if (!trail) {
+        trail = { trailRatio: hpRatio, lastHpRatio: hpRatio, holdMs: 0 };
+        this.creepTrailHp.set(creep.uid, trail);
+      } else {
+        if (hpRatio > trail.trailRatio) {
+          trail.trailRatio = hpRatio;
+          trail.holdMs = 0;
+        } else if (hpRatio < trail.lastHpRatio - 0.008) {
+          trail.holdMs = Math.max(trail.holdMs, 115);
+        }
+        trail.lastHpRatio = hpRatio;
+        if (!isPaused && trail.trailRatio > hpRatio) {
+          if (trail.holdMs > 0) {
+            trail.holdMs = Math.max(0, trail.holdMs - frameDtMs);
+          } else {
+            trail.trailRatio = Math.max(hpRatio, trail.trailRatio - trailDecayDtSec * 0.62);
+          }
+        }
+      }
+
+      const isProminent =
+        creep.templateId === 15 || creep.templateId === 28 || isBossEnemyId(creep.templateId);
       const hasHpBar =
-        !creep.underTunnel && (hpRatio < 1 || creep.templateId === 15 || creep.templateId === 28);
+        !creep.underTunnel && (hpRatio < 1 || trail.trailRatio > hpRatio + 0.004 || isProminent);
       if (hasHpBar) {
-        const barW = creep.templateId === 15 || creep.templateId === 28 ? 22 : 15;
-        const barH = 2.6;
+        const barW = isProminent ? 23 : 15;
+        const barH = isProminent ? 3 : 2.6;
         const bx = creep.x - barW / 2;
-        const by = creep.y - 14;
+        const by = creep.y - 14.5;
         g.rect(bx - 0.5, by - 0.5, barW + 1, barH + 1).fill(0x090d16);
+        if (trail.trailRatio > hpRatio + 0.004) {
+          g.rect(bx, by, barW * trail.trailRatio, barH).fill({ color: 0xf8fafc, alpha: 0.92 });
+        }
         const barColor = hpRatio > 0.5 ? 0x22c55e : hpRatio > 0.25 ? 0xfacc15 : 0xef4444;
         g.rect(bx, by, barW * hpRatio, barH).fill(barColor);
       }
 
       // 色盲友善：空中單位附加高對比向上羽翼箭頭（▲）形狀區分
       if (creep.layer === 'air' && !creep.underTunnel) {
-        const wy = hasHpBar ? creep.y - 17.5 : creep.y - 13.5;
+        const wy = hasHpBar ? creep.y - 18 : creep.y - 13.5;
         g.moveTo(creep.x - 3.6, wy + 2.2)
           .lineTo(creep.x, wy - 1.4)
           .lineTo(creep.x + 3.6, wy + 2.2)
@@ -1341,9 +1723,24 @@ export class BattlefieldRenderer {
       }
       cIdx++;
     }
+    for (const uid of this.creepTrailHp.keys()) {
+      if (!activeCreepUids.has(uid)) {
+        this.creepTrailHp.delete(uid);
+      }
+    }
     for (let i = cIdx; i < this.creepSpritePool.length; i++) {
       this.creepSpritePool[i].visible = false;
     }
+
+    // 4.5 Phase B5：地圖主題環境氛圍粒子
+    this.updateAndDrawAmbientParticles(
+      map,
+      frameDtMs,
+      isPaused,
+      ambientEnabled,
+      hdEnabled,
+      reducedMotion,
+    );
 
     // 5. 可點擊戰場掉落物
     let dIdx = 0;
@@ -1362,6 +1759,12 @@ export class BattlefieldRenderer {
 
       g.circle(drop.x, drop.y + bobY, 13).fill({ color: 0xfacc15, alpha: 0.16 * blink });
       g.circle(drop.x, drop.y + bobY, 13).stroke({ color: 0xfde047, width: 1.2, alpha: 0.7 * blink });
+      if (hdEnabled) {
+        const haloR = 15 + uiPulse * 4;
+        this.additiveGlowGraphics
+          .circle(drop.x, drop.y + bobY, haloR)
+          .fill({ color: 0xfacc15, alpha: 0.16 * blink });
+      }
 
       if (tex) {
         sp.texture = tex;
@@ -1422,9 +1825,122 @@ export class BattlefieldRenderer {
       this.projSpritePool[i].visible = false;
     }
 
-    // 7. 各類攻擊特效（原版序列幀與光束貼圖）與浮動數值文字
+    // 7. 各類攻擊特效（原版序列幀與光束貼圖）、Phase B1 HD 光暈／粒子與 Phase B3 鏡頭震動
     let textIdx = 0;
+    const activeFxUids = new Set<number>();
+    const ag = this.additiveGlowGraphics;
+    const fxBlend: BLEND_MODES = hdEnabled ? 'add' : 'normal';
+
     for (const fx of state.fxEvents) {
+      activeFxUids.add(fx.uid);
+      const isNewFx = !this.seenFxUids.has(fx.uid);
+      if (isNewFx) {
+        this.seenFxUids.add(fx.uid);
+        const isCryoFx =
+          fx.color === 0x38bdf8 || fx.color === 0x7dd3fc || fx.animId === 23 || fx.animId === 80;
+
+        if (shakeEnabled && !reducedMotion && !isPaused) {
+          if (fx.kind === 'leak') {
+            this.addScreenShake(4.2);
+          } else if (fx.kind === 'explosion') {
+            if (fx.radius >= 55) this.addScreenShake(3.8);
+            else if (fx.radius >= 35) this.addScreenShake(1.85);
+          }
+        }
+
+        if (hdEnabled && !isPaused) {
+          if (fx.kind === 'explosion') {
+            this.spawnExplosionBurst(fx.x, fx.y, fx.radius, fx.color, isCryoFx);
+          } else if (fx.kind === 'kill') {
+            for (let k = 0; k < 4; k++) {
+              const ang = this.nextVisualRand() * Math.PI * 2;
+              const spd = 16 + this.nextVisualRand() * 34;
+              this.spawnCombatParticle(
+                'spark',
+                fx.x,
+                fx.y,
+                Math.cos(ang) * spd,
+                Math.sin(ang) * spd - 8,
+                1.0 + this.nextVisualRand() * 0.9,
+                0xfde047,
+                180 + this.nextVisualRand() * 140,
+                0.9,
+                12,
+              );
+            }
+          } else if (fx.kind === 'chain' && fx.points && fx.points.length >= 2) {
+            for (let i = 1; i < fx.points.length; i++) {
+              const [px, py] = fx.points[i];
+              for (let s = 0; s < 2; s++) {
+                const ang = this.nextVisualRand() * Math.PI * 2;
+                const spd = 22 + this.nextVisualRand() * 44;
+                this.spawnCombatParticle(
+                  'spark',
+                  px,
+                  py,
+                  Math.cos(ang) * spd,
+                  Math.sin(ang) * spd,
+                  1.0 + this.nextVisualRand() * 0.9,
+                  0x7dd3fc,
+                  140 + this.nextVisualRand() * 120,
+                  0.88,
+                  0,
+                );
+              }
+            }
+          } else if (fx.kind === 'beam' && fx.x2 !== undefined && fx.y2 !== undefined) {
+            for (let s = 0; s < 2; s++) {
+              const ang = this.nextVisualRand() * Math.PI * 2;
+              const spd = 18 + this.nextVisualRand() * 32;
+              this.spawnCombatParticle(
+                'spark',
+                fx.x2,
+                fx.y2,
+                Math.cos(ang) * spd,
+                Math.sin(ang) * spd,
+                1.0 + this.nextVisualRand() * 0.8,
+                0xfda4af,
+                130 + this.nextVisualRand() * 110,
+                0.9,
+                0,
+              );
+            }
+          } else if (fx.kind === 'flame' && fx.x2 !== undefined && fx.y2 !== undefined) {
+            const mx = (fx.x + fx.x2) * 0.5;
+            const my = (fx.y + fx.y2) * 0.5;
+            this.spawnCombatParticle(
+              'spark',
+              mx + (this.nextVisualRand() - 0.5) * 8,
+              my + (this.nextVisualRand() - 0.5) * 8,
+              (this.nextVisualRand() - 0.5) * 20,
+              -18 - this.nextVisualRand() * 24,
+              1.1 + this.nextVisualRand() * 0.9,
+              0xfbbf24,
+              210 + this.nextVisualRand() * 160,
+              0.93,
+              -10,
+            );
+          } else if (fx.kind === 'build' || fx.kind === 'bonus') {
+            for (let s = 0; s < 6; s++) {
+              const ang = (Math.PI * 2 * s) / 6 + this.nextVisualRand() * 0.4;
+              const spd = 20 + this.nextVisualRand() * 24;
+              this.spawnCombatParticle(
+                'spark',
+                fx.x,
+                fx.y,
+                Math.cos(ang) * spd,
+                Math.sin(ang) * spd - 6,
+                1.1 + this.nextVisualRand() * 0.8,
+                fx.color,
+                220 + this.nextVisualRand() * 140,
+                0.92,
+                -8,
+              );
+            }
+          }
+        }
+      }
+
       const progress = 1 - fx.ttlMs / fx.maxTtlMs;
       const alpha = Math.max(0, 1 - progress);
       let spriteHandled = false;
@@ -1448,7 +1964,20 @@ export class BattlefieldRenderer {
           fx.y2,
           5.5,
           Math.max(0.45, alpha),
+          0xffffff,
+          fxBlend,
         );
+        if (hdEnabled) {
+          ag.moveTo(startX, startY)
+            .lineTo(fx.x2, fx.y2)
+            .stroke({ color: 0xf43f5e, width: 9.5, alpha: 0.24 * alpha, cap: 'round' });
+          ag.moveTo(startX, startY)
+            .lineTo(fx.x2, fx.y2)
+            .stroke({ color: 0xfda4af, width: 3, alpha: 0.48 * alpha, cap: 'round' });
+          ag.circle(startX, startY, 5.5).fill({ color: 0xf43f5e, alpha: 0.32 * alpha });
+          ag.circle(fx.x2, fx.y2, 9.5).fill({ color: 0xf43f5e, alpha: 0.34 * alpha });
+          ag.circle(fx.x2, fx.y2, 4.2).fill({ color: 0xffffff, alpha: 0.65 * alpha });
+        }
         const sparkAnim = this.getAnim(32);
         if (sparkAnim) {
           const fi = Math.floor(progress * sparkAnim.frames.length);
@@ -1465,6 +1994,7 @@ export class BattlefieldRenderer {
             alpha,
             0xffffff,
             true,
+            fxBlend,
           );
         }
       } else if (fx.kind === 'chain' && fx.points && fx.points.length >= 2) {
@@ -1476,19 +2006,35 @@ export class BattlefieldRenderer {
               : '/assets/extracted/common/r_381.png';
         let anyHop = false;
         for (let i = 1; i < fx.points.length; i++) {
+          const x1 = fx.points[i - 1][0];
+          const y1 = fx.points[i - 1][1];
+          const x2 = fx.points[i][0];
+          const y2 = fx.points[i][1];
           const ok = this.drawStretchedBeam(
             this.fxSpritePool,
             this.fxLayer,
             fxPoolIdx,
             boltUrl,
-            fx.points[i - 1][0],
-            fx.points[i - 1][1],
-            fx.points[i][0],
-            fx.points[i][1],
+            x1,
+            y1,
+            x2,
+            y2,
             8,
             Math.max(0.35, alpha),
+            0xffffff,
+            fxBlend,
           );
           if (ok) anyHop = true;
+          if (hdEnabled) {
+            ag.moveTo(x1, y1)
+              .lineTo(x2, y2)
+              .stroke({ color: 0x38bdf8, width: 8.5, alpha: 0.24 * alpha, cap: 'round' });
+            ag.moveTo(x1, y1)
+              .lineTo(x2, y2)
+              .stroke({ color: 0xe0f2fe, width: 2.2, alpha: 0.55 * alpha, cap: 'round' });
+            ag.circle(x2, y2, 8).fill({ color: 0x38bdf8, alpha: 0.34 * alpha });
+            ag.circle(x2, y2, 3.5).fill({ color: 0xffffff, alpha: 0.65 * alpha });
+          }
           const sparkAnim = this.getAnim(33);
           if (sparkAnim) {
             const fi = Math.floor(progress * sparkAnim.frames.length);
@@ -1498,13 +2044,14 @@ export class BattlefieldRenderer {
               fxPoolIdx,
               33,
               fi,
-              fx.points[i][0],
-              fx.points[i][1],
+              x2,
+              y2,
               0,
               0.48,
               alpha,
               0xffffff,
               true,
+              fxBlend,
             );
           }
         }
@@ -1524,7 +2071,15 @@ export class BattlefieldRenderer {
           fx.y2,
           6,
           Math.max(0.35, alpha),
+          0xffffff,
+          fxBlend,
         );
+        if (hdEnabled) {
+          ag.moveTo(startX, startY)
+            .lineTo(fx.x2, fx.y2)
+            .stroke({ color: 0xf97316, width: 8.5, alpha: 0.22 * alpha, cap: 'round' });
+          ag.circle(startX, startY, 6).fill({ color: 0xfde047, alpha: 0.42 * alpha });
+        }
         const muzzleAnim = this.getAnim(14);
         if (muzzleAnim) {
           const fi = Math.floor(progress * muzzleAnim.frames.length);
@@ -1539,6 +2094,9 @@ export class BattlefieldRenderer {
             angle,
             0.38,
             alpha,
+            0xffffff,
+            false,
+            fxBlend,
           );
         }
         spriteHandled = beamOk;
@@ -1559,7 +2117,24 @@ export class BattlefieldRenderer {
             angle,
             0.48,
             Math.max(0.4, alpha),
+            0xffffff,
+            false,
+            fxBlend,
           );
+        }
+        if (hdEnabled) {
+          ag.moveTo(fx.x2, fx.y2)
+            .lineTo(fx.x, fx.y)
+            .stroke({
+              color: 0xf97316,
+              width: 15 * (1 - progress * 0.45),
+              alpha: 0.24 * alpha,
+              cap: 'round',
+            });
+          ag.circle(fx.x, fx.y, 11 * (1 - progress * 0.35)).fill({
+            color: 0xfde047,
+            alpha: 0.22 * alpha,
+          });
         }
       } else if (fx.animId !== undefined) {
         const anim = this.getAnim(fx.animId);
@@ -1584,7 +2159,17 @@ export class BattlefieldRenderer {
               fx.angleRad ?? 0,
               0.38,
               1,
+              0xffffff,
+              false,
+              fxBlend,
             );
+            if (hdEnabled) {
+              const ang = fx.angleRad ?? 0;
+              ag.circle(fx.x + Math.cos(ang) * 9, fx.y + Math.sin(ang) * 9, 5.5).fill({
+                color: 0xfde047,
+                alpha: 0.3 * alpha,
+              });
+            }
           } else {
             let scale = 0.48;
             let ignoreOffset = false;
@@ -1632,9 +2217,34 @@ export class BattlefieldRenderer {
               Math.max(0.35, alpha),
               0xffffff,
               ignoreOffset,
+              fx.kind === 'explosion' ? fxBlend : 'normal',
             );
           }
         }
+      }
+
+      if (hdEnabled && fx.kind === 'explosion') {
+        const isCryoFx =
+          fx.color === 0x38bdf8 || fx.color === 0x7dd3fc || fx.animId === 23 || fx.animId === 80;
+        const glowColor = isCryoFx ? 0x38bdf8 : 0xf97316;
+        const coreColor = isCryoFx ? 0xe0f2fe : 0xfef08a;
+        const shockR = Math.max(6, fx.radius * (0.3 + 0.85 * progress));
+        const flashAlpha = Math.max(0, 1 - progress * 1.65);
+        if (flashAlpha > 0.01) {
+          ag.circle(fx.x, fx.y, Math.max(8, fx.radius * 0.72)).fill({
+            color: glowColor,
+            alpha: 0.34 * flashAlpha,
+          });
+          ag.circle(fx.x, fx.y, Math.max(5, fx.radius * 0.36)).fill({
+            color: coreColor,
+            alpha: 0.48 * flashAlpha,
+          });
+        }
+        ag.circle(fx.x, fx.y, shockR).stroke({
+          color: coreColor,
+          width: 1.6,
+          alpha: 0.35 * alpha,
+        });
       }
 
       if (!spriteHandled) {
@@ -1696,6 +2306,28 @@ export class BattlefieldRenderer {
         label.tint = fx.color;
         textIdx++;
       }
+    }
+
+    for (const uid of this.seenFxUids) {
+      if (!activeFxUids.has(uid)) {
+        this.seenFxUids.delete(uid);
+      }
+    }
+
+    // 7.5 Phase B1：更新與繪製物件池火花／煙霧粒子
+    this.updateAndDrawCombatParticles(frameDtMs, isPaused, hdEnabled);
+
+    // 7.6 Phase B3：更新與套用微幅鏡頭震動（套用於 root 而不干擾 cameraToWorld 座標轉換）
+    if (shakeEnabled && !reducedMotion && !isPaused && this.shakeIntensity > 0.12) {
+      const dtSec = frameDtMs / 1000;
+      this.shakeClock += dtSec * 52;
+      const ox = Math.sin(this.shakeClock * 1.7) * this.shakeIntensity;
+      const oy = Math.cos(this.shakeClock * 2.3) * this.shakeIntensity * 0.85;
+      this.root.position.set(ox, oy);
+      this.shakeIntensity *= Math.exp(-dtSec * 12);
+    } else {
+      this.shakeIntensity = 0;
+      this.root.position.set(0, 0);
     }
 
     for (let i = fxPoolIdx.count; i < this.fxSpritePool.length; i++) {

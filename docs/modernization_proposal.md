@@ -9,7 +9,7 @@
 | 階段 | 狀態 | 完成項目 | 備註 |
 | --- | --- | --- | --- |
 | **Phase A：戰術資訊可視化與現代 QoL** | ✅ 已完成 | A1, A2, A3, A4 | 已通過 `verify:engine`（12/12）、`npm run build` 與 5 種裝置尺寸實測（0 Console 錯誤） |
-| **Phase B：視覺表現與打擊感升級** | ⏳ 待實作 | —（B1～B5 待開發） | 預計於下個里程碑實作 |
+| **Phase B：視覺表現與打擊感升級** | ✅ 已完成 | B1, B2, B3, B4, B5 | 已通過 `verify:engine`（12/12）、`npm run build` 與跨裝置實測（0 Console 錯誤） |
 | **Phase C：正體中文本地化、流暢操作與無障礙** | ✅ 已完成 | C1, C2, C3 | 已通過 `verify:engine`（12/12）、`npm run build` 與 5 種裝置尺寸實測（0 Console 錯誤） |
 | **Phase D：現代 Web 平台、存檔生態與確定性重播** | ⏳ 待實作 | —（D1～D4 待開發） | 預計於最後里程碑實作 |
 
@@ -43,17 +43,17 @@
 
 ---
 
-### Phase B：視覺表現與打擊感升級（PixiJS v8 渲染層）— ⏳ 待實作
+### Phase B：視覺表現與打擊感升級（PixiJS v8 渲染層）— ✅ 已完成
 
 保留原版經典復古精靈素材的辨識度，透過現代 2D 光影、動態回饋與場景氛圍讓畫面脫離十多年前的靜態感。
 
 | 編號 | 狀態 | 功能項目 | 具體設計 | 涉及模組 |
 | --- | --- | --- | --- | --- |
-| B1 | ⏳ 待實作 | **HD 光影特效（可開關）** | 運用 PixiJS v8 Additive 混合模式強化雷射光束、閃電鏈（Thunderbolt）、火焰噴射與爆炸火光光暈，並加入輕量火花／煙霧物件池粒子。 | `BattlefieldRenderer.ts` |
-| B2 | ⏳ 待實作 | **可選輕量畫面銳化（CAS）** | 在已解放原生高解析渲染的基礎上，提供可開關的輕量對比自適應銳化（Contrast Adaptive Sharpening）濾鏡，不更動原始貼圖檔即可進一步強化底圖與精靈邊緣清晰度，零體積負擔且避免 AI 超解析的油畫感或錯位風險。 | `BattlefieldRenderer.ts`, `GameDialogs.tsx`, `storage.ts` |
-| B3 | ⏳ 待實作 | **受擊延遲血條與微幅震動** | 怪物扣血時呈現現代遊戲常見的白色延遲扣血殘影條（Damage Trail）；炸藥／地雷／Kamikaze 自爆或漏怪時觸發輕微鏡頭震動（Screen Shake，遵循 `prefers-reduced-motion` 且可關閉）；基地 HP `< 25%` 時於邊緣呈現微紅心跳警示暗角。 | `BattlefieldRenderer.ts`, `styles.css` |
-| B4 | ⏳ 待實作 | **Boss 登場電影式血條** | 當 Alien Queen、Santa 等大型 Boss 進場時，於畫布上方浮現專屬 Boss 名稱與動態血條橫幅。 | `useGameStore.ts`, `PixiBoard.tsx` / `TopBar.tsx` |
-| B5 | ⏳ 待實作 | **地圖主題環境氛圍粒子** | 依關卡背景主題（墓地、工廠、雪地、城市等）疊加極低成本的環境微粒子（飄雪、灰燼、微塵、薄霧），賦予靜態地圖空間層次感。 | `BattlefieldRenderer.ts` |
+| B1 | ✅ 已完成 | **HD 光影特效（可開關）** | 運用 PixiJS v8 Additive 混合模式強化雷射光束、閃電鏈（Thunderbolt）、穿甲光束、火焰噴射、燃燒地面、掉落物與爆炸火光光暈，並加入 180 顆輕量物件池火花／煙霧粒子。 | `BattlefieldRenderer.ts`, `GameDialogs.tsx`, `types.ts`, `storage.ts`, `useGameStore.ts` |
+| B2 | ✅ 已完成 | **可選輕量畫面銳化（CAS）** | 在已解放原生高解析渲染的基礎上，實作支援 WebGL GLSL 與 WebGPU WGSL 且繼承原生解析度（`resolution: 'inherit'`）的 5-tap 對比自適應銳化（Contrast Adaptive Sharpening）濾鏡，不更動原始貼圖檔即可強化底圖與精靈邊緣清晰度。 | `src/render/casFilter.ts`, `BattlefieldRenderer.ts`, `GameDialogs.tsx`, `storage.ts` |
+| B3 | ✅ 已完成 | **受擊延遲血條與微幅震動** | 怪物扣血時呈現白色延遲扣血殘影條（Damage Trail）；大型爆炸（炸藥／地雷／Kamikaze／重型濺射）或漏怪時於 `root` 層觸發輕微鏡頭震動（不干擾縮放與點選座標，遵循 `prefers-reduced-motion` 且可關閉）；基地 HP `< 25%` 時於邊緣呈現微紅心跳警示暗角。 | `BattlefieldRenderer.ts`, `PixiBoard.tsx`, `styles.css`, `GameDialogs.tsx` |
+| B4 | ✅ 已完成 | **Boss 登場電影式血條** | 當 Dracula、Frankenstein、Mutant Queen、Alien Queen、Zombie Santa 等大型 Boss 進場時，於畫布上方浮現專屬頭像、Boss 徽章、名稱、同類數量與附帶延遲殘影的動態雙層血條橫幅。 | `tacticalMeta.ts`, `useGameStore.ts`, `PixiBoard.tsx`, `styles.css` |
+| B5 | ✅ 已完成 | **地圖主題環境氛圍粒子** | 依全部 44 張關卡背景主題分類為 9 種低耗能環境氛圍粒子（飄雪、灰燼、薄霧、螢火、風沙、星塵、霓虹、鈾礦微粒與工業微塵），賦予靜態地圖空間層次感，並支援一鍵切換「純原味模式／現代 HD」。 | `src/render/ambientThemes.ts`, `BattlefieldRenderer.ts`, `GameDialogs.tsx` |
 
 ---
 
@@ -87,8 +87,8 @@
 1. **Milestone 1（Phase A + Phase C）— ✅ 已完成**：
    - 建塔即時射程與光環預覽（A1）、下一波路徑預覽與威脅警示（A2）、結算 MVP 戰報與輸出分析（A3）、切分頁自動暫停與防誤觸確認（A4）。
    - 正體中文名詞統一與全介面雙語（C1）、戰場環形快捷輪盤（C2）、進階鍵盤導覽、觸覺震動與色盲友善圖形（C3）。
-2. **Milestone 2（Phase B）— ⏳ 待實作**：
-   - HD 光影特效（B1）、可選輕量畫面銳化 CAS（B2）、受擊延遲血條與螢幕震動（B3）、Boss 登場橫幅血條（B4）與地圖環境微粒子（B5），全附效能／純原味開關。
+2. **Milestone 2（Phase B）— ✅ 已完成**：
+   - HD 光影特效（B1）、可選輕量畫面銳化 CAS（B2）、受擊延遲血條與螢幕震動（B3）、Boss 登場橫幅血條（B4）與地圖環境微粒子（B5），全附獨立效能開關與一鍵純原味模式。
 3. **Milestone 3（Phase D）— ⏳ 待實作**：
    - 跨裝置存檔匯入匯出（D1）、PWA 離線 Service Worker（D2）、戰局中途續玩（D3）與確定性戰局重播及分享碼（D4）。
 
@@ -100,5 +100,5 @@
 - [x] **Milestone 1（Phase A + Phase C）引擎純淨度與回歸測試**：`npm run verify:engine` 12/12 全數通過，且 `src/engine/` 維持零 DOM／Pixi／React 相依。
 - [x] **Milestone 1（Phase A + Phase C）靜態型別與建置**：`npm run build`（`tsc -b && vite build`）零錯誤。
 - [x] **Milestone 1（Phase A + Phase C）跨裝置實測**：於桌面（`1280×800`）、全螢幕模式、手機直向（`390×844`）、手機橫向（`844×390`）與平板（`768×1024`）實際驗證畫面無遮擋、零 Console 錯誤且操作流暢。
-- [ ] **Milestone 2（Phase B）完整檢核**：待實作完成後驗證。
+- [x] **Milestone 2（Phase B）完整檢核**：`npm run verify:engine` 12/12 全數通過、`src/engine/` 維持零 DOM／Pixi／React 相依、`npm run build` 零錯誤，並於桌面（`1280×800`）、平板（`768×1024`）、手機直向（`390×844`）與手機橫向（`844×390`）驗證 CAS 銳化、HD 光影、Boss 電影式血條、環境微粒子與純原味模式開關正常且 0 Console 錯誤。
 - [ ] **Milestone 3（Phase D）完整檢核**：待實作完成後驗證。

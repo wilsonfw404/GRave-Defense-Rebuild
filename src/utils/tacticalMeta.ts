@@ -15,7 +15,11 @@ export interface ThreatBadge {
 }
 
 /** 原版大型 Boss 單位 ID（Dracula / Frankenstein / Mutant Queen / Alien Queen / Zombie Santa） */
-const BOSS_ENEMY_IDS = new Set<number>([10, 11, 12, 20, 24]);
+export const BOSS_ENEMY_IDS = new Set<number>([10, 11, 12, 20, 24]);
+
+export function isBossEnemyId(enemyId: number): boolean {
+  return BOSS_ENEMY_IDS.has(enemyId);
+}
 
 export function getEnemyThreatBadges(enemy: EnemyTemplate, lang: Language = 'zh'): ThreatBadge[] {
   const badges: ThreatBadge[] = [];

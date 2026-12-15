@@ -1,4 +1,4 @@
-import { AlertTriangle, Award, BarChart3, Coins, Trophy } from 'lucide-react';
+import { AlertTriangle, Award, BarChart3, Coins, Sparkles, Trophy } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { getTowerVisualTier } from '../engine/rules/sharedRules.ts';
 import { useGameStore } from '../store/useGameStore.ts';
@@ -611,6 +611,12 @@ export function InGameMenuDialog({
   );
   const toggleRadialMenuAction = useGameStore((s) => s.toggleRadialMenuAction);
   const toggleHapticsAction = useGameStore((s) => s.toggleHapticsAction);
+  const toggleAutoPickupResourcesAction = useGameStore((s) => s.toggleAutoPickupResourcesAction);
+  const toggleHdEffectsAction = useGameStore((s) => s.toggleHdEffectsAction);
+  const toggleCasSharpenAction = useGameStore((s) => s.toggleCasSharpenAction);
+  const toggleScreenShakeAction = useGameStore((s) => s.toggleScreenShakeAction);
+  const toggleAmbientParticlesAction = useGameStore((s) => s.toggleAmbientParticlesAction);
+  const setClassicVisualModeAction = useGameStore((s) => s.setClassicVisualModeAction);
 
   useLightDismissFallback(ref, () => {
     const shouldResume = !suppressResumeOnClose.current;
@@ -649,6 +655,11 @@ export function InGameMenuDialog({
     progress.confirmDangerousActions &&
     hud.phase === 'playing' &&
     (hud.currentWave > 0 || hud.towerCount > 0 || hud.elapsedMs > 5000);
+  const isClassicVisualMode =
+    !progress.hdEffectsEnabled &&
+    !progress.casSharpenEnabled &&
+    !progress.screenShakeEnabled &&
+    !progress.ambientParticlesEnabled;
 
   const executePendingAction = (
     action:
@@ -836,6 +847,20 @@ export function InGameMenuDialog({
             </button>
             <button
               type="button"
+              className={`btn-control ${progress.autoPickupResources ? 'is-active' : ''}`}
+              onClick={toggleAutoPickupResourcesAction}
+              title={
+                isZh
+                  ? '自動拾取場上掉落的黃金與生命值道具（炸藥、冷凍方塊與升級套件維持手動點擊）'
+                  : 'Automatically collect dropped Gold & Life pickups (Dynamite, Freeze Cube & Upgrade Kit stay manual)'
+              }
+            >
+              {isZh
+                ? `自動拾取金/血：${progress.autoPickupResources ? '開啟' : '關閉'}`
+                : `Auto-Pickup $/HP: ${progress.autoPickupResources ? 'On' : 'Off'}`}
+            </button>
+            <button
+              type="button"
               className={`btn-control ${hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
               onClick={toggleSandboxTowersAction}
             >
@@ -879,6 +904,91 @@ export function InGameMenuDialog({
                 ? `模式：${hud.mode === 'survival' ? '無盡生存' : '戰役模式'}`
                 : `Mode: ${hud.mode === 'survival' ? 'Survival' : 'Campaign'}`}
             </button>
+          </div>
+
+          <div className="menu-visual-section">
+            <div className="menu-visual-header">
+              <span className="menu-visual-title">
+                <Sparkles size={14} aria-hidden="true" />
+                {isZh ? '視覺表現與打擊感' : 'Visuals & Polish'}
+              </span>
+              <button
+                type="button"
+                className={`btn-ghost-sm ${isClassicVisualMode ? 'is-active' : ''}`}
+                onClick={() => setClassicVisualModeAction(!isClassicVisualMode)}
+                title={
+                  isZh
+                    ? '一鍵切換純原味復古呈現（關閉所有現代視覺特效）或現代 HD 模式'
+                    : 'Toggle between pure classic 2011 presentation and modern HD effects'
+                }
+              >
+                {isClassicVisualMode
+                  ? isZh
+                    ? '切換現代 HD'
+                    : 'Enable Modern HD'
+                  : isZh
+                    ? '純原味模式'
+                    : 'Pure Classic'}
+              </button>
+            </div>
+            <div className="menu-settings-grid">
+              <button
+                type="button"
+                className={`btn-control ${progress.hdEffectsEnabled ? 'is-active' : ''}`}
+                onClick={toggleHdEffectsAction}
+                title={
+                  isZh
+                    ? '以 Additive 光暈強化雷射、雷電、火焰與爆炸火光，並啟用火花／煙霧粒子'
+                    : 'Additive glow for lasers, lightning, flames, explosions, and pooled spark/smoke particles'
+                }
+              >
+                {isZh
+                  ? `HD 光影特效：${progress.hdEffectsEnabled ? '開啟' : '關閉'}`
+                  : `HD Glow FX: ${progress.hdEffectsEnabled ? 'On' : 'Off'}`}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${progress.casSharpenEnabled ? 'is-active' : ''}`}
+                onClick={toggleCasSharpenAction}
+                title={
+                  isZh
+                    ? '套用輕量對比自適應銳化濾鏡（CAS），提升底圖與精靈邊緣清晰度'
+                    : 'Apply lightweight Contrast Adaptive Sharpening (CAS) filter for crisp edges'
+                }
+              >
+                {isZh
+                  ? `CAS 銳化：${progress.casSharpenEnabled ? '開啟' : '關閉'}`
+                  : `CAS Sharpen: ${progress.casSharpenEnabled ? 'On' : 'Off'}`}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${progress.screenShakeEnabled ? 'is-active' : ''}`}
+                onClick={toggleScreenShakeAction}
+                title={
+                  isZh
+                    ? '大型爆炸與漏怪時觸發輕微鏡頭震動（遵循系統減少動態設定）'
+                    : 'Subtle camera shake on heavy explosions & leaks (respects reduced-motion)'
+                }
+              >
+                {isZh
+                  ? `鏡頭震動：${progress.screenShakeEnabled ? '開啟' : '關閉'}`
+                  : `Screen Shake: ${progress.screenShakeEnabled ? 'On' : 'Off'}`}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${progress.ambientParticlesEnabled ? 'is-active' : ''}`}
+                onClick={toggleAmbientParticlesAction}
+                title={
+                  isZh
+                    ? '依地圖背景疊加低耗能環境氛圍微粒子（飄雪、灰燼、螢火、薄霧等）'
+                    : 'Lightweight map-themed atmosphere particles (snow, embers, mist, fireflies)'
+                }
+              >
+                {isZh
+                  ? `環境氛圍：${progress.ambientParticlesEnabled ? '開啟' : '關閉'}`
+                  : `Atmosphere: ${progress.ambientParticlesEnabled ? 'On' : 'Off'}`}
+              </button>
+            </div>
           </div>
 
           <label className="menu-difficulty-row">

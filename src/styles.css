@@ -2721,3 +2721,258 @@ dialog::backdrop {
     transition: none;
   }
 }
+
+/* === Phase B3 / B4：低血量心跳暗角、Boss 電影式血條與視覺設定區 === */
+
+.low-hp-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9;
+  border-radius: inherit;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 56%,
+    rgba(185, 28, 28, 0.22) 84%,
+    rgba(239, 68, 68, 0.44) 100%
+  );
+  box-shadow: inset 0 0 28px rgba(239, 68, 68, 0.45);
+  animation: low-hp-heartbeat 1.55s ease-in-out infinite;
+}
+
+.low-hp-vignette.is-critical {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 48%,
+    rgba(185, 28, 28, 0.34) 80%,
+    rgba(239, 68, 68, 0.62) 100%
+  );
+  box-shadow: inset 0 0 38px rgba(239, 68, 68, 0.68);
+  animation-duration: 0.95s;
+}
+
+@keyframes low-hp-heartbeat {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  28% {
+    opacity: 0.98;
+  }
+  52% {
+    opacity: 0.58;
+  }
+  74% {
+    opacity: 0.88;
+  }
+}
+
+.boss-banner-stack {
+  position: absolute;
+  inset-block-start: 0.42rem;
+  inset-inline: 0.5rem;
+  margin-inline: auto;
+  max-inline-size: min(26rem, calc(100% - 1rem));
+  display: flex;
+  flex-direction: column;
+  gap: 0.32rem;
+  pointer-events: none;
+  z-index: 14;
+}
+
+.boss-banner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.26rem;
+  padding: 0.36rem 0.58rem 0.42rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(248, 113, 113, 0.55);
+  background: linear-gradient(
+    180deg,
+    rgba(28, 11, 18, 0.88) 0%,
+    rgba(15, 23, 42, 0.9) 100%
+  );
+  backdrop-filter: blur(8px);
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.55),
+    0 0 18px rgba(239, 68, 68, 0.24);
+  animation: boss-banner-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.boss-banner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  min-inline-size: 0;
+}
+
+.boss-banner-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.32rem;
+  min-inline-size: 0;
+}
+
+.boss-banner-avatar {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  object-fit: contain;
+  flex-shrink: 0;
+  filter: drop-shadow(0 0 4px rgba(248, 113, 113, 0.5));
+}
+
+.boss-banner-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  padding: 0.08rem 0.34rem;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #dc2626, #991b1b);
+  border: 1px solid rgba(254, 202, 202, 0.45);
+  color: #fef2f2;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  flex-shrink: 0;
+}
+
+.boss-banner-name {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #fef2f2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.boss-banner-count {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #fde047;
+  flex-shrink: 0;
+}
+
+.boss-banner-air {
+  font-size: 0.68rem;
+  color: #d8b4fe;
+  flex-shrink: 0;
+}
+
+.boss-banner-slow {
+  font-size: 0.7rem;
+  color: #7dd3fc;
+  flex-shrink: 0;
+}
+
+.boss-banner-hp-text {
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #fecaca;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.boss-hp-track {
+  position: relative;
+  inline-size: 100%;
+  block-size: 0.46rem;
+  border-radius: 999px;
+  background: rgba(9, 13, 22, 0.92);
+  border: 1px solid rgba(248, 113, 113, 0.28);
+  overflow: clip;
+}
+
+.boss-hp-trail {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: rgba(248, 250, 252, 0.88);
+  transition: width 420ms cubic-bezier(0.22, 1, 0.36, 1) 90ms;
+}
+
+.boss-hp-fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  background: linear-gradient(90deg, #dc2626 0%, #f97316 55%, #facc15 100%);
+  box-shadow: 0 0 10px rgba(249, 115, 22, 0.55);
+  transition: width 110ms linear;
+}
+
+.boss-hp-fill.is-low {
+  background: linear-gradient(90deg, #991b1b 0%, #ef4444 65%, #fb7185 100%);
+}
+
+@keyframes boss-banner-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.menu-visual-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.42rem;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.65rem;
+  background: rgba(15, 23, 42, 0.55);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+}
+
+.menu-visual-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.menu-visual-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #bae6fd;
+}
+
+@media (max-width: 480px) {
+  .boss-banner-card {
+    padding: 0.28rem 0.45rem 0.34rem;
+  }
+
+  .boss-banner-name {
+    font-size: 0.72rem;
+  }
+
+  .boss-banner-hp-text {
+    font-size: 0.64rem;
+  }
+
+  .boss-hp-track {
+    block-size: 0.38rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .low-hp-vignette,
+  .low-hp-vignette.is-critical {
+    animation: none;
+    opacity: 0.72;
+  }
+
+  .boss-banner-card {
+    animation: none;
+  }
+
+  .boss-hp-trail,
+  .boss-hp-fill {
+    transition: none;
+  }
+}

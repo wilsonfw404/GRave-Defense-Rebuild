@@ -30,7 +30,11 @@ import {
 } from '../engine/storage.ts';
 import { normalizeSpriteManifest, resolveAssetUrl } from '../utils/assetUrl.ts';
 import { triggerHaptic } from '../utils/haptics.ts';
-import { buildMatchBattleReport, type MatchBattleReport } from '../utils/tacticalMeta.ts';
+import {
+  buildMatchBattleReport,
+  isBossEnemyId,
+  type MatchBattleReport,
+} from '../utils/tacticalMeta.ts';
 import type {
   AudioSettings,
   GameActionResult,
@@ -46,6 +50,16 @@ import type {
   TowerInstance,
   TowerTemplate,
 } from '../engine/types.ts';
+
+export interface ActiveBossSnapshot {
+  uid: number;
+  templateId: number;
+  hp: number;
+  maxHp: number;
+  count: number;
+  isAir: boolean;
+  slowPct: number;
+}
 
 export interface HudSnapshot {
   phase: GamePhase;
@@ -73,6 +87,7 @@ export interface HudSnapshot {
   nextWaveNumber: number | null;
   nextWavePathIds: string[];
   nextWaveEnemyCounts: Array<{ enemyId: number; count: number }>;
+  activeBosses: ActiveBossSnapshot[];
 }
 
 export interface LastVictorySummary {
@@ -104,6 +119,31 @@ function toHudSnapshot(state: GameState): HudSnapshot {
     }
   }
 
+  const bossByTemplate = new Map<number, ActiveBossSnapshot>();
+  for (const creep of state.creeps) {
+    if (creep.hp <= 0 || !isBossEnemyId(creep.templateId)) continue;
+    const existing = bossByTemplate.get(creep.templateId);
+    if (existing) {
+      existing.hp += creep.hp;
+      existing.maxHp += creep.maxHp;
+      existing.count += 1;
+      existing.slowPct = Math.max(existing.slowPct, creep.slowPct);
+    } else {
+      bossByTemplate.set(creep.templateId, {
+        uid: creep.uid,
+        templateId: creep.templateId,
+        hp: creep.hp,
+        maxHp: creep.maxHp,
+        count: 1,
+        isAir: creep.layer === 'air',
+        slowPct: creep.slowPct,
+      });
+    }
+  }
+  const activeBosses = Array.from(bossByTemplate.values())
+    .sort((a, b) => b.maxHp - a.maxHp || a.uid - b.uid)
+    .slice(0, 2);
+
   return {
     phase: state.phase,
     paused: state.paused,
@@ -133,6 +173,7 @@ function toHudSnapshot(state: GameState): HudSnapshot {
       enemyId,
       count,
     })),
+    activeBosses,
   };
 }
 
@@ -188,6 +229,12 @@ interface GameStore {
   toggleConfirmDangerousActionsAction: () => void;
   toggleRadialMenuAction: () => void;
   toggleHapticsAction: () => void;
+  toggleAutoPickupResourcesAction: () => void;
+  toggleHdEffectsAction: () => void;
+  toggleCasSharpenAction: () => void;
+  toggleScreenShakeAction: () => void;
+  toggleAmbientParticlesAction: () => void;
+  setClassicVisualModeAction: (classic: boolean) => void;
   toggleUnlockAllCampaignsAction: () => void;
   resetProgressAction: () => void;
   setToastAction: (message: string | null) => void;
@@ -197,6 +244,8 @@ interface GameStore {
 let accumulatorMs = 0;
 let lastHudSyncElapsed = -1;
 let matchOutcomeRecorded = false;
+const autoPickupFirstSeenMs = new Map<number, number>();
+const AUTO_PICKUP_DELAY_MS = 280;
 
 export const useGameStore = create<GameStore>((set, get) => ({
   loading: false,
@@ -245,6 +294,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       accumulatorMs = 0;
       lastHudSyncElapsed = 0;
       matchOutcomeRecorded = false;
+      autoPickupFirstSeenMs.clear();
 
       set({
         loading: false,
@@ -276,6 +326,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
     accumulatorMs = 0;
     lastHudSyncElapsed = 0;
     matchOutcomeRecorded = false;
+    autoPickupFirstSeenMs.clear();
+    soundEngine.stopCombatVoices();
     set({
       engineState: nextState,
       hud: toHudSnapshot(nextState),
@@ -308,10 +360,47 @@ export const useGameStore = create<GameStore>((set, get) => ({
       }
     }
 
-    // 播放積累的音效事件
-    while (engineState.soundQueue.length > 0) {
-      const snd = engineState.soundQueue.shift();
-      if (snd) soundEngine.play(snd);
+    // 自動拾取場上掉落的黃金（bonusId=0）與生命值（bonusId=1）道具，保留短暫現身視覺回饋
+    let autoPickedAny = false;
+    if (progress.autoPickupResources && engineState.phase === 'playing') {
+      if (engineState.drops.length > 0) {
+        const activeDropUids = new Set<number>();
+        const readyToCollect: number[] = [];
+        for (const drop of engineState.drops) {
+          activeDropUids.add(drop.uid);
+          if (drop.bonusId !== 0 && drop.bonusId !== 1) continue;
+          let seenAt = autoPickupFirstSeenMs.get(drop.uid);
+          if (seenAt === undefined) {
+            seenAt = engineState.elapsedMs;
+            autoPickupFirstSeenMs.set(drop.uid, seenAt);
+          }
+          const visibleForMs = engineState.elapsedMs - seenAt;
+          const timeLeftMs = drop.expiresAtMs - engineState.elapsedMs;
+          if (visibleForMs >= AUTO_PICKUP_DELAY_MS || timeLeftMs <= 200) {
+            readyToCollect.push(drop.uid);
+          }
+        }
+        for (const uid of autoPickupFirstSeenMs.keys()) {
+          if (!activeDropUids.has(uid)) {
+            autoPickupFirstSeenMs.delete(uid);
+          }
+        }
+        for (const uid of readyToCollect) {
+          const res = collectMapDrop(engineState, catalog, uid);
+          autoPickupFirstSeenMs.delete(uid);
+          if (res.ok) {
+            autoPickedAny = true;
+          }
+        }
+      } else if (autoPickupFirstSeenMs.size > 0) {
+        autoPickupFirstSeenMs.clear();
+      }
+    }
+
+    // 批次播放積累的音效事件（依優先度去重並套用倍速節拍與多聲道柔化）
+    if (engineState.soundQueue.length > 0) {
+      const batch = engineState.soundQueue.splice(0, engineState.soundQueue.length);
+      soundEngine.playBatch(batch, engineState.gameSpeed);
     }
 
     // 結束時（勝利或戰敗）產出結算 MVP 戰報；勝利時額外結算軍銜積分、戰役通關與存檔
@@ -378,7 +467,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     if (
       stepped &&
-      (engineState.phase !== 'playing' || engineState.elapsedMs - lastHudSyncElapsed >= 100)
+      (autoPickedAny ||
+        engineState.phase !== 'playing' ||
+        engineState.elapsedMs - lastHudSyncElapsed >= 100)
     ) {
       lastHudSyncElapsed = engineState.elapsedMs;
       const waveAdvanced = engineState.currentWave !== prevHudWave;
@@ -509,6 +600,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!engineState) return;
     const nextPaused = !engineState.paused;
     setPaused(engineState, nextPaused);
+    if (nextPaused) {
+      soundEngine.stopCombatVoices();
+    }
     set({
       hud: toHudSnapshot(engineState),
       ...(!nextPaused && lastToast?.includes('自動暫停') ? { lastToast: null } : {}),
@@ -519,6 +613,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { engineState, lastToast } = get();
     if (!engineState || engineState.paused === paused) return;
     setPaused(engineState, paused);
+    if (paused) {
+      soundEngine.stopCombatVoices();
+    }
     set({
       hud: toHudSnapshot(engineState),
       ...(!paused && lastToast?.includes('自動暫停') ? { lastToast: null } : {}),
@@ -629,6 +726,64 @@ export const useGameStore = create<GameStore>((set, get) => ({
       hapticsEnabled: nextEnabled,
     };
     if (nextEnabled) triggerHaptic('select', true);
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleAutoPickupResourcesAction: () => {
+    const next: PlayerProgress = {
+      ...get().progress,
+      autoPickupResources: !get().progress.autoPickupResources,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleHdEffectsAction: () => {
+    const next: PlayerProgress = {
+      ...get().progress,
+      hdEffectsEnabled: !get().progress.hdEffectsEnabled,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleCasSharpenAction: () => {
+    const next: PlayerProgress = {
+      ...get().progress,
+      casSharpenEnabled: !get().progress.casSharpenEnabled,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleScreenShakeAction: () => {
+    const next: PlayerProgress = {
+      ...get().progress,
+      screenShakeEnabled: !get().progress.screenShakeEnabled,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  toggleAmbientParticlesAction: () => {
+    const next: PlayerProgress = {
+      ...get().progress,
+      ambientParticlesEnabled: !get().progress.ambientParticlesEnabled,
+    };
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
+  setClassicVisualModeAction: (classic) => {
+    const enabled = !classic;
+    const next: PlayerProgress = {
+      ...get().progress,
+      hdEffectsEnabled: enabled,
+      casSharpenEnabled: enabled,
+      screenShakeEnabled: enabled,
+      ambientParticlesEnabled: enabled,
+    };
     savePlayerProgress(next);
     set({ progress: next });
   },

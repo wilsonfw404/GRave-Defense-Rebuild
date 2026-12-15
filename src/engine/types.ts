@@ -614,6 +614,16 @@ export interface PlayerProgress {
   radialMenuEnabled: boolean;
   /** 行動裝置操作觸覺震動回饋（預設開啟） */
   hapticsEnabled: boolean;
+  /** 自動拾取場上掉落的黃金與生命值道具（預設開啟） */
+  autoPickupResources: boolean;
+  /** Phase B1：HD 光影特效（Additive 光暈與火花／煙霧粒子，預設開啟） */
+  hdEffectsEnabled: boolean;
+  /** Phase B2：可選輕量畫面銳化（CAS 對比自適應銳化濾鏡，預設開啟） */
+  casSharpenEnabled: boolean;
+  /** Phase B3：爆炸與漏怪微幅鏡頭震動（遵循 prefers-reduced-motion，預設開啟） */
+  screenShakeEnabled: boolean;
+  /** Phase B5：地圖主題環境氛圍粒子（飄雪、灰燼、螢火、薄霧等，預設開啟） */
+  ambientParticlesEnabled: boolean;
 }
 
 export type GameActionResult =

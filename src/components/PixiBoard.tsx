@@ -1,4 +1,4 @@
-import { ArrowUpCircle, RotateCcw, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowUpCircle, RotateCcw, Skull, Trash2, X, ZoomIn, ZoomOut } from 'lucide-react';
 import { Application } from 'pixi.js';
 import { useEffect, useRef, useState } from 'react';
 import { getAvailableTowerIdsForMap } from '../engine/rules/sharedRules.ts';
@@ -9,7 +9,7 @@ import {
   type CameraTransform,
 } from '../render/BattlefieldRenderer.ts';
 import { getSelectedTowerDetails, useGameStore } from '../store/useGameStore.ts';
-import { getTowerDisplayName } from '../utils/i18n.ts';
+import { getEnemyDisplayName, getTowerDisplayName } from '../utils/i18n.ts';
 
 function findNearestSlot(
   x: number,
@@ -169,6 +169,7 @@ export function PixiBoard({
   const localCameraRef = useRef<BoardCameraHandle | null>(null);
   const syncResolutionRef = useRef<((displayW: number, displayH: number) => void) | null>(null);
   const frameSizeRef = useRef<{ w: number; h: number } | null>(null);
+  const reducedMotionRef = useRef<boolean>(false);
 
   const catalog = useGameStore((s) => s.catalog);
   const spriteManifest = useGameStore((s) => s.spriteManifest);
@@ -194,6 +195,18 @@ export function PixiBoard({
     x: 0,
     y: 0,
   });
+
+  // 監聽系統 prefers-reduced-motion 偏好，供鏡頭震動與環境粒子減速使用
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const sync = () => {
+      reducedMotionRef.current = mq.matches;
+    };
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -688,6 +701,12 @@ export function PixiBoard({
           renderer.render(store.engineState, store.catalog, store.showTacticalOverlay, {
             previewBuildTowerId: store.previewBuildTowerId,
             previewWavePathIds,
+            deltaMs: ticker.deltaMS,
+            hdEffectsEnabled: store.progress.hdEffectsEnabled,
+            casSharpenEnabled: store.progress.casSharpenEnabled,
+            screenShakeEnabled: store.progress.screenShakeEnabled,
+            ambientParticlesEnabled: store.progress.ambientParticlesEnabled,
+            prefersReducedMotion: reducedMotionRef.current,
           });
         }
       });
@@ -703,6 +722,7 @@ export function PixiBoard({
       }
       syncResolutionRef.current = null;
       cleanupListeners?.();
+      renderer.destroy();
       if (initialized) {
         app.destroy(true, { children: true });
       }
@@ -711,6 +731,78 @@ export function PixiBoard({
 
   const zoomLevel = Math.round(cameraTransform.scale * 100) / 100;
   const isZoomed = zoomLevel > 1.01;
+
+  // Phase B3：基地 HP < 25% 時呈現微紅心跳警示暗角
+  const hpRatio =
+    hud && hud.maxLivesHp > 0 ? Math.max(0, Math.min(1, hud.livesHp / hud.maxLivesHp)) : 1;
+  const showLowHpVignette = Boolean(
+    hud && hud.phase === 'playing' && hud.livesHp > 0 && hpRatio < 0.25,
+  );
+  const isCriticalHp = hpRatio < 0.12;
+
+  // Phase B4：大型 Boss 登場電影式血條橫幅
+  const activeBosses = hud && hud.phase === 'playing' ? hud.activeBosses : [];
+  const bossBannerNode =
+    activeBosses.length > 0 && catalog ? (
+      <div
+        className="boss-banner-stack"
+        role="status"
+        aria-live="polite"
+        aria-label={isZh ? '頭目戰血條' : 'Boss health bar'}
+      >
+        {activeBosses.map((boss) => {
+          const tpl = catalog.enemiesById.get(boss.templateId);
+          if (!tpl) return null;
+          const bossName = getEnemyDisplayName(tpl, lang);
+          const pct = Math.max(0, Math.min(100, (boss.hp / Math.max(1, boss.maxHp)) * 100));
+          const portraitUrl = spriteManifest?.mutants[String(boss.templateId)]?.[0];
+          return (
+            <div key={boss.templateId} className="boss-banner-card">
+              <div className="boss-banner-head">
+                <div className="boss-banner-title-group">
+                  {portraitUrl && (
+                    <img src={portraitUrl} alt="" className="boss-banner-avatar" aria-hidden="true" />
+                  )}
+                  <span className="boss-banner-tag">
+                    <Skull size={11} aria-hidden="true" />
+                    BOSS
+                  </span>
+                  <span className="boss-banner-name">{bossName}</span>
+                  {boss.count > 1 && <span className="boss-banner-count">×{boss.count}</span>}
+                  {boss.isAir && (
+                    <span
+                      className="boss-banner-air"
+                      title={isZh ? '空中頭目單位' : 'Flying Boss'}
+                    >
+                      ▲
+                    </span>
+                  )}
+                  {boss.slowPct > 0 && (
+                    <span
+                      className="boss-banner-slow"
+                      title={isZh ? `減速 ${boss.slowPct}%` : `Slowed ${boss.slowPct}%`}
+                    >
+                      ❄
+                    </span>
+                  )}
+                </div>
+                <span className="boss-banner-hp-text">
+                  {Math.ceil(boss.hp).toLocaleString('en-US')} /{' '}
+                  {Math.ceil(boss.maxHp).toLocaleString('en-US')}
+                </span>
+              </div>
+              <div className="boss-hp-track" aria-hidden="true">
+                <div className="boss-hp-trail" style={{ width: `${pct}%` }} />
+                <div
+                  className={`boss-hp-fill ${pct <= 25 ? 'is-low' : ''}`}
+                  style={{ width: `${pct}%` }}
+                />
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    ) : null;
 
   // Phase C2：戰場環形快捷輪盤定位與項目計算
   const selectedDetails = getSelectedTowerDetails(catalog, map, hud);
@@ -918,6 +1010,13 @@ export function PixiBoard({
         aria-label={isZh ? '遊戲戰場畫布' : 'Battlefield canvas'}
       >
         <div ref={hostRef} className="board-canvas-host" />
+        {showLowHpVignette && (
+          <div
+            className={`low-hp-vignette ${isCriticalHp ? 'is-critical' : ''}`}
+            aria-hidden="true"
+          />
+        )}
+        {bossBannerNode}
         {radialMenuNode}
       </div>
 
