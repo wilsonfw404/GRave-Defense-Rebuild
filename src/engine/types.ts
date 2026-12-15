@@ -263,7 +263,15 @@ export interface SpriteAnimationDef {
 
 export interface SpriteManifest {
   slot: string;
-  towers: Record<string, { turrets: string[]; icons: string[] }>;
+  towers: Record<
+    string,
+    {
+      turrets: string[];
+      icons: string[];
+      /** 原版 commondesc.bin 砲塔旋轉樞軸（HD 貼圖像素座標 `[pivotX, pivotY]`） */
+      turretPivots?: Array<[number, number]>;
+    }
+  >;
   mutants: Record<string, string[]>;
   bonuses: Record<string, string>;
   flags: { spawn: string; exit: string };

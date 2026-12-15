@@ -116,6 +116,11 @@ interface CreepTrailEntry {
 }
 
 const MAX_COMBAT_PARTICLES = 180;
+/**
+ * 原版 commondesc.bin 所有砲塔精靈與槍口特效皆共用同一組 HD 像素密度（約 2:1 對應 320×480 邏輯座標）。
+ * 使用統一縮放倍率而非逐張依外框 fit-to-34px，避免 Lv.5 雷射瞄準線（Minigun / Cannon）或大型升級外觀被等比壓縮變小。
+ */
+const TOWER_SPRITE_SCALE = 0.5;
 
 /**
  * 負責將純引擎狀態與原版精靈素材渲染至 PixiJS 畫布。
@@ -873,11 +878,44 @@ export class BattlefieldRenderer {
     }
   }
 
-  private getTowerSpriteUrl(templateId: number, levelIndex: number): string | undefined {
+  private getTowerSpriteInfo(
+    templateId: number,
+    levelIndex: number,
+  ): { url: string | undefined; pivot: [number, number] | undefined } {
     const entry = this.manifest?.towers[String(templateId)];
-    if (!entry) return undefined;
+    if (!entry) return { url: undefined, pivot: undefined };
     const tierIdx = getTowerVisualTier(levelIndex);
-    return entry.turrets[tierIdx] ?? entry.turrets[0];
+    const hasTier = entry.turrets[tierIdx] !== undefined;
+    const idx = hasTier ? tierIdx : 0;
+    return {
+      url: entry.turrets[idx],
+      pivot: entry.turretPivots?.[idx],
+    };
+  }
+
+  private applyTowerSpriteTransform(
+    sp: Sprite,
+    tex: Texture,
+    pivot: [number, number] | undefined,
+  ): void {
+    if (pivot) {
+      sp.anchor.set(pivot[0] / Math.max(tex.width, 1), pivot[1] / Math.max(tex.height, 1));
+    } else {
+      sp.anchor.set(0.5);
+    }
+    sp.scale.set(TOWER_SPRITE_SCALE);
+  }
+
+  private isStaticOmniTowerClass(towerClass: string | undefined): boolean {
+    return (
+      towerClass === 'MoneyTower' ||
+      towerClass === 'RangeTower' ||
+      towerClass === 'RangeSlowTower' ||
+      towerClass === 'MineTower' ||
+      towerClass === 'MineNetTower' ||
+      towerClass === 'PowerTower' ||
+      towerClass === 'LaserTower'
+    );
   }
 
   private getMutantSpriteUrl(templateId: number, elapsedMs: number): string | undefined {
@@ -1354,19 +1392,18 @@ export class BattlefieldRenderer {
             .circle(sx, sy, Math.max(12, lv1.range - 2.5))
             .stroke({ color: 0xffffff, width: 0.75, alpha: 0.22 + uiPulse * 0.12 });
 
-          // 槽位上顯示半透明預覽砲塔貼圖
-          const ghostTex = this.getTexture(this.getTowerSpriteUrl(previewTpl.numeric_id, 0));
+          // 槽位上顯示半透明預覽砲塔貼圖（使用與實體砲塔一致的原版樞軸與統一縮放）
+          const ghostInfo = this.getTowerSpriteInfo(previewTpl.numeric_id, 0);
+          const ghostTex = this.getTexture(ghostInfo.url);
           if (ghostTex) {
             this.previewGhostSprite.texture = ghostTex;
             this.previewGhostSprite.visible = true;
             this.previewGhostSprite.x = sx;
             this.previewGhostSprite.y = sy;
-            const scale = Math.min(
-              32 / Math.max(ghostTex.width, 1),
-              32 / Math.max(ghostTex.height, 1),
-            );
-            this.previewGhostSprite.scale.set(scale);
-            this.previewGhostSprite.rotation = 0;
+            this.applyTowerSpriteTransform(this.previewGhostSprite, ghostTex, ghostInfo.pivot);
+            this.previewGhostSprite.rotation = this.isStaticOmniTowerClass(previewTpl.tower_class)
+              ? 0
+              : -Math.PI / 2;
             this.previewGhostSprite.alpha = affordable ? 0.68 : 0.42;
             this.previewGhostSprite.tint = affordable ? 0xffffff : 0xfdba74;
           }
@@ -1401,7 +1438,8 @@ export class BattlefieldRenderer {
 
     let tIdx = 0;
     for (const tower of state.towers) {
-      const tex = this.getTexture(this.getTowerSpriteUrl(tower.templateId, tower.levelIndex));
+      const spriteInfo = this.getTowerSpriteInfo(tower.templateId, tower.levelIndex);
+      const tex = this.getTexture(spriteInfo.url);
       let sp = this.towerSpritePool[tIdx];
       if (!sp) {
         sp = new Sprite();
@@ -1411,20 +1449,14 @@ export class BattlefieldRenderer {
       }
 
       const tpl = catalog.towersById.get(tower.templateId);
-      const isStaticOmni =
-        tpl?.tower_class === 'MoneyTower' ||
-        tpl?.tower_class === 'RangeTower' ||
-        tpl?.tower_class === 'RangeSlowTower' ||
-        tpl?.tower_class === 'MineTower' ||
-        tpl?.tower_class === 'MineNetTower';
+      const isStaticOmni = this.isStaticOmniTowerClass(tpl?.tower_class);
 
       if (tex) {
         sp.texture = tex;
         sp.visible = true;
         sp.x = tower.x;
         sp.y = tower.y;
-        const scale = Math.min(34 / Math.max(tex.width, 1), 34 / Math.max(tex.height, 1));
-        sp.scale.set(scale);
+        this.applyTowerSpriteTransform(sp, tex, spriteInfo.pivot);
         sp.rotation = isStaticOmni ? 0 : tower.angleRad;
         sp.tint =
           tower.buildState === 'locked'
@@ -1519,7 +1551,7 @@ export class BattlefieldRenderer {
           tower.x,
           tower.y,
           0,
-          0.5,
+          TOWER_SPRITE_SCALE,
           pulse,
         );
       }
@@ -2058,8 +2090,8 @@ export class BattlefieldRenderer {
         spriteHandled = anyHop;
       } else if (fx.kind === 'pierce' && fx.x2 !== undefined && fx.y2 !== undefined) {
         const angle = fx.angleRad ?? Math.atan2(fx.y2 - fx.y, fx.x2 - fx.x);
-        const startX = fx.x + Math.cos(angle) * 12;
-        const startY = fx.y + Math.sin(angle) * 12;
+        const startX = fx.x + Math.cos(angle) * 20;
+        const startY = fx.y + Math.sin(angle) * 20;
         const beamOk = this.drawStretchedBeam(
           this.fxSpritePool,
           this.fxLayer,
@@ -2092,7 +2124,7 @@ export class BattlefieldRenderer {
             fx.x,
             fx.y,
             angle,
-            0.38,
+            TOWER_SPRITE_SCALE,
             alpha,
             0xffffff,
             false,
@@ -2115,7 +2147,7 @@ export class BattlefieldRenderer {
             fx.x2,
             fx.y2,
             angle,
-            0.48,
+            TOWER_SPRITE_SCALE,
             Math.max(0.4, alpha),
             0xffffff,
             false,
@@ -2157,7 +2189,7 @@ export class BattlefieldRenderer {
               fx.x,
               fx.y,
               fx.angleRad ?? 0,
-              0.38,
+              TOWER_SPRITE_SCALE,
               1,
               0xffffff,
               false,
@@ -2165,7 +2197,7 @@ export class BattlefieldRenderer {
             );
             if (hdEnabled) {
               const ang = fx.angleRad ?? 0;
-              ag.circle(fx.x + Math.cos(ang) * 9, fx.y + Math.sin(ang) * 9, 5.5).fill({
+              ag.circle(fx.x + Math.cos(ang) * 20, fx.y + Math.sin(ang) * 20, 5.5).fill({
                 color: 0xfde047,
                 alpha: 0.3 * alpha,
               });

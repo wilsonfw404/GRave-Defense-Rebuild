@@ -7,11 +7,24 @@ import {
   formatCreepLayer,
   formatTargetLayer,
   getBonusDisplayName,
+  getCampaignDisplayName,
   getEnemyDisplayName,
   getMapDisplayName,
   getRankDisplayNameById,
   getTowerDisplayName,
 } from '../utils/i18n.ts';
+import {
+  formatEnemyExtraParams,
+  formatSpeedTierLabel,
+  formatTowerExtraParams,
+  getBonusDescription,
+  getBonusTypeLabel,
+  getCreepTypeLabel,
+  getEnemyDescription,
+  getTowerClassLabel,
+  getTowerDescription,
+  localizeUnknownNote,
+} from '../utils/wikiI18n.ts';
 import { MapThumbnail } from './MapThumbnail.tsx';
 
 type WikiTab = 'towers' | 'enemies' | 'maps' | 'bonuses' | 'rules';
@@ -103,11 +116,17 @@ export function WikiDialog({
       if (layerFilter !== 'all' && t.targeting !== layerFilter) return false;
       if (!q) return true;
       const zhName = getTowerDisplayName(t, 'zh').toLowerCase();
+      const zhClass = getTowerClassLabel(t.tower_class, 'zh').toLowerCase();
+      const enClass = getTowerClassLabel(t.tower_class, 'en').toLowerCase();
+      const zhDesc = getTowerDescription(t, 'zh').toLowerCase();
       return (
         t.name.toLowerCase().includes(q) ||
         zhName.includes(q) ||
         (t.name_zh ?? '').toLowerCase().includes(q) ||
         t.tower_class.toLowerCase().includes(q) ||
+        zhClass.includes(q) ||
+        enClass.includes(q) ||
+        zhDesc.includes(q) ||
         String(t.numeric_id) === q
       );
     });
@@ -132,11 +151,17 @@ export function WikiDialog({
       if (enemyFilter === 'special' && creepType === 'TYPE_SIMPLE') return false;
       if (!q) return true;
       const zhName = getEnemyDisplayName(e, 'zh').toLowerCase();
+      const zhType = getCreepTypeLabel(creepType, 'zh').toLowerCase();
+      const enType = getCreepTypeLabel(creepType, 'en').toLowerCase();
+      const zhDesc = getEnemyDescription(e, 'zh').toLowerCase();
       return (
         e.name.toLowerCase().includes(q) ||
         zhName.includes(q) ||
         (e.name_zh ?? '').toLowerCase().includes(q) ||
         creepType.toLowerCase().includes(q) ||
+        zhType.includes(q) ||
+        enType.includes(q) ||
+        zhDesc.includes(q) ||
         String(e.id) === q
       );
     });
@@ -334,7 +359,7 @@ export function WikiDialog({
                       <span className="status-badge status-done">{isZh ? '已實作' : 'Ready'}</span>
                     </div>
                     <div className="wiki-item-sub">
-                      <span>{isZh ? t.name : t.tower_class}</span>
+                      <span>{getTowerClassLabel(t.tower_class, language)}</span>
                       <span>${t.levels[0]?.cost}</span>
                     </div>
                   </button>
@@ -352,15 +377,19 @@ export function WikiDialog({
                     </h2>
                     <div className="slot-coord">
                       {isZh ? '類別：' : 'Class: '}
-                      <code>{selectedTower.tower_class}</code> · {isZh ? '目標：' : 'Target: '}
-                      <strong>{formatTargetLayer(selectedTower.targeting, language)}</strong> ·
-                      type_id: {selectedTower.type_id}
+                      <code title={selectedTower.tower_class}>
+                        {getTowerClassLabel(selectedTower.tower_class, language)}
+                      </code>{' '}
+                      · {isZh ? '目標：' : 'Target: '}
+                      <strong>{formatTargetLayer(selectedTower.targeting, language)}</strong> ·{' '}
+                      {isZh ? '類型編號：' : 'Type ID: '}
+                      {selectedTower.type_id}
                     </div>
                   </div>
                   <span className="status-badge status-done">{isZh ? '已實作' : 'Ready'}</span>
                 </div>
 
-                <p className="panel-desc">{selectedTower.description}</p>
+                <p className="panel-desc">{getTowerDescription(selectedTower, language)}</p>
 
                 <div
                   tabIndex={0}
@@ -370,7 +399,8 @@ export function WikiDialog({
                 >
                   <table className="wiki-table">
                     <caption id="tower-levels-caption" className="sr-only">
-                      {selectedTower.name} {isZh ? '各等級數值表' : 'level stats table'}
+                      {getTowerDisplayName(selectedTower, language)}{' '}
+                      {isZh ? '各等級數值表' : 'level stats table'}
                     </caption>
                     <thead>
                       <tr>
@@ -379,9 +409,9 @@ export function WikiDialog({
                         <th>{isZh ? '傷害' : 'DMG'}</th>
                         <th>{isZh ? '射程' : 'Range'}</th>
                         <th>{isZh ? '冷卻 / 射速' : 'CD / ROF'}</th>
-                        <th>DPS</th>
+                        <th>{isZh ? '每秒傷害' : 'DPS'}</th>
                         <th>{isZh ? '濺射' : 'Splash'}</th>
-                        <th>extra_params</th>
+                        <th>{isZh ? '特殊效果' : 'Special'}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -403,8 +433,12 @@ export function WikiDialog({
                             <td>{getTowerDps(lv).toFixed(1)}</td>
                             <td>{lv.splash_radius ? `${lv.splash_radius}px` : '—'}</td>
                             <td>
-                              <code>
-                                {lv.extra_params ? JSON.stringify(lv.extra_params) : '—'}
+                              <code title={lv.extra_params ? JSON.stringify(lv.extra_params) : undefined}>
+                                {formatTowerExtraParams(
+                                  selectedTower.tower_class,
+                                  lv.extra_params,
+                                  language,
+                                )}
                               </code>
                             </td>
                           </tr>
@@ -459,17 +493,23 @@ export function WikiDialog({
                 <tr>
                   <th>{isZh ? 'ID / 名稱' : 'ID / Name'}</th>
                   <th>{isZh ? '層級' : 'Layer'}</th>
-                  <th>HP</th>
+                  <th>{isZh ? '生命值' : 'HP'}</th>
                   <th>{isZh ? '速度 (px/s)' : 'Speed (px/s)'}</th>
                   <th>{isZh ? '賞金' : 'Bounty'}</th>
                   <th>{isZh ? '行為類型' : 'Behavior'}</th>
-                  <th>{isZh ? 'extra_params / 說明' : 'extra_params / Description'}</th>
+                  <th>{isZh ? '特殊機制與說明' : 'Special & Description'}</th>
                 </tr>
               </thead>
               <tbody>
                 {filteredEnemies.map((e) => {
                   const creepType = getEnemyCreepType(e);
                   const displayName = getEnemyDisplayName(e, language);
+                  const specialText = formatEnemyExtraParams(
+                    creepType,
+                    e.extra_params,
+                    catalog.enemiesById,
+                    language,
+                  );
                   return (
                     <tr key={e.id}>
                       <th>
@@ -495,19 +535,22 @@ export function WikiDialog({
                       </td>
                       <td>{e.hp}</td>
                       <td>
-                        {e.speed} <span className="muted-sep">({getEnemySpeedLabel(e)})</span>
+                        {e.speed}{' '}
+                        <span className="muted-sep">
+                          ({formatSpeedTierLabel(getEnemySpeedLabel(e), language)})
+                        </span>
                       </td>
                       <td>${e.reward}</td>
                       <td>
-                        <code>{creepType}</code>
+                        <code title={creepType}>{getCreepTypeLabel(creepType, language)}</code>
                       </td>
                       <td className="wiki-desc-cell">
-                        {e.extra_params.length > 0 && (
+                        {specialText && (
                           <div>
-                            <code>{JSON.stringify(e.extra_params)}</code>
+                            <code title={JSON.stringify(e.extra_params)}>{specialText}</code>
                           </div>
                         )}
-                        <span className="muted-sep">{e.description}</span>
+                        <span className="muted-sep">{getEnemyDescription(e, language)}</span>
                       </td>
                     </tr>
                   );
@@ -558,7 +601,8 @@ export function WikiDialog({
                   <div className="wiki-map-info">
                     <div className="wiki-item-top">
                       <strong>
-                        Map {m.numeric_id}: {displayName}
+                        {isZh ? `地圖 ${m.numeric_id}：` : `Map ${m.numeric_id}: `}
+                        {displayName}
                       </strong>
                       <button
                         type="button"
@@ -573,12 +617,16 @@ export function WikiDialog({
                     </div>
                     <div className="slot-coord">
                       {isZh ? `${enName} · ` : ''}
-                      {m.grid_size.width_px}×{m.grid_size.height_px} · <code>{m.background}</code>
+                      {m.grid_size.width_px}×{m.grid_size.height_px} ·{' '}
+                      {isZh ? '背景：' : 'BG: '}
+                      <code>{m.background}</code>
                     </div>
                     <div className="wiki-map-stats">
                       <span>{isZh ? `起始金 $${m.starting_cash}` : `Cash $${m.starting_cash}`}</span>
                       <span>
-                        {isZh ? `基地 ${m.starting_lives_hp} HP` : `Vault ${m.starting_lives_hp} HP`}
+                        {isZh
+                          ? `基地 ${m.starting_lives_hp} 生命`
+                          : `Vault ${m.starting_lives_hp} HP`}
                       </span>
                       <span>
                         {m.waves.length} {isZh ? '波' : 'waves'}
@@ -593,7 +641,7 @@ export function WikiDialog({
                     <div className="wiki-map-sub">
                       {isZh ? '可用砲塔：' : 'Towers: '}
                       {m.towers_enabled.map((id) => `#${id}`).join(', ') || (isZh ? '無' : 'None')}{' '}
-                      · {isZh ? '難度 HP%' : 'HP%'}{' '}
+                      · {isZh ? '難度血量倍率' : 'HP%'}{' '}
                       <code>[{m.difficulty_multipliers.creeps_hp_pct.join('/')}]</code>
                     </div>
                   </div>
@@ -637,9 +685,16 @@ export function WikiDialog({
                     <span className="status-badge status-done">{isZh ? '已實作' : 'Ready'}</span>
                   </div>
                   <div className="slot-coord">
-                    <code>{String(b.type)}</code> · view: <code>{String(b.view)}</code>
+                    {isZh ? '類型：' : 'Type: '}
+                    <code title={String(b.type)}>
+                      {getBonusTypeLabel(String(b.type), language)}
+                    </code>{' '}
+                    · {isZh ? '圖示：' : 'Sprite: '}
+                    <code>{String(b.view)}</code>
                   </div>
-                  <p className="panel-desc">{String(b.description)}</p>
+                  <p className="panel-desc">
+                    {getBonusDescription(bid, String(b.description), language)}
+                  </p>
                 </article>
               );
             })}
@@ -715,20 +770,25 @@ export function WikiDialog({
                 {catalog.raw.economy_and_rules.campaign_sequences.map((seq, i) => (
                   <div key={i} className="wiki-rule-box">
                     <strong>
-                      {isZh
-                        ? `戰役章節 ${i + 1}（${seq.map_ids.length} 關）`
-                        : `Campaign ${i + 1} (${seq.map_ids.length} Maps)`}
+                      {getCampaignDisplayName(i, storyData?.campaigns[i], language)}
+                      {isZh ? `（${seq.map_ids.length} 關）` : ` (${seq.map_ids.length} Maps)`}
                     </strong>
-                    <div className="slot-coord">Map IDs: {seq.map_ids.join(' → ')}</div>
+                    <div className="slot-coord">
+                      {isZh ? '關卡順序：' : 'Map IDs: '}
+                      {seq.map_ids.join(' → ')}
+                    </div>
                   </div>
                 ))}
-                {catalog.raw.unknowns.map((unk, i) => (
-                  <div key={i} className="wiki-rule-box">
-                    <strong>{unk.field}</strong>
-                    <div className="slot-coord">{unk.source}</div>
-                    <p className="panel-desc">{unk.blocker}</p>
-                  </div>
-                ))}
+                {catalog.raw.unknowns.map((unk, i) => {
+                  const note = localizeUnknownNote(unk, language);
+                  return (
+                    <div key={i} className="wiki-rule-box">
+                      <strong>{note.field}</strong>
+                      <div className="slot-coord">{note.source}</div>
+                      <p className="panel-desc">{note.blocker}</p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>

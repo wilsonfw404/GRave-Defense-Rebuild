@@ -22,6 +22,7 @@ export function normalizeSpriteManifest(manifest: SpriteManifest): SpriteManifes
     towers[id] = {
       turrets: entry.turrets.map(resolveAssetUrl),
       icons: entry.icons.map(resolveAssetUrl),
+      ...(entry.turretPivots ? { turretPivots: entry.turretPivots } : {}),
     };
   }
 
