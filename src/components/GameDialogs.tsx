@@ -1049,6 +1049,18 @@ export function InGameMenuDialog({
               {isZh ? '規則與熱鍵' : 'Rules & Keys'}
             </button>
           </div>
+
+          <a
+            href="./legacy/"
+            className="btn-control menu-legacy-link"
+            title={
+              isZh
+                ? '前往經典原版（main 分支），保留早期介面與視覺呈現'
+                : 'Switch to Legacy Classic edition (main branch)'
+            }
+          >
+            {isZh ? '切換至經典原版（Legacy Edition）' : 'Switch to Legacy Edition (Classic)'}
+          </a>
         </div>
       </div>
     </dialog>

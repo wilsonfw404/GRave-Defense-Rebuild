@@ -2942,6 +2942,17 @@ dialog::backdrop {
   color: #bae6fd;
 }
 
+.menu-legacy-link {
+  justify-content: center;
+  text-decoration: none;
+  color: var(--text-muted);
+  border-style: dashed;
+}
+
+.menu-legacy-link:hover {
+  color: var(--text-primary);
+}
+
 @media (max-width: 480px) {
   .boss-banner-card {
     padding: 0.28rem 0.45rem 0.34rem;
