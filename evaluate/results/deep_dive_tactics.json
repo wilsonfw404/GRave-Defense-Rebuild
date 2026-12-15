@@ -1,0 +1,548 @@
+{
+  "convergenceAudit": [
+    {
+      "ID": 0,
+      "Map": "The Village",
+      "Paths": 1,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 1,
+      "Map": "The Graveyard",
+      "Paths": 4,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 2,
+      "Map": "Old Factory",
+      "Paths": 7,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 19,
+      "BestSlot120": 2
+    },
+    {
+      "ID": 3,
+      "Map": "Destroyed building",
+      "Paths": 1,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 4,
+      "Map": "City",
+      "Paths": 1,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 5,
+      "Map": "The Beach",
+      "Paths": 10,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 4,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 6,
+      "Map": "The Park",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "65%",
+      "BestSlot_R100_PathCover%": "80%",
+      "BestSlot_R120_PathCover%": "85%",
+      "BestSlot85": 9,
+      "BestSlot120": 15
+    },
+    {
+      "ID": 7,
+      "Map": "The Sewer",
+      "Paths": 8,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 10,
+      "BestSlot120": 9
+    },
+    {
+      "ID": 8,
+      "Map": "New Clear City",
+      "Paths": 1,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 9,
+      "Map": "Military Base",
+      "Paths": 8,
+      "BestSlot_R85_PathCover%": "75%",
+      "BestSlot_R100_PathCover%": "88%",
+      "BestSlot_R120_PathCover%": "88%",
+      "BestSlot85": 3,
+      "BestSlot120": 14
+    },
+    {
+      "ID": 10,
+      "Map": "Uranium Mine",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 12,
+      "BestSlot120": 10
+    },
+    {
+      "ID": 11,
+      "Map": "Ancient Ship",
+      "Paths": 7,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 12,
+      "Map": "Amazon Forest",
+      "Paths": 12,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 8,
+      "BestSlot120": 3
+    },
+    {
+      "ID": 13,
+      "Map": "The Eternal Ice",
+      "Paths": 12,
+      "BestSlot_R85_PathCover%": "83%",
+      "BestSlot_R100_PathCover%": "83%",
+      "BestSlot_R120_PathCover%": "92%",
+      "BestSlot85": 0,
+      "BestSlot120": 29
+    },
+    {
+      "ID": 14,
+      "Map": "Holiday Horrors",
+      "Paths": 11,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 6,
+      "BestSlot120": 3
+    },
+    {
+      "ID": 15,
+      "Map": "Disco Dancer",
+      "Paths": 16,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 3,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 16,
+      "Map": "Casino BRoyale",
+      "Paths": 14,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 5,
+      "BestSlot120": 5
+    },
+    {
+      "ID": 17,
+      "Map": "The Castle",
+      "Paths": 16,
+      "BestSlot_R85_PathCover%": "88%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 10,
+      "BestSlot120": 18
+    },
+    {
+      "ID": 18,
+      "Map": "Mystic Forest",
+      "Paths": 16,
+      "BestSlot_R85_PathCover%": "88%",
+      "BestSlot_R100_PathCover%": "88%",
+      "BestSlot_R120_PathCover%": "88%",
+      "BestSlot85": 26,
+      "BestSlot120": 1
+    },
+    {
+      "ID": 19,
+      "Map": "Desert Strike",
+      "Paths": 16,
+      "BestSlot_R85_PathCover%": "81%",
+      "BestSlot_R100_PathCover%": "88%",
+      "BestSlot_R120_PathCover%": "94%",
+      "BestSlot85": 20,
+      "BestSlot120": 37
+    },
+    {
+      "ID": 20,
+      "Map": "Space Nightmare",
+      "Paths": 16,
+      "BestSlot_R85_PathCover%": "81%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 20,
+      "BestSlot120": 28
+    },
+    {
+      "ID": 21,
+      "Map": "ZombiOZ",
+      "Paths": 12,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 22,
+      "BestSlot120": 21
+    },
+    {
+      "ID": 22,
+      "Map": "A Country Incident",
+      "Paths": 1,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 23,
+      "Map": "The River",
+      "Paths": 15,
+      "BestSlot_R85_PathCover%": "93%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 20,
+      "BestSlot120": 14
+    },
+    {
+      "ID": 24,
+      "Map": "Destroyed Factory",
+      "Paths": 7,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 19,
+      "BestSlot120": 2
+    },
+    {
+      "ID": 25,
+      "Map": "A Shore of Survivals",
+      "Paths": 10,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 4,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 26,
+      "Map": "The Amazon Village",
+      "Paths": 12,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 27,
+      "Map": "The Flying Dutchman",
+      "Paths": 7,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 28,
+      "Map": "Area 52",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 23,
+      "BestSlot120": 12
+    },
+    {
+      "ID": 29,
+      "Map": "Desert Escape",
+      "Paths": 16,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 3,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 30,
+      "Map": "Fear The Deep",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "85%",
+      "BestSlot_R100_PathCover%": "90%",
+      "BestSlot_R120_PathCover%": "90%",
+      "BestSlot85": 19,
+      "BestSlot120": 9
+    },
+    {
+      "ID": 31,
+      "Map": "Ragnar�k",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "85%",
+      "BestSlot_R100_PathCover%": "85%",
+      "BestSlot_R120_PathCover%": "90%",
+      "BestSlot85": 28,
+      "BestSlot120": 17
+    },
+    {
+      "ID": 32,
+      "Map": "The Great Wall",
+      "Paths": 12,
+      "BestSlot_R85_PathCover%": "92%",
+      "BestSlot_R100_PathCover%": "92%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 10,
+      "BestSlot120": 14
+    },
+    {
+      "ID": 33,
+      "Map": "Kraken Bay",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "85%",
+      "BestSlot_R100_PathCover%": "85%",
+      "BestSlot_R120_PathCover%": "90%",
+      "BestSlot85": 5,
+      "BestSlot120": 17
+    },
+    {
+      "ID": 34,
+      "Map": "Tibet Puzzle",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "70%",
+      "BestSlot_R100_PathCover%": "70%",
+      "BestSlot_R120_PathCover%": "75%",
+      "BestSlot85": 20,
+      "BestSlot120": 18
+    },
+    {
+      "ID": 35,
+      "Map": "The Siege",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 0,
+      "BestSlot120": 0
+    },
+    {
+      "ID": 36,
+      "Map": "The Secret Lab: Time Portal",
+      "Paths": 16,
+      "BestSlot_R85_PathCover%": "94%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 20,
+      "BestSlot120": 20
+    },
+    {
+      "ID": 37,
+      "Map": "Norway",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "90%",
+      "BestSlot_R100_PathCover%": "90%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 24,
+      "BestSlot120": 15
+    },
+    {
+      "ID": 38,
+      "Map": "Airbase Battle",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "100%",
+      "BestSlot_R100_PathCover%": "100%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 30,
+      "BestSlot120": 25
+    },
+    {
+      "ID": 39,
+      "Map": "Christmas Eve",
+      "Paths": 14,
+      "BestSlot_R85_PathCover%": "86%",
+      "BestSlot_R100_PathCover%": "93%",
+      "BestSlot_R120_PathCover%": "100%",
+      "BestSlot85": 3,
+      "BestSlot120": 10
+    },
+    {
+      "ID": 40,
+      "Map": "Easter Beasts",
+      "Paths": 20,
+      "BestSlot_R85_PathCover%": "95%",
+      "BestSlot_R100_PathCover%": "95%",
+      "BestSlot_R120_PathCover%": "95%",
+      "BestSlot85": 22,
+      "BestSlot120": 20
+    }
+  ],
+  "solveRows": [
+    {
+      "ID": 3,
+      "Map": "Destroyed building",
+      "Normal_Camp": "LOSS(15/15)",
+      "Hard_Camp": "LOSS(3/15)",
+      "Insane_Camp": "LOSS(3/15)",
+      "Hard_Sbx": "LOSS(3/15)",
+      "Insane_Sbx": "LOSS(3/15)"
+    },
+    {
+      "ID": 5,
+      "Map": "The Beach",
+      "Normal_Camp": "LOSS(17/20)",
+      "Hard_Camp": "LOSS(17/20)",
+      "Insane_Camp": "LOSS(8/20)",
+      "Hard_Sbx": "WIN(120%)",
+      "Insane_Sbx": "WIN(118%)"
+    },
+    {
+      "ID": 6,
+      "Map": "The Park",
+      "Normal_Camp": "LOSS(6/20)",
+      "Hard_Camp": "LOSS(5/20)",
+      "Insane_Camp": "LOSS(3/20)",
+      "Hard_Sbx": "LOSS(3/20)",
+      "Insane_Sbx": "LOSS(3/20)"
+    },
+    {
+      "ID": 8,
+      "Map": "New Clear City",
+      "Normal_Camp": "LOSS(8/12)",
+      "Hard_Camp": "LOSS(4/12)",
+      "Insane_Camp": "LOSS(3/12)",
+      "Hard_Sbx": "LOSS(12/12)",
+      "Insane_Sbx": "LOSS(12/12)"
+    },
+    {
+      "ID": 9,
+      "Map": "Military Base",
+      "Normal_Camp": "LOSS(5/15)",
+      "Hard_Camp": "LOSS(5/15)",
+      "Insane_Camp": "LOSS(5/15)",
+      "Hard_Sbx": "LOSS(15/15)",
+      "Insane_Sbx": "LOSS(15/15)"
+    },
+    {
+      "ID": 14,
+      "Map": "Holiday Horrors",
+      "Normal_Camp": "LOSS(3/20)",
+      "Hard_Camp": "LOSS(3/20)",
+      "Insane_Camp": "LOSS(3/20)",
+      "Hard_Sbx": "LOSS(3/20)",
+      "Insane_Sbx": "LOSS(3/20)"
+    },
+    {
+      "ID": 28,
+      "Map": "Area 52",
+      "Normal_Camp": "LOSS(5/20)",
+      "Hard_Camp": "LOSS(3/20)",
+      "Insane_Camp": "LOSS(3/20)",
+      "Hard_Sbx": "LOSS(3/20)",
+      "Insane_Sbx": "LOSS(3/20)"
+    },
+    {
+      "ID": 29,
+      "Map": "Desert Escape",
+      "Normal_Camp": "WIN(118%)",
+      "Hard_Camp": "LOSS(20/20)",
+      "Insane_Camp": "LOSS(3/20)",
+      "Hard_Sbx": "LOSS(9/20)",
+      "Insane_Sbx": "LOSS(5/20)"
+    },
+    {
+      "ID": 32,
+      "Map": "The Great Wall",
+      "Normal_Camp": "LOSS(2/20)",
+      "Hard_Camp": "LOSS(1/20)",
+      "Insane_Camp": "LOSS(1/20)",
+      "Hard_Sbx": "LOSS(2/20)",
+      "Insane_Sbx": "LOSS(2/20)"
+    },
+    {
+      "ID": 35,
+      "Map": "The Siege",
+      "Normal_Camp": "LOSS(18/30)",
+      "Hard_Camp": "LOSS(17/30)",
+      "Insane_Camp": "LOSS(15/30)",
+      "Hard_Sbx": "LOSS(8/30)",
+      "Insane_Sbx": "LOSS(8/30)"
+    }
+  ],
+  "survResults": [
+    {
+      "Core": "6x Minigun Lv5",
+      "Invested": 1200,
+      "CycleReached": 0,
+      "WavesCleared": 11,
+      "Kills": 158,
+      "TotalDmg": 34296
+    },
+    {
+      "Core": "6x Vulcan Lv5",
+      "Invested": 1500,
+      "CycleReached": 0,
+      "WavesCleared": 12,
+      "Kills": 189,
+      "TotalDmg": 44529
+    },
+    {
+      "Core": "5x Vulcan Lv5 + Booster Lv5",
+      "Invested": 2750,
+      "CycleReached": 0,
+      "WavesCleared": 12,
+      "Kills": 185,
+      "TotalDmg": 43339
+    },
+    {
+      "Core": "1x Booster + 2x Laser + 2x Thunderbolt + 1x Napalm (Lv5)",
+      "Invested": 20600,
+      "CycleReached": 9,
+      "WavesCleared": 60,
+      "Kills": 1151,
+      "TotalDmg": 1244501
+    },
+    {
+      "Core": "1x Booster + 1x Freezer + 1x Napalm + 1x Frost + 2x Laser (Lv5)",
+      "Invested": 24100,
+      "CycleReached": 19,
+      "WavesCleared": 109,
+      "Kills": 2114,
+      "TotalDmg": 3597255
+    }
+  ]
+}

@@ -966,8 +966,8 @@ export function InGameMenuDialog({
                 onClick={toggleScreenShakeAction}
                 title={
                   isZh
-                    ? '大型爆炸與漏怪時觸發輕微鏡頭震動（遵循系統減少動態設定）'
-                    : 'Subtle camera shake on heavy explosions & leaks (respects reduced-motion)'
+                    ? '地雷爆炸與漏怪時觸發輕微鏡頭震動（遵循系統減少動態設定）'
+                    : 'Subtle camera shake on mine explosions & leaks (respects reduced-motion)'
                 }
               >
                 {isZh

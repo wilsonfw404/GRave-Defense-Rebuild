@@ -1,0 +1,750 @@
+{
+  "singleSlotMatrix": [
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Minigun",
+      "Target": "ground_and_air",
+      "Cost": 375,
+      "Damage": 636,
+      "Kills": 0,
+      "DPG": 1.696
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Vulcan",
+      "Target": "ground_and_air",
+      "Cost": 480,
+      "Damage": 833,
+      "Kills": 0,
+      "DPG": 1.735
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Cannon",
+      "Target": "ground",
+      "Cost": 1425,
+      "Damage": 1710,
+      "Kills": 0,
+      "DPG": 1.2
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Rocket launcher",
+      "Target": "ground_and_air",
+      "Cost": 1850,
+      "Damage": 7775,
+      "Kills": 0,
+      "DPG": 4.203
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Tesla coil",
+      "Target": "ground_and_air",
+      "Cost": 2750,
+      "Damage": 8869,
+      "Kills": 0,
+      "DPG": 3.225
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Cryo-cannon",
+      "Target": "ground_and_air",
+      "Cost": 6400,
+      "Damage": 1830,
+      "Kills": 1,
+      "DPG": 0.286
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Flamethrower",
+      "Target": "ground",
+      "Cost": 8200,
+      "Damage": 22250,
+      "Kills": 6,
+      "DPG": 2.713
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Harpoon",
+      "Target": "air",
+      "Cost": 6300,
+      "Damage": 0,
+      "Kills": 0,
+      "DPG": 0
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Frost cannon",
+      "Target": "ground",
+      "Cost": 10800,
+      "Damage": 54610,
+      "Kills": 4,
+      "DPG": 5.056
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Laser",
+      "Target": "ground_and_air",
+      "Cost": 8000,
+      "Damage": 8185,
+      "Kills": 0,
+      "DPG": 1.023
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Napalm Cannon",
+      "Target": "ground",
+      "Cost": 10100,
+      "Damage": 56123,
+      "Kills": 32,
+      "DPG": 5.557
+    },
+    {
+      "Area": "A1_UTurn_Choke_Ground",
+      "Tower": "Thunderbolt",
+      "Target": "ground_and_air",
+      "Cost": 7300,
+      "Damage": 13050,
+      "Kills": 0,
+      "DPG": 1.788
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Minigun",
+      "Target": "ground_and_air",
+      "Cost": 375,
+      "Damage": 296,
+      "Kills": 0,
+      "DPG": 0.789
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Vulcan",
+      "Target": "ground_and_air",
+      "Cost": 480,
+      "Damage": 371,
+      "Kills": 0,
+      "DPG": 0.773
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Cannon",
+      "Target": "ground",
+      "Cost": 1425,
+      "Damage": 960,
+      "Kills": 0,
+      "DPG": 0.674
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Rocket launcher",
+      "Target": "ground_and_air",
+      "Cost": 1850,
+      "Damage": 4845,
+      "Kills": 0,
+      "DPG": 2.619
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Tesla coil",
+      "Target": "ground_and_air",
+      "Cost": 2750,
+      "Damage": 3430,
+      "Kills": 0,
+      "DPG": 1.247
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Cryo-cannon",
+      "Target": "ground_and_air",
+      "Cost": 6400,
+      "Damage": 1200,
+      "Kills": 1,
+      "DPG": 0.188
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Flamethrower",
+      "Target": "ground",
+      "Cost": 8200,
+      "Damage": 10250,
+      "Kills": 0,
+      "DPG": 1.25
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Harpoon",
+      "Target": "air",
+      "Cost": 6300,
+      "Damage": 1300,
+      "Kills": 4,
+      "DPG": 0.206
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Frost cannon",
+      "Target": "ground",
+      "Cost": 10800,
+      "Damage": 18515,
+      "Kills": 5,
+      "DPG": 1.714
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Laser",
+      "Target": "ground_and_air",
+      "Cost": 8000,
+      "Damage": 4200,
+      "Kills": 0,
+      "DPG": 0.525
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Napalm Cannon",
+      "Target": "ground",
+      "Cost": 10100,
+      "Damage": 25048,
+      "Kills": 19,
+      "DPG": 2.48
+    },
+    {
+      "Area": "A2_Straight_Close_25px_Mixed",
+      "Tower": "Thunderbolt",
+      "Target": "ground_and_air",
+      "Cost": 7300,
+      "Damage": 7350,
+      "Kills": 0,
+      "DPG": 1.007
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Minigun",
+      "Target": "ground_and_air",
+      "Cost": 375,
+      "Damage": 256,
+      "Kills": 0,
+      "DPG": 0.683
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Vulcan",
+      "Target": "ground_and_air",
+      "Cost": 480,
+      "Damage": 329,
+      "Kills": 0,
+      "DPG": 0.685
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Cannon",
+      "Target": "ground",
+      "Cost": 1425,
+      "Damage": 680,
+      "Kills": 0,
+      "DPG": 0.477
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Rocket launcher",
+      "Target": "ground_and_air",
+      "Cost": 1850,
+      "Damage": 4575,
+      "Kills": 0,
+      "DPG": 2.473
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Tesla coil",
+      "Target": "ground_and_air",
+      "Cost": 2750,
+      "Damage": 1694,
+      "Kills": 0,
+      "DPG": 0.616
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Cryo-cannon",
+      "Target": "ground_and_air",
+      "Cost": 6400,
+      "Damage": 1200,
+      "Kills": 1,
+      "DPG": 0.188
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Flamethrower",
+      "Target": "ground",
+      "Cost": 8200,
+      "Damage": 0,
+      "Kills": 0,
+      "DPG": 0
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Harpoon",
+      "Target": "air",
+      "Cost": 6300,
+      "Damage": 1300,
+      "Kills": 4,
+      "DPG": 0.206
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Frost cannon",
+      "Target": "ground",
+      "Cost": 10800,
+      "Damage": 16440,
+      "Kills": 4,
+      "DPG": 1.522
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Laser",
+      "Target": "ground_and_air",
+      "Cost": 8000,
+      "Damage": 3705,
+      "Kills": 0,
+      "DPG": 0.463
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Napalm Cannon",
+      "Target": "ground",
+      "Cost": 10100,
+      "Damage": 24568,
+      "Kills": 17,
+      "DPG": 2.432
+    },
+    {
+      "Area": "A3_Outer_Far_75px_Mixed",
+      "Tower": "Thunderbolt",
+      "Target": "ground_and_air",
+      "Cost": 7300,
+      "Damage": 6300,
+      "Kills": 0,
+      "DPG": 0.863
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Minigun",
+      "Target": "ground_and_air",
+      "Cost": 375,
+      "Damage": 228,
+      "Kills": 0,
+      "DPG": 0.608
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Vulcan",
+      "Target": "ground_and_air",
+      "Cost": 480,
+      "Damage": 0,
+      "Kills": 0,
+      "DPG": 0
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Cannon",
+      "Target": "ground",
+      "Cost": 1425,
+      "Damage": 510,
+      "Kills": 0,
+      "DPG": 0.358
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Rocket launcher",
+      "Target": "ground_and_air",
+      "Cost": 1850,
+      "Damage": 4025,
+      "Kills": 0,
+      "DPG": 2.176
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Tesla coil",
+      "Target": "ground_and_air",
+      "Cost": 2750,
+      "Damage": 0,
+      "Kills": 0,
+      "DPG": 0
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Cryo-cannon",
+      "Target": "ground_and_air",
+      "Cost": 6400,
+      "Damage": 750,
+      "Kills": 0,
+      "DPG": 0.117
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Flamethrower",
+      "Target": "ground",
+      "Cost": 8200,
+      "Damage": 0,
+      "Kills": 0,
+      "DPG": 0
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Harpoon",
+      "Target": "air",
+      "Cost": 6300,
+      "Damage": 1300,
+      "Kills": 4,
+      "DPG": 0.206
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Frost cannon",
+      "Target": "ground",
+      "Cost": 10800,
+      "Damage": 9565,
+      "Kills": 0,
+      "DPG": 0.886
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Laser",
+      "Target": "ground_and_air",
+      "Cost": 8000,
+      "Damage": 3290,
+      "Kills": 0,
+      "DPG": 0.411
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Napalm Cannon",
+      "Target": "ground",
+      "Cost": 10100,
+      "Damage": 24860,
+      "Kills": 16,
+      "DPG": 2.461
+    },
+    {
+      "Area": "A4_Outer_Extreme_95px_Mixed",
+      "Tower": "Thunderbolt",
+      "Target": "ground_and_air",
+      "Cost": 7300,
+      "Damage": 4350,
+      "Kills": 0,
+      "DPG": 0.596
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Minigun",
+      "Target": "ground_and_air",
+      "Cost": 375,
+      "Damage": 332,
+      "Kills": 0,
+      "DPG": 0.885
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Vulcan",
+      "Target": "ground_and_air",
+      "Cost": 480,
+      "Damage": 434,
+      "Kills": 0,
+      "DPG": 0.904
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Cannon",
+      "Target": "ground",
+      "Cost": 1425,
+      "Damage": 885,
+      "Kills": 0,
+      "DPG": 0.621
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Rocket launcher",
+      "Target": "ground_and_air",
+      "Cost": 1850,
+      "Damage": 2955,
+      "Kills": 0,
+      "DPG": 1.597
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Tesla coil",
+      "Target": "ground_and_air",
+      "Cost": 2750,
+      "Damage": 6363,
+      "Kills": 0,
+      "DPG": 2.314
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Cryo-cannon",
+      "Target": "ground_and_air",
+      "Cost": 6400,
+      "Damage": 1250,
+      "Kills": 0,
+      "DPG": 0.195
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Flamethrower",
+      "Target": "ground",
+      "Cost": 8200,
+      "Damage": 9800,
+      "Kills": 0,
+      "DPG": 1.195
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Harpoon",
+      "Target": "air",
+      "Cost": 6300,
+      "Damage": 1300,
+      "Kills": 4,
+      "DPG": 0.206
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Frost cannon",
+      "Target": "ground",
+      "Cost": 10800,
+      "Damage": 10000,
+      "Kills": 0,
+      "DPG": 0.926
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Laser",
+      "Target": "ground_and_air",
+      "Cost": 8000,
+      "Damage": 4525,
+      "Kills": 0,
+      "DPG": 0.566
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Napalm Cannon",
+      "Target": "ground",
+      "Cost": 10100,
+      "Damage": 28796,
+      "Kills": 9,
+      "DPG": 2.851
+    },
+    {
+      "Area": "A5_Crossroad_4Lane_Mixed",
+      "Tower": "Thunderbolt",
+      "Target": "ground_and_air",
+      "Cost": 7300,
+      "Damage": 4950,
+      "Kills": 0,
+      "DPG": 0.678
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Minigun",
+      "Target": "ground_and_air",
+      "Cost": 375,
+      "Damage": 440,
+      "Kills": 0,
+      "DPG": 1.173
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Vulcan",
+      "Target": "ground_and_air",
+      "Cost": 480,
+      "Damage": 581,
+      "Kills": 0,
+      "DPG": 1.21
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Cannon",
+      "Target": "ground",
+      "Cost": 1425,
+      "Damage": 1440,
+      "Kills": 0,
+      "DPG": 1.011
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Rocket launcher",
+      "Target": "ground_and_air",
+      "Cost": 1850,
+      "Damage": 4510,
+      "Kills": 0,
+      "DPG": 2.438
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Tesla coil",
+      "Target": "ground_and_air",
+      "Cost": 2750,
+      "Damage": 3766,
+      "Kills": 0,
+      "DPG": 1.369
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Cryo-cannon",
+      "Target": "ground_and_air",
+      "Cost": 6400,
+      "Damage": 1605,
+      "Kills": 1,
+      "DPG": 0.251
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Flamethrower",
+      "Target": "ground",
+      "Cost": 8200,
+      "Damage": 16850,
+      "Kills": 0,
+      "DPG": 2.055
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Harpoon",
+      "Target": "air",
+      "Cost": 6300,
+      "Damage": 0,
+      "Kills": 0,
+      "DPG": 0
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Frost cannon",
+      "Target": "ground",
+      "Cost": 10800,
+      "Damage": 15995,
+      "Kills": 1,
+      "DPG": 1.481
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Laser",
+      "Target": "ground_and_air",
+      "Cost": 8000,
+      "Damage": 5365,
+      "Kills": 0,
+      "DPG": 0.671
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Napalm Cannon",
+      "Target": "ground",
+      "Cost": 10100,
+      "Damage": 40016,
+      "Kills": 14,
+      "DPG": 3.962
+    },
+    {
+      "Area": "A6_Tunnel_Exit_Ground",
+      "Tower": "Thunderbolt",
+      "Target": "ground_and_air",
+      "Cost": 7300,
+      "Damage": 8550,
+      "Kills": 0,
+      "DPG": 1.171
+    }
+  ],
+  "clusterRows": [
+    {
+      "Setup": "Early ~$1900: 4x Vulcan Lv5 (Close Straight)",
+      "Cost": 1920,
+      "Damage": 1715,
+      "Kills": 0,
+      "Leaks": 42,
+      "DPG": 0.893
+    },
+    {
+      "Setup": "Early ~$1500: 4x Minigun Lv5 (Close Straight)",
+      "Cost": 1500,
+      "Damage": 1320,
+      "Kills": 0,
+      "Leaks": 42,
+      "DPG": 0.88
+    },
+    {
+      "Setup": "Early ~$1900: 4x Vulcan Lv5 (Far 75px)",
+      "Cost": 1920,
+      "Damage": 1463,
+      "Kills": 0,
+      "Leaks": 42,
+      "DPG": 0.762
+    },
+    {
+      "Setup": "Early ~$1500: 4x Minigun Lv5 (Far 75px)",
+      "Cost": 1500,
+      "Damage": 1176,
+      "Kills": 0,
+      "Leaks": 42,
+      "DPG": 0.784
+    },
+    {
+      "Setup": "Mid ~$8k: 4x Rocket Lv5 + no boost (Close Mixed)",
+      "Cost": 7400,
+      "Damage": 15475,
+      "Kills": 4,
+      "Leaks": 38,
+      "DPG": 2.091
+    },
+    {
+      "Setup": "Mid ~$8.5k: 3x Rocket Lv5 + Booster Lv5 (Close Mixed)",
+      "Cost": 8450,
+      "Damage": 22940,
+      "Kills": 17,
+      "Leaks": 25,
+      "DPG": 2.715
+    },
+    {
+      "Setup": "Mid ~$11k: 4x Tesla Lv5 (UTurn Ground)",
+      "Cost": 11000,
+      "Damage": 33292,
+      "Kills": 0,
+      "Leaks": 38,
+      "DPG": 3.027
+    },
+    {
+      "Setup": "Mid ~$11.1k: 3x Tesla Lv5 + Booster Lv5 (UTurn Ground)",
+      "Cost": 11150,
+      "Damage": 62080,
+      "Kills": 31,
+      "Leaks": 7,
+      "DPG": 5.568
+    },
+    {
+      "Setup": "End ~$26k: 1x Booster + 2x Laser + 1x Thunderbolt (Close Mixed)",
+      "Cost": 26200,
+      "Damage": 33670,
+      "Kills": 32,
+      "Leaks": 10,
+      "DPG": 1.285
+    },
+    {
+      "Setup": "End ~$24k: 1x Booster + 1x Freezer + 1x Napalm + 1x Thunderbolt (Close Mixed)",
+      "Cost": 25725,
+      "Damage": 41100,
+      "Kills": 39,
+      "Leaks": 3,
+      "DPG": 1.598
+    },
+    {
+      "Setup": "End ~$26k: 1x Booster + 1x Napalm + 1x Frost + 1x Laser (UTurn Ground)",
+      "Cost": 31800,
+      "Damage": 61886,
+      "Kills": 38,
+      "Leaks": 0,
+      "DPG": 1.946
+    },
+    {
+      "Setup": "End ~$34k: 1x Booster + 1x Freezer + 2x Napalm (UTurn Ground)",
+      "Cost": 28525,
+      "Damage": 63287,
+      "Kills": 38,
+      "Leaks": 0,
+      "DPG": 2.219
+    }
+  ]
+}

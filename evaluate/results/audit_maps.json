@@ -1,0 +1,2631 @@
+[
+  {
+    "id": 0,
+    "name": "The Village",
+    "name_zh": "村庄",
+    "is_test_or_special": false,
+    "starting_cash": 500,
+    "starting_lives_hp": 200,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2
+    ],
+    "slotCount": 32,
+    "pathCount": 1,
+    "avgPathLengthPx": 1820,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        90,
+        95,
+        100,
+        100
+      ],
+      "creeps_speed_pct": [
+        90,
+        100,
+        110,
+        120
+      ]
+    },
+    "wavesCount": 15,
+    "totalCreepCount": 263,
+    "airPct": 47.5,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 98150,
+    "totalRewardBase": 12775,
+    "slotStatsSummary": {
+      "minDistAvg": 32.6,
+      "minDistMax": 39.6,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 400,
+      "maxCov100": 456,
+      "avgNeighbors65": 2.06,
+      "avgNeighbors85": 3.25
+    }
+  },
+  {
+    "id": 1,
+    "name": "The Graveyard",
+    "name_zh": "墓地",
+    "is_test_or_special": false,
+    "starting_cash": 600,
+    "starting_lives_hp": 350,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      3
+    ],
+    "slotCount": 32,
+    "pathCount": 4,
+    "avgPathLengthPx": 772,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        80,
+        90,
+        100,
+        100
+      ],
+      "creeps_speed_pct": [
+        85,
+        100,
+        100,
+        120
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 328,
+    "airPct": 45.7,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 166130,
+    "totalRewardBase": 22790,
+    "slotStatsSummary": {
+      "minDistAvg": 31.7,
+      "minDistMax": 38.3,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 820,
+      "maxCov100": 952,
+      "avgNeighbors65": 2.06,
+      "avgNeighbors85": 3.38
+    }
+  },
+  {
+    "id": 2,
+    "name": "Old Factory",
+    "name_zh": "旧厂区",
+    "is_test_or_special": false,
+    "starting_cash": 1000,
+    "starting_lives_hp": 150,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "slotCount": 28,
+    "pathCount": 7,
+    "avgPathLengthPx": 747,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        70,
+        82,
+        95,
+        100
+      ],
+      "creeps_speed_pct": [
+        70,
+        85,
+        100,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 389,
+    "airPct": 48.8,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 159590,
+    "totalRewardBase": 23540,
+    "slotStatsSummary": {
+      "minDistAvg": 32.1,
+      "minDistMax": 48.4,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 1316,
+      "maxCov100": 1848,
+      "avgNeighbors65": 1.79,
+      "avgNeighbors85": 3.07
+    }
+  },
+  {
+    "id": 3,
+    "name": "Destroyed building",
+    "name_zh": "被毁的建筑物",
+    "is_test_or_special": false,
+    "starting_cash": 2500,
+    "starting_lives_hp": 500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      11
+    ],
+    "slotCount": 40,
+    "pathCount": 1,
+    "avgPathLengthPx": 1361,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        67,
+        85,
+        95,
+        100
+      ],
+      "creeps_speed_pct": [
+        80,
+        95,
+        105,
+        115
+      ]
+    },
+    "wavesCount": 15,
+    "totalCreepCount": 379,
+    "airPct": 29.8,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 1,
+    "totalHpBase": 251200,
+    "totalRewardBase": 36700,
+    "slotStatsSummary": {
+      "minDistAvg": 39.6,
+      "minDistMax": 64.4,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 452,
+      "maxCov100": 528,
+      "avgNeighbors65": 3.1,
+      "avgNeighbors85": 4.45
+    }
+  },
+  {
+    "id": 4,
+    "name": "City",
+    "name_zh": "城市",
+    "is_test_or_special": false,
+    "starting_cash": 1250,
+    "starting_lives_hp": 500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      2,
+      3,
+      6,
+      8,
+      9,
+      10,
+      11
+    ],
+    "slotCount": 36,
+    "pathCount": 1,
+    "avgPathLengthPx": 1787,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        80,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        75,
+        85,
+        100,
+        115
+      ]
+    },
+    "wavesCount": 18,
+    "totalCreepCount": 354,
+    "airPct": 45.8,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 3,
+    "totalHpBase": 325340,
+    "totalRewardBase": 76530,
+    "slotStatsSummary": {
+      "minDistAvg": 35.2,
+      "minDistMax": 55.2,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 420,
+      "maxCov100": 524,
+      "avgNeighbors65": 2.22,
+      "avgNeighbors85": 3.94
+    }
+  },
+  {
+    "id": 5,
+    "name": "The Beach",
+    "name_zh": "海滩",
+    "is_test_or_special": false,
+    "starting_cash": 8500,
+    "starting_lives_hp": 500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      9,
+      10,
+      11
+    ],
+    "slotCount": 28,
+    "pathCount": 10,
+    "avgPathLengthPx": 1111,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        45,
+        65,
+        75,
+        85
+      ],
+      "creeps_speed_pct": [
+        55,
+        70,
+        85,
+        95
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 403,
+    "airPct": 54.6,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 261280,
+    "totalRewardBase": 75115,
+    "slotStatsSummary": {
+      "minDistAvg": 26.7,
+      "minDistMax": 33.3,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2712,
+      "maxCov100": 3296,
+      "avgNeighbors65": 2.43,
+      "avgNeighbors85": 3.71
+    }
+  },
+  {
+    "id": 6,
+    "name": "The Park",
+    "name_zh": "公园",
+    "is_test_or_special": false,
+    "starting_cash": 4100,
+    "starting_lives_hp": 1700,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      2,
+      3,
+      4
+    ],
+    "slotCount": 35,
+    "pathCount": 20,
+    "avgPathLengthPx": 503,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        70,
+        80,
+        90
+      ],
+      "creeps_speed_pct": [
+        60,
+        75,
+        85,
+        95
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 256,
+    "airPct": 29.3,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 80952,
+    "totalRewardBase": 15263,
+    "slotStatsSummary": {
+      "minDistAvg": 22.1,
+      "minDistMax": 39.5,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2412,
+      "maxCov100": 2892,
+      "avgNeighbors65": 1.77,
+      "avgNeighbors85": 2.8
+    }
+  },
+  {
+    "id": 7,
+    "name": "The Sewer",
+    "name_zh": "下水道",
+    "is_test_or_special": false,
+    "starting_cash": 1500,
+    "starting_lives_hp": 500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      2,
+      3
+    ],
+    "slotCount": 36,
+    "pathCount": 8,
+    "avgPathLengthPx": 585,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        75,
+        80,
+        95,
+        95
+      ],
+      "creeps_speed_pct": [
+        80,
+        90,
+        100,
+        105
+      ]
+    },
+    "wavesCount": 15,
+    "totalCreepCount": 325,
+    "airPct": 37.8,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 107990,
+    "totalRewardBase": 17750,
+    "slotStatsSummary": {
+      "minDistAvg": 37.8,
+      "minDistMax": 83.2,
+      "unreachableAt65": 1,
+      "unreachableAt70": 1,
+      "maxCov85": 1616,
+      "maxCov100": 2460,
+      "avgNeighbors65": 2.33,
+      "avgNeighbors85": 3.33
+    }
+  },
+  {
+    "id": 8,
+    "name": "New Clear City",
+    "name_zh": "又一座城市清理完毕",
+    "is_test_or_special": false,
+    "starting_cash": 6500,
+    "starting_lives_hp": 1000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      3,
+      6,
+      8,
+      9,
+      10
+    ],
+    "slotCount": 31,
+    "pathCount": 1,
+    "avgPathLengthPx": 1596,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        70,
+        80,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        70,
+        80,
+        95,
+        100
+      ]
+    },
+    "wavesCount": 12,
+    "totalCreepCount": 442,
+    "airPct": 52.9,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 5,
+    "totalHpBase": 354860,
+    "totalRewardBase": 105730,
+    "slotStatsSummary": {
+      "minDistAvg": 32.5,
+      "minDistMax": 57,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 392,
+      "maxCov100": 544,
+      "avgNeighbors65": 2.32,
+      "avgNeighbors85": 3.23
+    }
+  },
+  {
+    "id": 9,
+    "name": "Military Base",
+    "name_zh": "军事基地",
+    "is_test_or_special": false,
+    "starting_cash": 12000,
+    "starting_lives_hp": 1500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      7,
+      9,
+      10,
+      11
+    ],
+    "slotCount": 29,
+    "pathCount": 8,
+    "avgPathLengthPx": 567,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        70,
+        85,
+        95
+      ],
+      "creeps_speed_pct": [
+        50,
+        75,
+        90,
+        100
+      ]
+    },
+    "wavesCount": 15,
+    "totalCreepCount": 367,
+    "airPct": 35.1,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 1,
+    "totalHpBase": 104260,
+    "totalRewardBase": 40050,
+    "slotStatsSummary": {
+      "minDistAvg": 33.6,
+      "minDistMax": 62.2,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 1100,
+      "maxCov100": 1288,
+      "avgNeighbors65": 2.62,
+      "avgNeighbors85": 3.52
+    }
+  },
+  {
+    "id": 10,
+    "name": "Uranium Mine",
+    "name_zh": "铀矿",
+    "is_test_or_special": false,
+    "starting_cash": 2500,
+    "starting_lives_hp": 4000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2,
+      3,
+      4,
+      6,
+      8,
+      9,
+      10,
+      11
+    ],
+    "slotCount": 40,
+    "pathCount": 20,
+    "avgPathLengthPx": 1045,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        70,
+        85,
+        95,
+        100
+      ],
+      "creeps_speed_pct": [
+        75,
+        85,
+        100,
+        110
+      ]
+    },
+    "wavesCount": 40,
+    "totalCreepCount": 828,
+    "airPct": 39,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 17,
+    "totalHpBase": 759490,
+    "totalRewardBase": 154780,
+    "slotStatsSummary": {
+      "minDistAvg": 29.6,
+      "minDistMax": 46.7,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 5076,
+      "maxCov100": 6580,
+      "avgNeighbors65": 3,
+      "avgNeighbors85": 5.05
+    }
+  },
+  {
+    "id": 11,
+    "name": "Ancient Ship",
+    "name_zh": "古老的船",
+    "is_test_or_special": false,
+    "starting_cash": 10000,
+    "starting_lives_hp": 1000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      6,
+      9,
+      10,
+      11
+    ],
+    "slotCount": 23,
+    "pathCount": 7,
+    "avgPathLengthPx": 1104,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        75,
+        85,
+        100
+      ],
+      "creeps_speed_pct": [
+        70,
+        85,
+        95,
+        110
+      ]
+    },
+    "wavesCount": 25,
+    "totalCreepCount": 509,
+    "airPct": 51.9,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 4,
+    "totalHpBase": 437860,
+    "totalRewardBase": 111400,
+    "slotStatsSummary": {
+      "minDistAvg": 30.4,
+      "minDistMax": 48.2,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 1896,
+      "maxCov100": 2644,
+      "avgNeighbors65": 2.09,
+      "avgNeighbors85": 3.57
+    }
+  },
+  {
+    "id": 12,
+    "name": "Amazon Forest",
+    "name_zh": "亚马逊！！！",
+    "is_test_or_special": false,
+    "starting_cash": 7000,
+    "starting_lives_hp": 550,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      3,
+      8,
+      10,
+      11
+    ],
+    "slotCount": 45,
+    "pathCount": 12,
+    "avgPathLengthPx": 1105,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        45,
+        65,
+        80,
+        90
+      ],
+      "creeps_speed_pct": [
+        60,
+        65,
+        90,
+        100
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 353,
+    "airPct": 44.5,
+    "explodeCount": 14,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 3,
+    "totalHpBase": 315480,
+    "totalRewardBase": 78390,
+    "slotStatsSummary": {
+      "minDistAvg": 29.6,
+      "minDistMax": 48.9,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3604,
+      "maxCov100": 4492,
+      "avgNeighbors65": 3.02,
+      "avgNeighbors85": 4.89
+    }
+  },
+  {
+    "id": 13,
+    "name": "The Eternal Ice",
+    "name_zh": "永恒之冰",
+    "is_test_or_special": false,
+    "starting_cash": 6500,
+    "starting_lives_hp": 500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      3,
+      5,
+      10
+    ],
+    "slotCount": 41,
+    "pathCount": 12,
+    "avgPathLengthPx": 1119,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        50,
+        70,
+        75,
+        95
+      ],
+      "creeps_speed_pct": [
+        70,
+        80,
+        95,
+        110
+      ]
+    },
+    "wavesCount": 18,
+    "totalCreepCount": 337,
+    "airPct": 44.5,
+    "explodeCount": 18,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 261520,
+    "totalRewardBase": 53475,
+    "slotStatsSummary": {
+      "minDistAvg": 26.2,
+      "minDistMax": 35.4,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2688,
+      "maxCov100": 3604,
+      "avgNeighbors65": 2.1,
+      "avgNeighbors85": 4.63
+    }
+  },
+  {
+    "id": 14,
+    "name": "Holiday Horrors",
+    "name_zh": "假日恐怖事件！",
+    "is_test_or_special": false,
+    "starting_cash": 1000,
+    "starting_lives_hp": 200,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      2,
+      3,
+      7,
+      9,
+      11
+    ],
+    "slotCount": 29,
+    "pathCount": 11,
+    "avgPathLengthPx": 1249,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        45,
+        70,
+        80,
+        95
+      ],
+      "creeps_speed_pct": [
+        70,
+        80,
+        95,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 278,
+    "airPct": 42.8,
+    "explodeCount": 1,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 266230,
+    "totalRewardBase": 45425,
+    "slotStatsSummary": {
+      "minDistAvg": 28.1,
+      "minDistMax": 36.3,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3084,
+      "maxCov100": 4520,
+      "avgNeighbors65": 1.45,
+      "avgNeighbors85": 3.79
+    }
+  },
+  {
+    "id": 15,
+    "name": "Disco Dancer",
+    "name_zh": "迪斯科舞者！",
+    "is_test_or_special": false,
+    "starting_cash": 1000,
+    "starting_lives_hp": 1000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      3,
+      4,
+      5,
+      12
+    ],
+    "slotCount": 42,
+    "pathCount": 16,
+    "avgPathLengthPx": 1348,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        80,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        55,
+        80,
+        90,
+        105
+      ]
+    },
+    "wavesCount": 30,
+    "totalCreepCount": 371,
+    "airPct": 34.2,
+    "explodeCount": 0,
+    "lockCount": 44,
+    "downgradeCount": 0,
+    "bossCount": 5,
+    "totalHpBase": 353790,
+    "totalRewardBase": 61980,
+    "slotStatsSummary": {
+      "minDistAvg": 29.1,
+      "minDistMax": 35.8,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 4720,
+      "maxCov100": 6352,
+      "avgNeighbors65": 3.05,
+      "avgNeighbors85": 4.48
+    }
+  },
+  {
+    "id": 16,
+    "name": "Casino BRoyale",
+    "name_zh": "金钱，逃亡！",
+    "is_test_or_special": false,
+    "starting_cash": 750,
+    "starting_lives_hp": 1000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      2,
+      7,
+      3,
+      6,
+      10,
+      11,
+      13
+    ],
+    "slotCount": 33,
+    "pathCount": 14,
+    "avgPathLengthPx": 1275,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        55,
+        70,
+        85,
+        90
+      ],
+      "creeps_speed_pct": [
+        60,
+        70,
+        85,
+        100
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 266,
+    "airPct": 39.1,
+    "explodeCount": 0,
+    "lockCount": 10,
+    "downgradeCount": 0,
+    "bossCount": 4,
+    "totalHpBase": 299340,
+    "totalRewardBase": 53620,
+    "slotStatsSummary": {
+      "minDistAvg": 27.9,
+      "minDistMax": 32.6,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 4440,
+      "maxCov100": 5924,
+      "avgNeighbors65": 1.58,
+      "avgNeighbors85": 3.52
+    }
+  },
+  {
+    "id": 17,
+    "name": "The Castle",
+    "name_zh": "城堡",
+    "is_test_or_special": false,
+    "starting_cash": 2000,
+    "starting_lives_hp": 1000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      1,
+      2,
+      3,
+      12,
+      11,
+      13
+    ],
+    "slotCount": 26,
+    "pathCount": 16,
+    "avgPathLengthPx": 1069,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        75,
+        85,
+        100
+      ],
+      "creeps_speed_pct": [
+        65,
+        70,
+        90,
+        105
+      ]
+    },
+    "wavesCount": 21,
+    "totalCreepCount": 428,
+    "airPct": 31.3,
+    "explodeCount": 3,
+    "lockCount": 42,
+    "downgradeCount": 0,
+    "bossCount": 4,
+    "totalHpBase": 363460,
+    "totalRewardBase": 75650,
+    "slotStatsSummary": {
+      "minDistAvg": 39.6,
+      "minDistMax": 121.7,
+      "unreachableAt65": 2,
+      "unreachableAt70": 2,
+      "maxCov85": 4220,
+      "maxCov100": 5288,
+      "avgNeighbors65": 2.15,
+      "avgNeighbors85": 3.23
+    }
+  },
+  {
+    "id": 18,
+    "name": "Mystic Forest",
+    "name_zh": "神秘森林……",
+    "is_test_or_special": false,
+    "starting_cash": 7000,
+    "starting_lives_hp": 650,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      3,
+      6,
+      8,
+      9,
+      10,
+      11
+    ],
+    "slotCount": 33,
+    "pathCount": 16,
+    "avgPathLengthPx": 918,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        40,
+        60,
+        75,
+        90
+      ],
+      "creeps_speed_pct": [
+        55,
+        60,
+        85,
+        100
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 287,
+    "airPct": 41.5,
+    "explodeCount": 3,
+    "lockCount": 6,
+    "downgradeCount": 0,
+    "bossCount": 2,
+    "totalHpBase": 267450,
+    "totalRewardBase": 61270,
+    "slotStatsSummary": {
+      "minDistAvg": 25.7,
+      "minDistMax": 33.5,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3040,
+      "maxCov100": 4056,
+      "avgNeighbors65": 1.52,
+      "avgNeighbors85": 3.52
+    }
+  },
+  {
+    "id": 19,
+    "name": "Desert Strike",
+    "name_zh": "沙漠突袭！",
+    "is_test_or_special": false,
+    "starting_cash": 1500,
+    "starting_lives_hp": 1500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      1,
+      3,
+      4,
+      5,
+      14,
+      9
+    ],
+    "slotCount": 57,
+    "pathCount": 16,
+    "avgPathLengthPx": 1375,
+    "areaCount": 1,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        75,
+        80,
+        95
+      ],
+      "creeps_speed_pct": [
+        60,
+        70,
+        90,
+        100
+      ]
+    },
+    "wavesCount": 35,
+    "totalCreepCount": 449,
+    "airPct": 42.5,
+    "explodeCount": 18,
+    "lockCount": 11,
+    "downgradeCount": 0,
+    "bossCount": 1,
+    "totalHpBase": 445130,
+    "totalRewardBase": 96515,
+    "slotStatsSummary": {
+      "minDistAvg": 26.1,
+      "minDistMax": 47.4,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2524,
+      "maxCov100": 3264,
+      "avgNeighbors65": 1.26,
+      "avgNeighbors85": 3.16
+    }
+  },
+  {
+    "id": 20,
+    "name": "Space Nightmare",
+    "name_zh": "太空梦魇！！！",
+    "is_test_or_special": false,
+    "starting_cash": 3500,
+    "starting_lives_hp": 1500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      3,
+      6,
+      8,
+      11,
+      15
+    ],
+    "slotCount": 53,
+    "pathCount": 16,
+    "avgPathLengthPx": 1105,
+    "areaCount": 2,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        55,
+        65,
+        80,
+        100
+      ],
+      "creeps_speed_pct": [
+        60,
+        70,
+        85,
+        95
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 409,
+    "airPct": 46,
+    "explodeCount": 0,
+    "lockCount": 21,
+    "downgradeCount": 0,
+    "bossCount": 12,
+    "totalHpBase": 367390,
+    "totalRewardBase": 87710,
+    "slotStatsSummary": {
+      "minDistAvg": 26.6,
+      "minDistMax": 36.6,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2424,
+      "maxCov100": 3036,
+      "avgNeighbors65": 1.21,
+      "avgNeighbors85": 3.17
+    }
+  },
+  {
+    "id": 21,
+    "name": "ZombiOZ",
+    "name_zh": "僵尸OZ",
+    "is_test_or_special": false,
+    "starting_cash": 1500,
+    "starting_lives_hp": 1200,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2,
+      3,
+      6,
+      9,
+      11
+    ],
+    "slotCount": 50,
+    "pathCount": 12,
+    "avgPathLengthPx": 1411,
+    "areaCount": 3,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        70,
+        85,
+        97
+      ],
+      "creeps_speed_pct": [
+        63,
+        75,
+        90,
+        100
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 385,
+    "airPct": 51.4,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 1,
+    "totalHpBase": 287260,
+    "totalRewardBase": 63030,
+    "slotStatsSummary": {
+      "minDistAvg": 28.5,
+      "minDistMax": 34.8,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 1984,
+      "maxCov100": 2404,
+      "avgNeighbors65": 1.12,
+      "avgNeighbors85": 2.52
+    }
+  },
+  {
+    "id": 22,
+    "name": "A Country Incident",
+    "name_zh": "国家事变",
+    "is_test_or_special": false,
+    "starting_cash": 500,
+    "starting_lives_hp": 100,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2
+    ],
+    "slotCount": 30,
+    "pathCount": 1,
+    "avgPathLengthPx": 1561,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        80,
+        85,
+        100,
+        100
+      ],
+      "creeps_speed_pct": [
+        90,
+        100,
+        110,
+        120
+      ]
+    },
+    "wavesCount": 15,
+    "totalCreepCount": 278,
+    "airPct": 43.9,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 101820,
+    "totalRewardBase": 12925,
+    "slotStatsSummary": {
+      "minDistAvg": 33,
+      "minDistMax": 37.6,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 464,
+      "maxCov100": 504,
+      "avgNeighbors65": 1.6,
+      "avgNeighbors85": 3.13
+    }
+  },
+  {
+    "id": 23,
+    "name": "The River",
+    "name_zh": "河",
+    "is_test_or_special": false,
+    "starting_cash": 600,
+    "starting_lives_hp": 150,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      3
+    ],
+    "slotCount": 35,
+    "pathCount": 15,
+    "avgPathLengthPx": 850,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        75,
+        90,
+        95
+      ],
+      "creeps_speed_pct": [
+        75,
+        95,
+        100,
+        115
+      ]
+    },
+    "wavesCount": 25,
+    "totalCreepCount": 324,
+    "airPct": 43.2,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 137640,
+    "totalRewardBase": 18480,
+    "slotStatsSummary": {
+      "minDistAvg": 30.3,
+      "minDistMax": 38.9,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2648,
+      "maxCov100": 3540,
+      "avgNeighbors65": 1.77,
+      "avgNeighbors85": 3.77
+    }
+  },
+  {
+    "id": 24,
+    "name": "Destroyed Factory",
+    "name_zh": "被毁的工厂",
+    "is_test_or_special": false,
+    "starting_cash": 1000,
+    "starting_lives_hp": 200,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2,
+      3,
+      4,
+      6
+    ],
+    "slotCount": 28,
+    "pathCount": 7,
+    "avgPathLengthPx": 747,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        55,
+        70,
+        95,
+        95
+      ],
+      "creeps_speed_pct": [
+        75,
+        85,
+        100,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 339,
+    "airPct": 40.4,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 172350,
+    "totalRewardBase": 24235,
+    "slotStatsSummary": {
+      "minDistAvg": 32.1,
+      "minDistMax": 48.4,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 1316,
+      "maxCov100": 1848,
+      "avgNeighbors65": 1.79,
+      "avgNeighbors85": 3.07
+    }
+  },
+  {
+    "id": 25,
+    "name": "A Shore of Survivals",
+    "name_zh": "幸存者海岸",
+    "is_test_or_special": false,
+    "starting_cash": 1500,
+    "starting_lives_hp": 600,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      2,
+      3,
+      6,
+      9
+    ],
+    "slotCount": 28,
+    "pathCount": 10,
+    "avgPathLengthPx": 1162,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        55,
+        75,
+        90,
+        95
+      ],
+      "creeps_speed_pct": [
+        75,
+        85,
+        95,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 338,
+    "airPct": 45.9,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 206400,
+    "totalRewardBase": 37305,
+    "slotStatsSummary": {
+      "minDistAvg": 29.5,
+      "minDistMax": 34.9,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2776,
+      "maxCov100": 3376,
+      "avgNeighbors65": 2.43,
+      "avgNeighbors85": 3.71
+    }
+  },
+  {
+    "id": 26,
+    "name": "The Amazon Village",
+    "name_zh": "亚马逊村庄",
+    "is_test_or_special": false,
+    "starting_cash": 2500,
+    "starting_lives_hp": 400,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      2,
+      3
+    ],
+    "slotCount": 42,
+    "pathCount": 12,
+    "avgPathLengthPx": 1068,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        70,
+        90,
+        95
+      ],
+      "creeps_speed_pct": [
+        65,
+        85,
+        100,
+        115
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 303,
+    "airPct": 38,
+    "explodeCount": 16,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 146930,
+    "totalRewardBase": 19330,
+    "slotStatsSummary": {
+      "minDistAvg": 27,
+      "minDistMax": 39.8,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3220,
+      "maxCov100": 4368,
+      "avgNeighbors65": 2.24,
+      "avgNeighbors85": 4.62
+    }
+  },
+  {
+    "id": 27,
+    "name": "The Flying Dutchman",
+    "name_zh": "漂泊的荷兰人",
+    "is_test_or_special": false,
+    "starting_cash": 6000,
+    "starting_lives_hp": 600,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      2,
+      3,
+      4,
+      6,
+      9,
+      11
+    ],
+    "slotCount": 23,
+    "pathCount": 7,
+    "avgPathLengthPx": 1104,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        55,
+        73,
+        90,
+        95
+      ],
+      "creeps_speed_pct": [
+        70,
+        85,
+        95,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 390,
+    "airPct": 51,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 333920,
+    "totalRewardBase": 67365,
+    "slotStatsSummary": {
+      "minDistAvg": 30.4,
+      "minDistMax": 48.2,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 1896,
+      "maxCov100": 2644,
+      "avgNeighbors65": 2.09,
+      "avgNeighbors85": 3.57
+    }
+  },
+  {
+    "id": 28,
+    "name": "Area 52",
+    "name_zh": "52区",
+    "is_test_or_special": false,
+    "starting_cash": 800,
+    "starting_lives_hp": 300,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      3,
+      9
+    ],
+    "slotCount": 33,
+    "pathCount": 20,
+    "avgPathLengthPx": 969,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        75,
+        90,
+        95
+      ],
+      "creeps_speed_pct": [
+        60,
+        80,
+        95,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 219,
+    "airPct": 42.9,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 127940,
+    "totalRewardBase": 24195,
+    "slotStatsSummary": {
+      "minDistAvg": 24.3,
+      "minDistMax": 32.1,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 4004,
+      "maxCov100": 5464,
+      "avgNeighbors65": 1.52,
+      "avgNeighbors85": 3.52
+    }
+  },
+  {
+    "id": 29,
+    "name": "Desert Escape",
+    "name_zh": "沙漠大逃亡！",
+    "is_test_or_special": false,
+    "starting_cash": 1500,
+    "starting_lives_hp": 500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      1,
+      2,
+      3,
+      9,
+      11
+    ],
+    "slotCount": 34,
+    "pathCount": 16,
+    "avgPathLengthPx": 1137,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        80,
+        90,
+        95
+      ],
+      "creeps_speed_pct": [
+        80,
+        85,
+        95,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 242,
+    "airPct": 43,
+    "explodeCount": 5,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 1,
+    "totalHpBase": 142460,
+    "totalRewardBase": 32945,
+    "slotStatsSummary": {
+      "minDistAvg": 26.3,
+      "minDistMax": 53.8,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3840,
+      "maxCov100": 4916,
+      "avgNeighbors65": 1.59,
+      "avgNeighbors85": 4
+    }
+  },
+  {
+    "id": 30,
+    "name": "Fear The Deep",
+    "name_zh": "深深的恐惧",
+    "is_test_or_special": false,
+    "starting_cash": 1500,
+    "starting_lives_hp": 2000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      2,
+      3,
+      5,
+      16
+    ],
+    "slotCount": 36,
+    "pathCount": 20,
+    "avgPathLengthPx": 1252,
+    "areaCount": 3,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        80,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        70,
+        80,
+        90,
+        105
+      ]
+    },
+    "wavesCount": 25,
+    "totalCreepCount": 411,
+    "airPct": 43.3,
+    "explodeCount": 0,
+    "lockCount": 14,
+    "downgradeCount": 0,
+    "bossCount": 6,
+    "totalHpBase": 320290,
+    "totalRewardBase": 58770,
+    "slotStatsSummary": {
+      "minDistAvg": 30,
+      "minDistMax": 35.8,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3232,
+      "maxCov100": 4340,
+      "avgNeighbors65": 1.28,
+      "avgNeighbors85": 2.5
+    }
+  },
+  {
+    "id": 31,
+    "name": "Ragnar�k",
+    "name_zh": "仙境",
+    "is_test_or_special": false,
+    "starting_cash": 800,
+    "starting_lives_hp": 7000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      1,
+      4,
+      5,
+      8,
+      14,
+      10,
+      13
+    ],
+    "slotCount": 54,
+    "pathCount": 20,
+    "avgPathLengthPx": 1342,
+    "areaCount": 2,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        75,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        65,
+        75,
+        90,
+        110
+      ]
+    },
+    "wavesCount": 35,
+    "totalCreepCount": 523,
+    "airPct": 45.3,
+    "explodeCount": 0,
+    "lockCount": 13,
+    "downgradeCount": 0,
+    "bossCount": 13,
+    "totalHpBase": 787890,
+    "totalRewardBase": 134010,
+    "slotStatsSummary": {
+      "minDistAvg": 29.9,
+      "minDistMax": 45.3,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3732,
+      "maxCov100": 4668,
+      "avgNeighbors65": 1.7,
+      "avgNeighbors85": 3
+    }
+  },
+  {
+    "id": 32,
+    "name": "The Great Wall",
+    "name_zh": "长城",
+    "is_test_or_special": false,
+    "starting_cash": 3500,
+    "starting_lives_hp": 2500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      3,
+      4,
+      8,
+      9,
+      10,
+      11,
+      13
+    ],
+    "slotCount": 46,
+    "pathCount": 12,
+    "avgPathLengthPx": 1701,
+    "areaCount": 2,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        70,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        65,
+        75,
+        95,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 319,
+    "airPct": 51.7,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 11,
+    "totalHpBase": 489260,
+    "totalRewardBase": 112085,
+    "slotStatsSummary": {
+      "minDistAvg": 33.7,
+      "minDistMax": 65.3,
+      "unreachableAt65": 1,
+      "unreachableAt70": 0,
+      "maxCov85": 2524,
+      "maxCov100": 3344,
+      "avgNeighbors65": 0.83,
+      "avgNeighbors85": 2.35
+    }
+  },
+  {
+    "id": 33,
+    "name": "Kraken Bay",
+    "name_zh": null,
+    "is_test_or_special": false,
+    "starting_cash": 14000,
+    "starting_lives_hp": 3500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      3,
+      6,
+      8,
+      9,
+      10,
+      11,
+      13
+    ],
+    "slotCount": 48,
+    "pathCount": 20,
+    "avgPathLengthPx": 1244,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        70,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        65,
+        75,
+        90,
+        110
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 563,
+    "airPct": 51,
+    "explodeCount": 0,
+    "lockCount": 23,
+    "downgradeCount": 0,
+    "bossCount": 35,
+    "totalHpBase": 1059580,
+    "totalRewardBase": 218590,
+    "slotStatsSummary": {
+      "minDistAvg": 30,
+      "minDistMax": 48.1,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3892,
+      "maxCov100": 5384,
+      "avgNeighbors65": 1.63,
+      "avgNeighbors85": 2.79
+    }
+  },
+  {
+    "id": 34,
+    "name": "Tibet Puzzle",
+    "name_zh": null,
+    "is_test_or_special": false,
+    "starting_cash": 5650,
+    "starting_lives_hp": 2200,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      3,
+      10,
+      12,
+      17
+    ],
+    "slotCount": 29,
+    "pathCount": 20,
+    "avgPathLengthPx": 1111,
+    "areaCount": 5,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        75,
+        80,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        75,
+        80,
+        90,
+        105
+      ]
+    },
+    "wavesCount": 26,
+    "totalCreepCount": 401,
+    "airPct": 22.7,
+    "explodeCount": 0,
+    "lockCount": 7,
+    "downgradeCount": 14,
+    "bossCount": 0,
+    "totalHpBase": 120910,
+    "totalRewardBase": 23550,
+    "slotStatsSummary": {
+      "minDistAvg": 17.3,
+      "minDistMax": 35.3,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2720,
+      "maxCov100": 3576,
+      "avgNeighbors65": 0.62,
+      "avgNeighbors85": 1.66
+    }
+  },
+  {
+    "id": 35,
+    "name": "The Siege",
+    "name_zh": null,
+    "is_test_or_special": false,
+    "starting_cash": 900,
+    "starting_lives_hp": 10000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      1,
+      4,
+      6,
+      8,
+      10,
+      12
+    ],
+    "slotCount": 70,
+    "pathCount": 20,
+    "avgPathLengthPx": 1423,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        70,
+        85,
+        95
+      ],
+      "creeps_speed_pct": [
+        65,
+        85,
+        80,
+        105
+      ]
+    },
+    "wavesCount": 30,
+    "totalCreepCount": 646,
+    "airPct": 41.3,
+    "explodeCount": 11,
+    "lockCount": 34,
+    "downgradeCount": 17,
+    "bossCount": 83,
+    "totalHpBase": 2017250,
+    "totalRewardBase": 328305,
+    "slotStatsSummary": {
+      "minDistAvg": 30.8,
+      "minDistMax": 69.1,
+      "unreachableAt65": 2,
+      "unreachableAt70": 0,
+      "maxCov85": 4016,
+      "maxCov100": 5524,
+      "avgNeighbors65": 1.94,
+      "avgNeighbors85": 3.8
+    }
+  },
+  {
+    "id": 36,
+    "name": "The Secret Lab: Time Portal",
+    "name_zh": null,
+    "is_test_or_special": false,
+    "starting_cash": 2700,
+    "starting_lives_hp": 3500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      17,
+      3,
+      6,
+      9,
+      10,
+      13
+    ],
+    "slotCount": 28,
+    "pathCount": 16,
+    "avgPathLengthPx": 1182,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        55,
+        70,
+        75,
+        80
+      ],
+      "creeps_speed_pct": [
+        60,
+        65,
+        75,
+        85
+      ]
+    },
+    "wavesCount": 25,
+    "totalCreepCount": 382,
+    "airPct": 32.7,
+    "explodeCount": 2,
+    "lockCount": 31,
+    "downgradeCount": 16,
+    "bossCount": 0,
+    "totalHpBase": 297510,
+    "totalRewardBase": 58250,
+    "slotStatsSummary": {
+      "minDistAvg": 32.3,
+      "minDistMax": 64.9,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 2780,
+      "maxCov100": 3292,
+      "avgNeighbors65": 0.43,
+      "avgNeighbors85": 1.29
+    }
+  },
+  {
+    "id": 37,
+    "name": "Norway",
+    "name_zh": null,
+    "is_test_or_special": false,
+    "starting_cash": 1000,
+    "starting_lives_hp": 5000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      1,
+      4,
+      6,
+      13,
+      11
+    ],
+    "slotCount": 33,
+    "pathCount": 20,
+    "avgPathLengthPx": 1401,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        65,
+        80,
+        85,
+        95
+      ],
+      "creeps_speed_pct": [
+        80,
+        85,
+        90,
+        100
+      ]
+    },
+    "wavesCount": 25,
+    "totalCreepCount": 399,
+    "airPct": 45.1,
+    "explodeCount": 0,
+    "lockCount": 21,
+    "downgradeCount": 4,
+    "bossCount": 4,
+    "totalHpBase": 233450,
+    "totalRewardBase": 48840,
+    "slotStatsSummary": {
+      "minDistAvg": 27.8,
+      "minDistMax": 33,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3316,
+      "maxCov100": 4160,
+      "avgNeighbors65": 0.85,
+      "avgNeighbors85": 1.88
+    }
+  },
+  {
+    "id": 38,
+    "name": "Airbase Battle",
+    "name_zh": null,
+    "is_test_or_special": false,
+    "starting_cash": 750,
+    "starting_lives_hp": 2500,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      2,
+      4,
+      9
+    ],
+    "slotCount": 36,
+    "pathCount": 20,
+    "avgPathLengthPx": 1301,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        70,
+        80,
+        90,
+        95
+      ],
+      "creeps_speed_pct": [
+        75,
+        80,
+        90,
+        105
+      ]
+    },
+    "wavesCount": 25,
+    "totalCreepCount": 463,
+    "airPct": 27,
+    "explodeCount": 0,
+    "lockCount": 37,
+    "downgradeCount": 13,
+    "bossCount": 2,
+    "totalHpBase": 487440,
+    "totalRewardBase": 91610,
+    "slotStatsSummary": {
+      "minDistAvg": 29.6,
+      "minDistMax": 52.6,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 4168,
+      "maxCov100": 4624,
+      "avgNeighbors65": 0.72,
+      "avgNeighbors85": 1.78
+    }
+  },
+  {
+    "id": 39,
+    "name": "Christmas Eve",
+    "name_zh": null,
+    "is_test_or_special": false,
+    "starting_cash": 1100,
+    "starting_lives_hp": 3000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      2,
+      3,
+      8,
+      9,
+      13
+    ],
+    "slotCount": 34,
+    "pathCount": 14,
+    "avgPathLengthPx": 1386,
+    "areaCount": 2,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        60,
+        80,
+        90,
+        90
+      ],
+      "creeps_speed_pct": [
+        70,
+        75,
+        90,
+        100
+      ]
+    },
+    "wavesCount": 20,
+    "totalCreepCount": 397,
+    "airPct": 22.2,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 1,
+    "totalHpBase": 561630,
+    "totalRewardBase": 81720,
+    "slotStatsSummary": {
+      "minDistAvg": 29.1,
+      "minDistMax": 32.8,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 3016,
+      "maxCov100": 4160,
+      "avgNeighbors65": 1.06,
+      "avgNeighbors85": 2.12
+    }
+  },
+  {
+    "id": 40,
+    "name": "Easter Beasts",
+    "name_zh": null,
+    "is_test_or_special": false,
+    "starting_cash": 700,
+    "starting_lives_hp": 5000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      0,
+      1,
+      4,
+      13,
+      11
+    ],
+    "slotCount": 42,
+    "pathCount": 20,
+    "avgPathLengthPx": 1434,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        80,
+        90,
+        90,
+        100
+      ],
+      "creeps_speed_pct": [
+        82,
+        88,
+        100,
+        105
+      ]
+    },
+    "wavesCount": 25,
+    "totalCreepCount": 597,
+    "airPct": 40.7,
+    "explodeCount": 0,
+    "lockCount": 16,
+    "downgradeCount": 0,
+    "bossCount": 18,
+    "totalHpBase": 654490,
+    "totalRewardBase": 137200,
+    "slotStatsSummary": {
+      "minDistAvg": 29.2,
+      "minDistMax": 35.5,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 4004,
+      "maxCov100": 5676,
+      "avgNeighbors65": 1.1,
+      "avgNeighbors85": 2.43
+    }
+  },
+  {
+    "id": 98,
+    "name": "The Test 2.0",
+    "name_zh": "The Test 2.0",
+    "is_test_or_special": true,
+    "starting_cash": 900000,
+    "starting_lives_hp": 500000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2,
+      0,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16
+    ],
+    "slotCount": 41,
+    "pathCount": 1,
+    "avgPathLengthPx": 1233,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        85,
+        95,
+        100,
+        100
+      ],
+      "creeps_speed_pct": [
+        90,
+        100,
+        110,
+        120
+      ]
+    },
+    "wavesCount": 3,
+    "totalCreepCount": 98,
+    "airPct": 36.7,
+    "explodeCount": 4,
+    "lockCount": 10,
+    "downgradeCount": 0,
+    "bossCount": 20,
+    "totalHpBase": 380080,
+    "totalRewardBase": 58880,
+    "slotStatsSummary": {
+      "minDistAvg": 39.8,
+      "minDistMax": 98,
+      "unreachableAt65": 7,
+      "unreachableAt70": 3,
+      "maxCov85": 288,
+      "maxCov100": 384,
+      "avgNeighbors65": 2.1,
+      "avgNeighbors85": 4.63
+    }
+  },
+  {
+    "id": 99,
+    "name": "The Test",
+    "name_zh": "The Test",
+    "is_test_or_special": true,
+    "starting_cash": 500000,
+    "starting_lives_hp": 200000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      1,
+      2,
+      0,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17
+    ],
+    "slotCount": 57,
+    "pathCount": 1,
+    "avgPathLengthPx": 1510,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        85,
+        95,
+        100,
+        100
+      ],
+      "creeps_speed_pct": [
+        90,
+        100,
+        110,
+        120
+      ]
+    },
+    "wavesCount": 1,
+    "totalCreepCount": 4,
+    "airPct": 0,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 2,
+    "totalHpBase": 188500,
+    "totalRewardBase": 1090,
+    "slotStatsSummary": {
+      "minDistAvg": 93.3,
+      "minDistMax": 321.5,
+      "unreachableAt65": 29,
+      "unreachableAt70": 26,
+      "maxCov85": 324,
+      "maxCov100": 392,
+      "avgNeighbors65": 1.26,
+      "avgNeighbors85": 3.16
+    }
+  },
+  {
+    "id": 255,
+    "name": "",
+    "name_zh": null,
+    "is_test_or_special": true,
+    "starting_cash": 5000,
+    "starting_lives_hp": 1000,
+    "sell_refund_ratio": 0.8,
+    "towers_enabled": [
+      2,
+      3,
+      11,
+      1,
+      6,
+      4
+    ],
+    "slotCount": 4,
+    "pathCount": 1,
+    "avgPathLengthPx": 1561,
+    "areaCount": 0,
+    "difficulty_multipliers": {
+      "levels": [
+        "Casual",
+        "Normal",
+        "Hard",
+        "Insane"
+      ],
+      "creeps_hp_pct": [
+        100,
+        100,
+        100,
+        100
+      ],
+      "creeps_speed_pct": [
+        90,
+        90,
+        90,
+        90
+      ]
+    },
+    "wavesCount": 1,
+    "totalCreepCount": 5,
+    "airPct": 40,
+    "explodeCount": 0,
+    "lockCount": 0,
+    "downgradeCount": 0,
+    "bossCount": 0,
+    "totalHpBase": 860,
+    "totalRewardBase": 155,
+    "slotStatsSummary": {
+      "minDistAvg": 33,
+      "minDistMax": 37.2,
+      "unreachableAt65": 0,
+      "unreachableAt70": 0,
+      "maxCov85": 296,
+      "maxCov100": 344,
+      "avgNeighbors65": 1,
+      "avgNeighbors85": 1
+    }
+  }
+]

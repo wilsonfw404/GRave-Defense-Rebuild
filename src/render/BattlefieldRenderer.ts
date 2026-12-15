@@ -121,6 +121,11 @@ const MAX_COMBAT_PARTICLES = 180;
  * 使用統一縮放倍率而非逐張依外框 fit-to-34px，避免 Lv.5 雷射瞄準線（Minigun / Cannon）或大型升級外觀被等比壓縮變小。
  */
 const TOWER_SPRITE_SCALE = 0.5;
+/**
+ * 原版 commondesc.bin 所有怪物精靈亦共用同一組 HD 像素密度（2:1 對應 320×480 邏輯座標）。
+ * 使用統一縮放倍率而非 fit-to-24px，避免含火焰拖尾（地獄殭屍）、長翼／長尾（石像鬼／載人龍／幽靈）或大型 Boss（殭屍聖誕老人／德古拉）被等比壓扁變小。
+ */
+const MUTANT_SPRITE_SCALE = 0.5;
 
 /**
  * 負責將純引擎狀態與原版精靈素材渲染至 PixiJS 畫布。
@@ -1679,9 +1684,7 @@ export class BattlefieldRenderer {
         sp.visible = true;
         sp.x = creep.x;
         sp.y = creep.y;
-        const targetSize = creep.templateId === 15 || creep.templateId === 28 ? 32 : 24;
-        const scale = Math.min(targetSize / Math.max(tex.width, 1), targetSize / Math.max(tex.height, 1));
-        sp.scale.set(scale);
+        sp.scale.set(MUTANT_SPRITE_SCALE);
         sp.rotation = creep.angleRad;
         sp.alpha = creep.underTunnel ? 0.22 : 1;
         sp.tint =
@@ -1724,15 +1727,19 @@ export class BattlefieldRenderer {
         }
       }
 
+      const spriteHalfExtent = tex
+        ? Math.min(24, Math.max(tex.width, tex.height) * MUTANT_SPRITE_SCALE * 0.35)
+        : 12;
+      const barTopOffset = Math.max(14.5, spriteHalfExtent + 2.5);
       const isProminent =
         creep.templateId === 15 || creep.templateId === 28 || isBossEnemyId(creep.templateId);
       const hasHpBar =
         !creep.underTunnel && (hpRatio < 1 || trail.trailRatio > hpRatio + 0.004 || isProminent);
+      const by = creep.y - barTopOffset;
       if (hasHpBar) {
         const barW = isProminent ? 23 : 15;
         const barH = isProminent ? 3 : 2.6;
         const bx = creep.x - barW / 2;
-        const by = creep.y - 14.5;
         g.rect(bx - 0.5, by - 0.5, barW + 1, barH + 1).fill(0x090d16);
         if (trail.trailRatio > hpRatio + 0.004) {
           g.rect(bx, by, barW * trail.trailRatio, barH).fill({ color: 0xf8fafc, alpha: 0.92 });
@@ -1743,7 +1750,7 @@ export class BattlefieldRenderer {
 
       // 色盲友善：空中單位附加高對比向上羽翼箭頭（▲）形狀區分
       if (creep.layer === 'air' && !creep.underTunnel) {
-        const wy = hasHpBar ? creep.y - 18 : creep.y - 13.5;
+        const wy = hasHpBar ? by - 3.5 : creep.y - barTopOffset + 1;
         g.moveTo(creep.x - 3.6, wy + 2.2)
           .lineTo(creep.x, wy - 1.4)
           .lineTo(creep.x + 3.6, wy + 2.2)
@@ -1874,9 +1881,12 @@ export class BattlefieldRenderer {
         if (shakeEnabled && !reducedMotion && !isPaused) {
           if (fx.kind === 'leak') {
             this.addScreenShake(4.2);
-          } else if (fx.kind === 'explosion') {
-            if (fx.radius >= 55) this.addScreenShake(3.8);
-            else if (fx.radius >= 35) this.addScreenShake(1.85);
+          } else if (fx.kind === 'explosion' && fx.towerTemplateId !== undefined) {
+            const towerClass = catalog.towersById.get(fx.towerTemplateId)?.tower_class;
+            if (towerClass === 'MineTower' || towerClass === 'MineNetTower') {
+              if (fx.radius >= 55) this.addScreenShake(3.8);
+              else if (fx.radius >= 35) this.addScreenShake(1.85);
+            }
           }
         }
 

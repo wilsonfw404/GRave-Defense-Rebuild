@@ -1,0 +1,1002 @@
+{
+  "leaderboard": [
+    {
+      "Diff": "Hard",
+      "Mode": "Campaign",
+      "Strategy": "S1_MinigunFirst",
+      "Wins": "6/41",
+      "WinRate": "14.6%",
+      "AvgLivesPct": "20.2%",
+      "AvgDPG": 7.6,
+      "AvgLeaks": 7.3
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Campaign",
+      "Strategy": "S2_VulcanFirst",
+      "Wins": "6/41",
+      "WinRate": "14.6%",
+      "AvgLivesPct": "19.1%",
+      "AvgDPG": 6.69,
+      "AvgLeaks": 8.7
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Campaign",
+      "Strategy": "S3_BalancedPro",
+      "Wins": "7/41",
+      "WinRate": "17.1%",
+      "AvgLivesPct": "19.4%",
+      "AvgDPG": 5.57,
+      "AvgLeaks": 9.4
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Campaign",
+      "Strategy": "S4_BoosterCluster",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.0%",
+      "AvgDPG": 2.91,
+      "AvgLeaks": 14.1
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Campaign",
+      "Strategy": "S5_NapalmFrostAoE",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.0%",
+      "AvgDPG": 2.61,
+      "AvgLeaks": 13.5
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Campaign",
+      "Strategy": "S6_LaserThunder",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.0%",
+      "AvgDPG": 2.39,
+      "AvgLeaks": 13.3
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Campaign",
+      "Strategy": "S7_SellAndPivot",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.0%",
+      "AvgDPG": 2.88,
+      "AvgLeaks": 14.1
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Campaign",
+      "Strategy": "S8_AntiSpecialRange",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "6.6%",
+      "AvgDPG": 3,
+      "AvgLeaks": 12.8
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Sandbox",
+      "Strategy": "S1_MinigunFirst",
+      "Wins": "9/41",
+      "WinRate": "22.0%",
+      "AvgLivesPct": "28.1%",
+      "AvgDPG": 8.95,
+      "AvgLeaks": 6.5
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Sandbox",
+      "Strategy": "S2_VulcanFirst",
+      "Wins": "9/41",
+      "WinRate": "22.0%",
+      "AvgLivesPct": "25.3%",
+      "AvgDPG": 7.84,
+      "AvgLeaks": 7.5
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Sandbox",
+      "Strategy": "S3_BalancedPro",
+      "Wins": "9/41",
+      "WinRate": "22.0%",
+      "AvgLivesPct": "24.8%",
+      "AvgDPG": 6.13,
+      "AvgLeaks": 9.7
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Sandbox",
+      "Strategy": "S4_BoosterCluster",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "4.4%",
+      "AvgDPG": 1.67,
+      "AvgLeaks": 13.8
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Sandbox",
+      "Strategy": "S5_NapalmFrostAoE",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "4.4%",
+      "AvgDPG": 1.69,
+      "AvgLeaks": 13.8
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Sandbox",
+      "Strategy": "S6_LaserThunder",
+      "Wins": "6/41",
+      "WinRate": "14.6%",
+      "AvgLivesPct": "14.3%",
+      "AvgDPG": 2.32,
+      "AvgLeaks": 13.3
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Sandbox",
+      "Strategy": "S7_SellAndPivot",
+      "Wins": "3/41",
+      "WinRate": "7.3%",
+      "AvgLivesPct": "7.1%",
+      "AvgDPG": 1.79,
+      "AvgLeaks": 13.8
+    },
+    {
+      "Diff": "Hard",
+      "Mode": "Sandbox",
+      "Strategy": "S8_AntiSpecialRange",
+      "Wins": "4/41",
+      "WinRate": "9.8%",
+      "AvgLivesPct": "8.2%",
+      "AvgDPG": 1.76,
+      "AvgLeaks": 13.1
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Campaign",
+      "Strategy": "S1_MinigunFirst",
+      "Wins": "5/41",
+      "WinRate": "12.2%",
+      "AvgLivesPct": "15.7%",
+      "AvgDPG": 7.22,
+      "AvgLeaks": 10.9
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Campaign",
+      "Strategy": "S2_VulcanFirst",
+      "Wins": "5/41",
+      "WinRate": "12.2%",
+      "AvgLivesPct": "14.0%",
+      "AvgDPG": 6.35,
+      "AvgLeaks": 10.9
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Campaign",
+      "Strategy": "S3_BalancedPro",
+      "Wins": "5/41",
+      "WinRate": "12.2%",
+      "AvgLivesPct": "14.1%",
+      "AvgDPG": 5.35,
+      "AvgLeaks": 11.2
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Campaign",
+      "Strategy": "S4_BoosterCluster",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.5%",
+      "AvgDPG": 2.63,
+      "AvgLeaks": 14
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Campaign",
+      "Strategy": "S5_NapalmFrostAoE",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.5%",
+      "AvgDPG": 2.31,
+      "AvgLeaks": 12.8
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Campaign",
+      "Strategy": "S6_LaserThunder",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.5%",
+      "AvgDPG": 2.19,
+      "AvgLeaks": 13
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Campaign",
+      "Strategy": "S7_SellAndPivot",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.5%",
+      "AvgDPG": 2.6,
+      "AvgLeaks": 13.8
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Campaign",
+      "Strategy": "S8_AntiSpecialRange",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "7.1%",
+      "AvgDPG": 2.88,
+      "AvgLeaks": 12.5
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Sandbox",
+      "Strategy": "S1_MinigunFirst",
+      "Wins": "7/41",
+      "WinRate": "17.1%",
+      "AvgLivesPct": "20.7%",
+      "AvgDPG": 8.11,
+      "AvgLeaks": 9
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Sandbox",
+      "Strategy": "S2_VulcanFirst",
+      "Wins": "6/41",
+      "WinRate": "14.6%",
+      "AvgLivesPct": "19.6%",
+      "AvgDPG": 7.51,
+      "AvgLeaks": 11.8
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Sandbox",
+      "Strategy": "S3_BalancedPro",
+      "Wins": "6/41",
+      "WinRate": "14.6%",
+      "AvgLivesPct": "17.1%",
+      "AvgDPG": 5.44,
+      "AvgLeaks": 11.5
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Sandbox",
+      "Strategy": "S4_BoosterCluster",
+      "Wins": "1/41",
+      "WinRate": "2.4%",
+      "AvgLivesPct": "2.9%",
+      "AvgDPG": 1.52,
+      "AvgLeaks": 13.5
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Sandbox",
+      "Strategy": "S5_NapalmFrostAoE",
+      "Wins": "1/41",
+      "WinRate": "2.4%",
+      "AvgLivesPct": "2.9%",
+      "AvgDPG": 1.54,
+      "AvgLeaks": 13.3
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Sandbox",
+      "Strategy": "S6_LaserThunder",
+      "Wins": "3/41",
+      "WinRate": "7.3%",
+      "AvgLivesPct": "7.3%",
+      "AvgDPG": 1.79,
+      "AvgLeaks": 13.3
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Sandbox",
+      "Strategy": "S7_SellAndPivot",
+      "Wins": "3/41",
+      "WinRate": "7.3%",
+      "AvgLivesPct": "5.9%",
+      "AvgDPG": 1.47,
+      "AvgLeaks": 13.8
+    },
+    {
+      "Diff": "Insane",
+      "Mode": "Sandbox",
+      "Strategy": "S8_AntiSpecialRange",
+      "Wins": "2/41",
+      "WinRate": "4.9%",
+      "AvgLivesPct": "5.5%",
+      "AvgDPG": 1.64,
+      "AvgLeaks": 12.7
+    }
+  ],
+  "towerPerf": [
+    {
+      "Mode": "Campaign",
+      "ID": 0,
+      "Tower": "Mine P1",
+      "MatchesUsed": 3,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1.33,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 1,
+      "Tower": "Minigun",
+      "MatchesUsed": 146,
+      "WinRateWhenUsed": "15.1%",
+      "AvgUnitsPerMatch": 19.27,
+      "RealAvgDPG": 9.73,
+      "AvgDmgPerMatch": 70859,
+      "AvgKillsPerMatch": 139.6
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 2,
+      "Tower": "Vulcan",
+      "MatchesUsed": 146,
+      "WinRateWhenUsed": "26.7%",
+      "AvgUnitsPerMatch": 19.56,
+      "RealAvgDPG": 9.56,
+      "AvgDmgPerMatch": 89256,
+      "AvgKillsPerMatch": 171.2
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 3,
+      "Tower": "Cannon",
+      "MatchesUsed": 222,
+      "WinRateWhenUsed": "1.8%",
+      "AvgUnitsPerMatch": 2.26,
+      "RealAvgDPG": 2.14,
+      "AvgDmgPerMatch": 5927,
+      "AvgKillsPerMatch": 21.6
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 4,
+      "Tower": "Rocket launcher",
+      "MatchesUsed": 74,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1.53,
+      "RealAvgDPG": 3.79,
+      "AvgDmgPerMatch": 9240,
+      "AvgKillsPerMatch": 28.3
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 6,
+      "Tower": "Tesla coil",
+      "MatchesUsed": 76,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 2.84,
+      "RealAvgDPG": 2.62,
+      "AvgDmgPerMatch": 19090,
+      "AvgKillsPerMatch": 30.3
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 7,
+      "Tower": "Money Tower",
+      "MatchesUsed": 2,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 8,
+      "Tower": "Freezer",
+      "MatchesUsed": 18,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 9,
+      "Tower": "Cryo-cannon",
+      "MatchesUsed": 8,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 2.75,
+      "RealAvgDPG": 1.82,
+      "AvgDmgPerMatch": 30902,
+      "AvgKillsPerMatch": 68.1
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 10,
+      "Tower": "Flamethrower",
+      "MatchesUsed": 88,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1.14,
+      "RealAvgDPG": 1.76,
+      "AvgDmgPerMatch": 12854,
+      "AvgKillsPerMatch": 48.8
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 11,
+      "Tower": "Harpoon",
+      "MatchesUsed": 110,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1.25,
+      "RealAvgDPG": 1.63,
+      "AvgDmgPerMatch": 12428,
+      "AvgKillsPerMatch": 46
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 12,
+      "Tower": "Booster",
+      "MatchesUsed": 11,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1.27,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    },
+    {
+      "Mode": "Campaign",
+      "ID": 13,
+      "Tower": "Frost cannon",
+      "MatchesUsed": 2,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1,
+      "RealAvgDPG": 0.52,
+      "AvgDmgPerMatch": 3399,
+      "AvgKillsPerMatch": 12.5
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 0,
+      "Tower": "Mine P1",
+      "MatchesUsed": 10,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1.3,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 1,
+      "Tower": "Minigun",
+      "MatchesUsed": 82,
+      "WinRateWhenUsed": "19.5%",
+      "AvgUnitsPerMatch": 30.88,
+      "RealAvgDPG": 10.81,
+      "AvgDmgPerMatch": 125139,
+      "AvgKillsPerMatch": 229.5
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 2,
+      "Tower": "Vulcan",
+      "MatchesUsed": 145,
+      "WinRateWhenUsed": "20.7%",
+      "AvgUnitsPerMatch": 26.81,
+      "RealAvgDPG": 8.74,
+      "AvgDmgPerMatch": 112577,
+      "AvgKillsPerMatch": 196.1
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 4,
+      "Tower": "Rocket launcher",
+      "MatchesUsed": 307,
+      "WinRateWhenUsed": "11.4%",
+      "AvgUnitsPerMatch": 5.48,
+      "RealAvgDPG": 4.53,
+      "AvgDmgPerMatch": 44166,
+      "AvgKillsPerMatch": 59.4
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 7,
+      "Tower": "Money Tower",
+      "MatchesUsed": 5,
+      "WinRateWhenUsed": "20.0%",
+      "AvgUnitsPerMatch": 1,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 8,
+      "Tower": "Freezer",
+      "MatchesUsed": 8,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 11,
+      "Tower": "Harpoon",
+      "MatchesUsed": 117,
+      "WinRateWhenUsed": "17.1%",
+      "AvgUnitsPerMatch": 1,
+      "RealAvgDPG": 4.88,
+      "AvgDmgPerMatch": 28235,
+      "AvgKillsPerMatch": 68.7
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 12,
+      "Tower": "Booster",
+      "MatchesUsed": 166,
+      "WinRateWhenUsed": "26.5%",
+      "AvgUnitsPerMatch": 1.28,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 15,
+      "Tower": "Napalm Cannon",
+      "MatchesUsed": 42,
+      "WinRateWhenUsed": "23.8%",
+      "AvgUnitsPerMatch": 1.17,
+      "RealAvgDPG": 5.42,
+      "AvgDmgPerMatch": 55054,
+      "AvgKillsPerMatch": 92.4
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 16,
+      "Tower": "Thunderbolt",
+      "MatchesUsed": 31,
+      "WinRateWhenUsed": "22.6%",
+      "AvgUnitsPerMatch": 1.32,
+      "RealAvgDPG": 7.31,
+      "AvgDmgPerMatch": 50905,
+      "AvgKillsPerMatch": 77
+    },
+    {
+      "Mode": "Sandbox",
+      "ID": 17,
+      "Tower": "Net Mine",
+      "MatchesUsed": 4,
+      "WinRateWhenUsed": "0.0%",
+      "AvgUnitsPerMatch": 1.25,
+      "RealAvgDPG": 0,
+      "AvgDmgPerMatch": 0,
+      "AvgKillsPerMatch": 0
+    }
+  ],
+  "mapSummary": [
+    {
+      "mapId": 0,
+      "name": "The Village",
+      "campHardWins": 8,
+      "campInsaneWins": 8,
+      "sbxInsaneWins": 3,
+      "bestCampHard": "S2_VulcanFirst(WIN 125%)",
+      "bestCampInsane": "S2_VulcanFirst(WIN 127.5%)",
+      "bestSbxInsane": "S2_VulcanFirst(WIN 127.5%)"
+    },
+    {
+      "mapId": 1,
+      "name": "The Graveyard",
+      "campHardWins": 3,
+      "campInsaneWins": 3,
+      "sbxInsaneWins": 3,
+      "bestCampHard": "S1_MinigunFirst(WIN 128.6%)",
+      "bestCampInsane": "S1_MinigunFirst(WIN 88.6%)",
+      "bestSbxInsane": "S2_VulcanFirst(WIN 128.6%)"
+    },
+    {
+      "mapId": 2,
+      "name": "Old Factory",
+      "campHardWins": 3,
+      "campInsaneWins": 3,
+      "sbxInsaneWins": 2,
+      "bestCampHard": "S1_MinigunFirst(WIN 134%)",
+      "bestCampInsane": "S1_MinigunFirst(WIN 140.7%)",
+      "bestSbxInsane": "S1_MinigunFirst(WIN 140.7%)"
+    },
+    {
+      "mapId": 3,
+      "name": "Destroyed building",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W15/15)",
+      "bestCampInsane": "S1_MinigunFirst(W15/15)",
+      "bestSbxInsane": "S2_VulcanFirst(W15/15)"
+    },
+    {
+      "mapId": 4,
+      "name": "City",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W14/18)",
+      "bestCampInsane": "S1_MinigunFirst(W14/18)",
+      "bestSbxInsane": "S1_MinigunFirst(W14/18)"
+    },
+    {
+      "mapId": 5,
+      "name": "The Beach",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 8,
+      "bestCampHard": "S3_BalancedPro(W17/20)",
+      "bestCampInsane": "S3_BalancedPro(W8/20)",
+      "bestSbxInsane": "S1_MinigunFirst(WIN 120%)"
+    },
+    {
+      "mapId": 6,
+      "name": "The Park",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S2_VulcanFirst(W9/20)",
+      "bestCampInsane": "S5_NapalmFrostAoE(W3/20)",
+      "bestSbxInsane": "S3_BalancedPro(W3/20)"
+    },
+    {
+      "mapId": 7,
+      "name": "The Sewer",
+      "campHardWins": 3,
+      "campInsaneWins": 3,
+      "sbxInsaneWins": 3,
+      "bestCampHard": "S1_MinigunFirst(WIN 114.4%)",
+      "bestCampInsane": "S1_MinigunFirst(WIN 114.4%)",
+      "bestSbxInsane": "S2_VulcanFirst(WIN 114.4%)"
+    },
+    {
+      "mapId": 8,
+      "name": "New Clear City",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S3_BalancedPro(W5/12)",
+      "bestCampInsane": "S3_BalancedPro(W4/12)",
+      "bestSbxInsane": "S6_LaserThunder(W12/12)"
+    },
+    {
+      "mapId": 9,
+      "name": "Military Base",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 2,
+      "bestCampHard": "S1_MinigunFirst(W5/15)",
+      "bestCampInsane": "S1_MinigunFirst(W5/15)",
+      "bestSbxInsane": "S8_AntiSpecialRange(WIN 105.5%)"
+    },
+    {
+      "mapId": 10,
+      "name": "Uranium Mine",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S3_BalancedPro(W32/40)",
+      "bestCampInsane": "S3_BalancedPro(W32/40)",
+      "bestSbxInsane": "S3_BalancedPro(W32/40)"
+    },
+    {
+      "mapId": 11,
+      "name": "Ancient Ship",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 1,
+      "bestCampHard": "S1_MinigunFirst(W8/25)",
+      "bestCampInsane": "S1_MinigunFirst(W8/25)",
+      "bestSbxInsane": "S7_SellAndPivot(WIN 103.5%)"
+    },
+    {
+      "mapId": 12,
+      "name": "Amazon Forest",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 3,
+      "bestCampHard": "S1_MinigunFirst(W4/20)",
+      "bestCampInsane": "S1_MinigunFirst(W4/20)",
+      "bestSbxInsane": "S3_BalancedPro(WIN 109.3%)"
+    },
+    {
+      "mapId": 13,
+      "name": "The Eternal Ice",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W2/18)",
+      "bestCampInsane": "S1_MinigunFirst(W2/18)",
+      "bestSbxInsane": "S1_MinigunFirst(W9/18)"
+    },
+    {
+      "mapId": 14,
+      "name": "Holiday Horrors",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W19/20)",
+      "bestCampInsane": "S1_MinigunFirst(W5/20)",
+      "bestSbxInsane": "S2_VulcanFirst(W5/20)"
+    },
+    {
+      "mapId": 15,
+      "name": "Disco Dancer",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W21/30)",
+      "bestCampInsane": "S1_MinigunFirst(W21/30)",
+      "bestSbxInsane": "S1_MinigunFirst(W21/30)"
+    },
+    {
+      "mapId": 16,
+      "name": "Casino BRoyale",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W18/20)",
+      "bestCampInsane": "S1_MinigunFirst(W18/20)",
+      "bestSbxInsane": "S1_MinigunFirst(W18/20)"
+    },
+    {
+      "mapId": 17,
+      "name": "The Castle",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W15/21)",
+      "bestCampInsane": "S4_BoosterCluster(W2/21)",
+      "bestSbxInsane": "S1_MinigunFirst(W12/21)"
+    },
+    {
+      "mapId": 18,
+      "name": "Mystic Forest",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 1,
+      "bestCampHard": "S8_AntiSpecialRange(W7/20)",
+      "bestCampInsane": "S1_MinigunFirst(W6/20)",
+      "bestSbxInsane": "S6_LaserThunder(WIN 115.4%)"
+    },
+    {
+      "mapId": 19,
+      "name": "Desert Strike",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S3_BalancedPro(W21/35)",
+      "bestCampInsane": "S1_MinigunFirst(W8/35)",
+      "bestSbxInsane": "S1_MinigunFirst(W8/35)"
+    },
+    {
+      "mapId": 20,
+      "name": "Space Nightmare",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W3/20)",
+      "bestCampInsane": "S4_BoosterCluster(W2/20)",
+      "bestSbxInsane": "S4_BoosterCluster(W2/20)"
+    },
+    {
+      "mapId": 21,
+      "name": "ZombiOZ",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W18/20)",
+      "bestCampInsane": "S1_MinigunFirst(W17/20)",
+      "bestSbxInsane": "S1_MinigunFirst(W17/20)"
+    },
+    {
+      "mapId": 22,
+      "name": "A Country Incident",
+      "campHardWins": 8,
+      "campInsaneWins": 8,
+      "sbxInsaneWins": 3,
+      "bestCampHard": "S1_MinigunFirst(WIN 165%)",
+      "bestCampInsane": "S2_VulcanFirst(WIN 180%)",
+      "bestSbxInsane": "S2_VulcanFirst(WIN 180%)"
+    },
+    {
+      "mapId": 23,
+      "name": "The River",
+      "campHardWins": 3,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(WIN 166.7%)",
+      "bestCampInsane": "S1_MinigunFirst(W8/25)",
+      "bestSbxInsane": "S4_BoosterCluster(W1/25)"
+    },
+    {
+      "mapId": 24,
+      "name": "Destroyed Factory",
+      "campHardWins": 1,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S3_BalancedPro(WIN 15%)",
+      "bestCampInsane": "S1_MinigunFirst(W19/20)",
+      "bestSbxInsane": "S1_MinigunFirst(W19/20)"
+    },
+    {
+      "mapId": 25,
+      "name": "A Shore of Survivals",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W19/20)",
+      "bestCampInsane": "S8_AntiSpecialRange(W3/20)",
+      "bestSbxInsane": "S1_MinigunFirst(W18/20)"
+    },
+    {
+      "mapId": 26,
+      "name": "The Amazon Village",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S4_BoosterCluster(W1/20)",
+      "bestCampInsane": "S1_MinigunFirst(W7/20)",
+      "bestSbxInsane": "S2_VulcanFirst(W7/20)"
+    },
+    {
+      "mapId": 27,
+      "name": "The Flying Dutchman",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W12/20)",
+      "bestCampInsane": "S1_MinigunFirst(W12/20)",
+      "bestSbxInsane": "S1_MinigunFirst(W11/20)"
+    },
+    {
+      "mapId": 28,
+      "name": "Area 52",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W20/20)",
+      "bestCampInsane": "S1_MinigunFirst(W20/20)",
+      "bestSbxInsane": "S1_MinigunFirst(W20/20)"
+    },
+    {
+      "mapId": 29,
+      "name": "Desert Escape",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W20/20)",
+      "bestCampInsane": "S1_MinigunFirst(W20/20)",
+      "bestSbxInsane": "S1_MinigunFirst(W20/20)"
+    },
+    {
+      "mapId": 30,
+      "name": "Fear The Deep",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W22/25)",
+      "bestCampInsane": "S4_BoosterCluster(W2/25)",
+      "bestSbxInsane": "S4_BoosterCluster(W2/25)"
+    },
+    {
+      "mapId": 31,
+      "name": "Ragnar�k",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W26/35)",
+      "bestCampInsane": "S8_AntiSpecialRange(W6/35)",
+      "bestSbxInsane": "S8_AntiSpecialRange(W6/35)"
+    },
+    {
+      "mapId": 32,
+      "name": "The Great Wall",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S3_BalancedPro(W1/20)",
+      "bestCampInsane": "S3_BalancedPro(W1/20)",
+      "bestSbxInsane": "S4_BoosterCluster(W1/20)"
+    },
+    {
+      "mapId": 33,
+      "name": "Kraken Bay",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W5/20)",
+      "bestCampInsane": "S2_VulcanFirst(W2/20)",
+      "bestSbxInsane": "S5_NapalmFrostAoE(W18/20)"
+    },
+    {
+      "mapId": 34,
+      "name": "Tibet Puzzle",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W4/26)",
+      "bestCampInsane": "S2_VulcanFirst(W2/26)",
+      "bestSbxInsane": "S3_BalancedPro(W2/26)"
+    },
+    {
+      "mapId": 35,
+      "name": "The Siege",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W17/30)",
+      "bestCampInsane": "S1_MinigunFirst(W15/30)",
+      "bestSbxInsane": "S1_MinigunFirst(W15/30)"
+    },
+    {
+      "mapId": 36,
+      "name": "The Secret Lab: Time Portal",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S8_AntiSpecialRange(W7/25)",
+      "bestCampInsane": "S8_AntiSpecialRange(W6/25)",
+      "bestSbxInsane": "S2_VulcanFirst(W21/25)"
+    },
+    {
+      "mapId": 37,
+      "name": "Norway",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W24/25)",
+      "bestCampInsane": "S8_AntiSpecialRange(W5/25)",
+      "bestSbxInsane": "S8_AntiSpecialRange(W7/25)"
+    },
+    {
+      "mapId": 38,
+      "name": "Airbase Battle",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W19/25)",
+      "bestCampInsane": "S6_LaserThunder(W3/25)",
+      "bestSbxInsane": "S1_MinigunFirst(W13/25)"
+    },
+    {
+      "mapId": 39,
+      "name": "Christmas Eve",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W14/20)",
+      "bestCampInsane": "S1_MinigunFirst(W15/20)",
+      "bestSbxInsane": "S1_MinigunFirst(W14/20)"
+    },
+    {
+      "mapId": 40,
+      "name": "Easter Beasts",
+      "campHardWins": 0,
+      "campInsaneWins": 0,
+      "sbxInsaneWins": 0,
+      "bestCampHard": "S1_MinigunFirst(W18/25)",
+      "bestCampInsane": "S1_MinigunFirst(W18/25)",
+      "bestSbxInsane": "S1_MinigunFirst(W18/25)"
+    }
+  ]
+}

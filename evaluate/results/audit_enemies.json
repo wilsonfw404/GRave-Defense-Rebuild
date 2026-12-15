@@ -1,0 +1,588 @@
+[
+  {
+    "id": 0,
+    "name": "Creepy worm",
+    "name_zh": "悚然蠕虫",
+    "hp": 120,
+    "speed": 30,
+    "speed_scaled": 500,
+    "speedPxPerSec": 30,
+    "reward": 25,
+    "hpPerGold": 4.8,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Very slow"
+    ]
+  },
+  {
+    "id": 1,
+    "name": "Phantom",
+    "name_zh": "幽灵",
+    "hp": 320,
+    "speed": 40,
+    "speed_scaled": 666,
+    "speedPxPerSec": 39.96,
+    "reward": 50,
+    "hpPerGold": 6.4,
+    "layer": "air",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Slow"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "Evil Zombie",
+    "name_zh": "邪恶僵尸",
+    "hp": 1000,
+    "speed": 20,
+    "speed_scaled": 333,
+    "speedPxPerSec": 19.98,
+    "reward": 75,
+    "hpPerGold": 13.33,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Slow"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "Mummy",
+    "name_zh": "木乃伊",
+    "hp": 1000,
+    "speed": 30,
+    "speed_scaled": 500,
+    "speedPxPerSec": 30,
+    "reward": 200,
+    "hpPerGold": 5,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Slow"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "Skeleton",
+    "name_zh": "骷髅",
+    "hp": 180,
+    "speed": 25,
+    "speed_scaled": 416,
+    "speedPxPerSec": 24.96,
+    "reward": 30,
+    "hpPerGold": 6,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Very slow"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "Vampire Bat",
+    "name_zh": "吸血蝙蝠",
+    "hp": 250,
+    "speed": 30,
+    "speed_scaled": 500,
+    "speedPxPerSec": 30,
+    "reward": 40,
+    "hpPerGold": 6.25,
+    "layer": "air",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Very slow"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "Ghost",
+    "name_zh": "鬼魂",
+    "hp": 250,
+    "speed": 60,
+    "speed_scaled": 1000,
+    "speedPxPerSec": 60,
+    "reward": 75,
+    "hpPerGold": 3.33,
+    "layer": "air",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Slow"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Panther",
+    "name_zh": "美洲豹",
+    "hp": 3000,
+    "speed": 100,
+    "speed_scaled": 1666,
+    "speedPxPerSec": 99.96,
+    "reward": 1000,
+    "hpPerGold": 3,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Fast"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "Gargoyle",
+    "name_zh": "石像鬼",
+    "hp": 500,
+    "speed": 90,
+    "speed_scaled": 1500,
+    "speedPxPerSec": 90,
+    "reward": 500,
+    "hpPerGold": 1,
+    "layer": "air",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Fast"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "Hell Zombie",
+    "name_zh": "地狱僵尸",
+    "hp": 1200,
+    "speed": 25,
+    "speed_scaled": 416,
+    "speedPxPerSec": 24.96,
+    "reward": 200,
+    "hpPerGold": 6,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Average"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "Dracula",
+    "name_zh": "德库拉",
+    "hp": 10000,
+    "speed": 45,
+    "speed_scaled": 750,
+    "speedPxPerSec": 45,
+    "reward": 1500,
+    "hpPerGold": 6.67,
+    "layer": "air",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Very fast"
+    ]
+  },
+  {
+    "id": 11,
+    "name": "Frankenstein's monster",
+    "name_zh": "科学怪人",
+    "hp": 22000,
+    "speed": 75,
+    "speed_scaled": 1250,
+    "speedPxPerSec": 75,
+    "reward": 2500,
+    "hpPerGold": 8.8,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Very fast"
+    ]
+  },
+  {
+    "id": 12,
+    "name": "Mutant Queen",
+    "name_zh": "异形皇后",
+    "hp": 33000,
+    "speed": 50,
+    "speed_scaled": 833,
+    "speedPxPerSec": 49.98,
+    "reward": 4000,
+    "hpPerGold": 8.25,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Very fast"
+    ]
+  },
+  {
+    "id": 13,
+    "name": "Kamikaze",
+    "name_zh": "神风敢死队",
+    "hp": 700,
+    "speed": 25,
+    "speed_scaled": 416,
+    "speedPxPerSec": 24.96,
+    "reward": 0,
+    "hpPerGold": null,
+    "layer": "ground",
+    "behavior": "TYPE_EXPLODE",
+    "extra_params": [
+      70
+    ],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_EXPLODE",
+      "speed_tier:Very slow",
+      "explode_on_death_radius_px:70"
+    ]
+  },
+  {
+    "id": 14,
+    "name": "Mantis",
+    "name_zh": "异形",
+    "hp": 1000,
+    "speed": 40,
+    "speed_scaled": 666,
+    "speedPxPerSec": 39.96,
+    "reward": 300,
+    "hpPerGold": 3.33,
+    "layer": "air",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Average"
+    ]
+  },
+  {
+    "id": 15,
+    "name": "Big G.",
+    "name_zh": "古鲁姆",
+    "hp": 2000,
+    "speed": 25,
+    "speed_scaled": 416,
+    "speedPxPerSec": 24.96,
+    "reward": 300,
+    "hpPerGold": 6.67,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Average"
+    ]
+  },
+  {
+    "id": 16,
+    "name": "Death",
+    "name_zh": "死亡",
+    "hp": 3000,
+    "speed": 20,
+    "speed_scaled": 333,
+    "speedPxPerSec": 19.98,
+    "reward": 400,
+    "hpPerGold": 7.5,
+    "layer": "ground",
+    "behavior": "TYPE_HEAL",
+    "extra_params": [
+      80,
+      3000,
+      45
+    ],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_HEAL",
+      "speed_tier:Fast",
+      "heal_aura_params:[80, 3000, 45]"
+    ]
+  },
+  {
+    "id": 17,
+    "name": "Dead witch",
+    "name_zh": "尸巫",
+    "hp": 5000,
+    "speed": 50,
+    "speed_scaled": 833,
+    "speedPxPerSec": 49.98,
+    "reward": 800,
+    "hpPerGold": 6.25,
+    "layer": "air",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Fast"
+    ]
+  },
+  {
+    "id": 18,
+    "name": "Frost Spider",
+    "name_zh": "霜冻蜘蛛",
+    "hp": 200,
+    "speed": 75,
+    "speed_scaled": 1250,
+    "speedPxPerSec": 75,
+    "reward": 50,
+    "hpPerGold": 4,
+    "layer": "ground",
+    "behavior": "TYPE_LOCK",
+    "extra_params": [
+      70,
+      6000
+    ],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_LOCK",
+      "speed_tier:Average",
+      "lock_towers_radius_px:70",
+      "lock_towers_duration_ms:6000"
+    ]
+  },
+  {
+    "id": 19,
+    "name": "Carrier Dragon",
+    "name_zh": "载人龙",
+    "hp": 2500,
+    "speed": 50,
+    "speed_scaled": 833,
+    "speedPxPerSec": 49.98,
+    "reward": 800,
+    "hpPerGold": 3.13,
+    "layer": "air",
+    "behavior": "TYPE_TRANSPORT",
+    "extra_params": [
+      600,
+      9
+    ],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_TRANSPORT",
+      "speed_tier:Fast",
+      "transport_params:[600, 9]"
+    ]
+  },
+  {
+    "id": 20,
+    "name": "Alien Queen",
+    "name_zh": "外星女王",
+    "hp": 2500,
+    "speed": 30,
+    "speed_scaled": 500,
+    "speedPxPerSec": 30,
+    "reward": 500,
+    "hpPerGold": 5,
+    "layer": "ground",
+    "behavior": "TYPE_SPAWN",
+    "extra_params": [
+      4000,
+      3000,
+      84,
+      21,
+      22
+    ],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SPAWN",
+      "speed_tier:Fast",
+      "spawn_params:[4000, 3000, 84, 21, 22]"
+    ]
+  },
+  {
+    "id": 21,
+    "name": "Walk-oid",
+    "name_zh": "类似步行的",
+    "hp": 500,
+    "speed": 70,
+    "speed_scaled": 1166,
+    "speedPxPerSec": 69.96,
+    "reward": 50,
+    "hpPerGold": 10,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Slow"
+    ]
+  },
+  {
+    "id": 22,
+    "name": "Soar-oid",
+    "name_zh": "类似飞行的",
+    "hp": 500,
+    "speed": 70,
+    "speed_scaled": 1166,
+    "speedPxPerSec": 69.96,
+    "reward": 50,
+    "hpPerGold": 10,
+    "layer": "air",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Slow"
+    ]
+  },
+  {
+    "id": 23,
+    "name": "Zputnik",
+    "name_zh": "Shadow Mechanic",
+    "hp": 350,
+    "speed": 65,
+    "speed_scaled": 1083,
+    "speedPxPerSec": 64.98,
+    "reward": 80,
+    "hpPerGold": 4.38,
+    "layer": "air",
+    "behavior": "TYPE_DOWNGRADE",
+    "extra_params": [
+      70,
+      6000
+    ],
+    "traits": [
+      "layer:air",
+      "creep_type:TYPE_DOWNGRADE",
+      "speed_tier:Very slow",
+      "downgrade_lock_radius_px:70",
+      "downgrade_lock_duration_ms:6000"
+    ]
+  },
+  {
+    "id": 24,
+    "name": "Zombie Santa",
+    "name_zh": null,
+    "hp": 93000,
+    "speed": 30,
+    "speed_scaled": 500,
+    "speedPxPerSec": 30,
+    "reward": 500,
+    "hpPerGold": 186,
+    "layer": "ground",
+    "behavior": "TYPE_SPAWN",
+    "extra_params": [
+      4000,
+      3000,
+      90,
+      25
+    ],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SPAWN",
+      "speed_tier:Fast",
+      "spawn_params:[4000, 3000, 90, 25]"
+    ]
+  },
+  {
+    "id": 25,
+    "name": "Evil Elf",
+    "name_zh": null,
+    "hp": 1250,
+    "speed": 80,
+    "speed_scaled": 1333,
+    "speedPxPerSec": 79.98,
+    "reward": 45,
+    "hpPerGold": 27.78,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Very slow"
+    ]
+  },
+  {
+    "id": 26,
+    "name": "Easter Eggie",
+    "name_zh": null,
+    "hp": 850,
+    "speed": 60,
+    "speed_scaled": 1000,
+    "speedPxPerSec": 60,
+    "reward": 35,
+    "hpPerGold": 24.29,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Very slow"
+    ]
+  },
+  {
+    "id": 27,
+    "name": "Robbit",
+    "name_zh": null,
+    "hp": 1300,
+    "speed": 35,
+    "speed_scaled": 583,
+    "speedPxPerSec": 34.98,
+    "reward": 200,
+    "hpPerGold": 6.5,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Average"
+    ]
+  },
+  {
+    "id": 28,
+    "name": "Big G.",
+    "name_zh": "古鲁姆",
+    "hp": 2500,
+    "speed": 35,
+    "speed_scaled": 583,
+    "speedPxPerSec": 34.98,
+    "reward": 350,
+    "hpPerGold": 7.14,
+    "layer": "ground",
+    "behavior": "TYPE_SIMPLE",
+    "extra_params": [],
+    "traits": [
+      "layer:ground",
+      "creep_type:TYPE_SIMPLE",
+      "speed_tier:Average"
+    ]
+  }
+]
