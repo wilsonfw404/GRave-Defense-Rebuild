@@ -633,3 +633,84 @@ function runMs(state: ReturnType<typeof createMatchState>, durationMs: number): 
   assert(sDrop.drops.length === 0, `Expected expired drop to be removed, remaining=${sDrop.drops.length}`);
   console.log('[PASS] Expired map drops are automatically removed from battlefield state');
 }
+
+// 16. 驗證 MoneyTower 不受空轉／連擊冷卻影響，對範圍內每幀與連續擊殺皆 100% 觸發收割（含 1x/3x 與炸藥擊殺）
+{
+  const moneyTpl = catalog.towersById.get(7)!;
+  const lv1 = moneyTpl.levels[0];
+
+  // (a) 連續 10 幀每幀各有 1 隻怪物死亡（間隔 16.67ms < 100ms），每隻皆應獲得 70 金幣
+  const sSeq = createMatchState(catalog, {
+    mapId: 0,
+    difficultyIndex: 1,
+    sandboxUnlockAllTowers: true,
+    seed: 314,
+  });
+  sSeq.cash = 50000;
+  assert(buildTower(sSeq, catalog, 23, 7).ok, 'Build MoneyTower for sequential test');
+  runMs(sSeq, 3050);
+  // 保留第 15 波尚未生成，確保這 10 幀期間對局維持 playing 狀態
+  sSeq.spawnQueue.forEach((w) => {
+    if (w.waveNumber < 15) w.spawned = true;
+  });
+  for (let tick = 0; tick < 10; tick++) {
+    sSeq.diedThisTick.push({ reward: 100, x: 144, y: 368 });
+    const before = sSeq.cash;
+    stepSimulation(sSeq, catalog, FIXED_STEP_MS);
+    const gained = sSeq.cash - before;
+    assert(
+      gained === lv1.damage,
+      `Tick ${tick}: expected MoneyTower +${lv1.damage}, got +${gained}`,
+    );
+  }
+
+  // (b) 實戰擊殺：Laser (slot 19) 於 MoneyTower (slot 23, range 85) 範圍內擊殺整波怪物，不可漏收任何一隻
+  for (const speed of [1, 3] as const) {
+    const sCombat = createMatchState(catalog, {
+      mapId: 0,
+      difficultyIndex: 1,
+      sandboxUnlockAllTowers: true,
+      seed: 42,
+    });
+    sCombat.gameSpeed = speed;
+    sCombat.cash = 100000;
+    assert(buildTower(sCombat, catalog, 23, 7).ok, 'Build MoneyTower');
+    assert(buildTower(sCombat, catalog, 19, 14).ok, 'Build Laser');
+    runMs(sCombat, 3100);
+    callNextWaveEarly(sCombat, catalog);
+
+    let expectedBonus = 0;
+    let actualBonus = 0;
+    const mt = sCombat.towers.find((t) => t.templateId === 7)!;
+    const ticks = Math.ceil(75000 / (FIXED_STEP_MS * speed));
+    for (let i = 0; i < ticks; i++) {
+      const prevCreeps = new Map(
+        sCombat.creeps.filter((c) => c.hp > 0).map((c) => [c.uid, { x: c.x, y: c.y, reward: c.reward }]),
+      );
+      const prevKills = sCombat.kills;
+      const prevCash = sCombat.cash;
+      stepSimulation(sCombat, catalog, FIXED_STEP_MS);
+      const cashDiff = sCombat.cash - prevCash;
+      let killRewards = 0;
+      if (sCombat.kills > prevKills) {
+        const currUids = new Set(sCombat.creeps.map((c) => c.uid));
+        for (const [uid, c] of prevCreeps) {
+          if (!currUids.has(uid)) {
+            killRewards += c.reward;
+            // 排除單幀移動剛跨過 85px 邊界的臨界誤差，Laser 擊殺點皆在 45px 內
+            if (Math.hypot(c.x - mt.x, c.y - mt.y) <= lv1.range - 5 && mt.buildState === 'active') {
+              expectedBonus += Math.trunc((c.reward * lv1.damage) / 100);
+            }
+          }
+        }
+      }
+      actualBonus += cashDiff - killRewards;
+    }
+    assert(expectedBonus > 0, `Expected in-range kills at ${speed}x`);
+    assert(
+      actualBonus === expectedBonus,
+      `MoneyTower ${speed}x missed bonus gold: expected +${expectedBonus}, got +${actualBonus}`,
+    );
+  }
+  console.log('[PASS] MoneyTower 100% kill harvest across consecutive ticks and 1x/3x combat');
+}

@@ -1276,17 +1276,13 @@ function stepTowers(
       continue;
     }
 
-    if (tpl.tower_class === 'PowerTower') continue;
+    // PowerTower（被動光環）與 MoneyTower（延後至本幀所有擊殺結算後統一收割）不於此處扣減冷卻或開火
+    if (tpl.tower_class === 'PowerTower' || tpl.tower_class === 'MoneyTower') continue;
 
     if (tower.cooldownMs > 0) {
       tower.cooldownMs = Math.max(0, tower.cooldownMs - dtMs);
     }
     if (tower.cooldownMs > 0) continue;
-
-    // 1) MoneyTower 延後至本幀所有擊殺結算後統一收割，避免建造順序影響判定
-    if (tpl.tower_class === 'MoneyTower') {
-      continue;
-    }
 
     // 2) MineTower / MineNetTower (`0x02931c`, `0x028ff8`): 觸發後進入引信倒數再自毀
     if (tpl.tower_class === 'MineTower' || tpl.tower_class === 'MineNetTower') {
@@ -1606,45 +1602,41 @@ function stepTowers(
     });
   }
 
-  // MoneyTower 第二段結算：捕捉本幀所有擊殺（投射物、瞬傷、火焰、炸藥）
-  for (const tower of state.towers) {
-    if (tower.buildState !== 'active') continue;
-    const tpl = catalog.towersById.get(tower.templateId);
-    if (!tpl || tpl.tower_class !== 'MoneyTower') continue;
-    if (tower.cooldownMs > 0) {
-      tower.cooldownMs = Math.max(0, tower.cooldownMs - dtMs);
-    }
-    if (tower.cooldownMs > 0) continue;
+  // MoneyTower 第二段結算：捕捉本幀所有擊殺（投射物、瞬傷、火焰、炸藥）；
+  // diedThisTick 僅存活單幀，故不得以 cooldownMs 跳過任何幀，確保範圍內每次擊殺皆能穩定收割
+  if (state.diedThisTick.length > 0) {
+    for (const tower of state.towers) {
+      if (tower.buildState !== 'active') continue;
+      const tpl = catalog.towersById.get(tower.templateId);
+      if (!tpl || tpl.tower_class !== 'MoneyTower') continue;
 
-    const lv = getTowerLevelData(tpl, tower.levelIndex);
-    const boostedDmg = Math.trunc((lv.damage * tower.damageBoostPct) / 100);
-    const boostedCooldown = getBoostedCooldownMs(lv.cooldown_ms, tower.rateBoostPct);
-    tower.cooldownMs = boostedCooldown;
-
-    const rSq = lv.range * lv.range;
-    let earned = 0;
-    for (const dead of state.diedThisTick) {
-      if (distanceSq(tower.x, tower.y, dead.x, dead.y) <= rSq) {
-        earned += Math.trunc((dead.reward * boostedDmg) / 100);
+      const lv = getTowerLevelData(tpl, tower.levelIndex);
+      const boostedDmg = Math.trunc((lv.damage * tower.damageBoostPct) / 100);
+      const rSq = lv.range * lv.range;
+      let earned = 0;
+      for (const dead of state.diedThisTick) {
+        if (distanceSq(tower.x, tower.y, dead.x, dead.y) <= rSq) {
+          earned += Math.trunc((dead.reward * boostedDmg) / 100);
+        }
       }
-    }
-    if (earned > 0) {
-      state.cash += earned;
-      tower.lastFiredAtMs = state.elapsedMs;
-      tower.lastFiredAnimId = 81;
-      pushFx(state, {
-        kind: 'bonus',
-        x: tower.x,
-        y: tower.y - 12,
-        radius: 18,
-        ttlMs: 420,
-        text: `+$${earned}`,
-        color: 0xfacc15,
-        animId: 81,
-        towerTemplateId: tower.templateId,
-        towerLevelIndex: tower.levelIndex,
-      });
-      pushSound(state, 'bonus', { towerTemplateId: tower.templateId, bonusId: 0 });
+      if (earned > 0) {
+        state.cash += earned;
+        tower.lastFiredAtMs = state.elapsedMs;
+        tower.lastFiredAnimId = 81;
+        pushFx(state, {
+          kind: 'bonus',
+          x: tower.x,
+          y: tower.y - 12,
+          radius: 18,
+          ttlMs: 420,
+          text: `+$${earned}`,
+          color: 0xfacc15,
+          animId: 81,
+          towerTemplateId: tower.templateId,
+          towerLevelIndex: tower.levelIndex,
+        });
+        pushSound(state, 'bonus', { towerTemplateId: tower.templateId, bonusId: 0 });
+      }
     }
   }
 
