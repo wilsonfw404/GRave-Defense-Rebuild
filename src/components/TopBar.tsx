@@ -294,7 +294,8 @@ export function TopBar({
               <AlertTriangle size={12} aria-hidden="true" />
               {topThreatBadges.map((badge) => (
                 <span key={badge.id} className={`threat-badge threat-${badge.tone}`}>
-                  <span aria-hidden="true">{badge.symbol}</span> {badge.shortLabel}
+                  <span aria-hidden="true">{badge.symbol}</span>
+                  <span className="threat-badge-label">{badge.shortLabel}</span>
                 </span>
               ))}
               {extraThreatCount > 0 && (
@@ -352,20 +353,40 @@ export function TopBar({
       </div>
 
       <div className="top-bar-controls">
-        {upgradeableCount > 0 && onCycleUpgradeableTower && hud.phase === 'playing' && (
+        {onCycleUpgradeableTower && (
           <button
             type="button"
-            className="btn-control control-core btn-upgrade-jump"
+            className={`btn-control control-core btn-upgrade-jump ${
+              upgradeableCount > 0 && hud.phase === 'playing' ? 'has-upgradeable' : 'is-empty'
+            }`}
+            disabled={upgradeableCount === 0 || hud.phase !== 'playing'}
             onClick={onCycleUpgradeableTower}
-            title={pickLang(
+            title={
+              upgradeableCount > 0 && hud.phase === 'playing'
+                ? pickLang(
+                    lang,
+                    `有 ${upgradeableCount} 座砲塔可立即升級，點擊快速定位（快捷鍵 Tab）`,
+                    `有 ${upgradeableCount} 座炮塔可立即升级，点击快速定位（快捷键 Tab）`,
+                    `${upgradeableCount} tower(s) ready to upgrade — click to focus (hotkey Tab)`,
+                  )
+                : pickLang(
+                    lang,
+                    '目前沒有可立即升級的砲塔（快捷鍵 Tab）',
+                    '当前没有可立即升级的炮塔（快捷键 Tab）',
+                    'No towers currently ready to upgrade (hotkey Tab)',
+                  )
+            }
+            aria-label={pickLang(
               lang,
-              `有 ${upgradeableCount} 座砲塔可立即升級，點擊快速定位（快捷鍵 Tab）`,
-              `有 ${upgradeableCount} 座炮塔可立即升级，点击快速定位（快捷键 Tab）`,
-              `${upgradeableCount} tower(s) ready to upgrade — click to focus (hotkey Tab)`,
+              `可升級砲塔 ${upgradeableCount} 座`,
+              `可升级炮塔 ${upgradeableCount} 座`,
+              `${upgradeableCount} upgradeable towers`,
             )}
           >
             <ArrowUpCircle size={15} aria-hidden="true" />
-            <span className="control-label">{pickLang(lang, '可升級', '可升级', 'Upgrade')}</span>
+            <span className="control-label control-label-xl">
+              {pickLang(lang, '可升級', '可升级', 'Upgrade')}
+            </span>
             <span className="upgrade-jump-badge">{upgradeableCount}</span>
           </button>
         )}

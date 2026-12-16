@@ -450,6 +450,8 @@ body,
   color: var(--text-primary);
   font-size: 0.8rem;
   font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   box-shadow: var(--shadow-control);
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 90ms ease;
@@ -482,31 +484,42 @@ body,
   color: #bae6fd;
 }
 
-.btn-upgrade-jump {
+.btn-upgrade-jump.has-upgradeable {
   border-color: rgba(52, 211, 153, 0.52);
   background: linear-gradient(180deg, rgba(16, 185, 129, 0.24) 0%, rgba(6, 95, 70, 0.22) 100%);
   color: #a7f3d0;
 }
 
-.btn-upgrade-jump:hover:not(:disabled) {
+.btn-upgrade-jump.has-upgradeable:hover:not(:disabled) {
   border-color: rgba(52, 211, 153, 0.85);
   background: linear-gradient(180deg, rgba(16, 185, 129, 0.34) 0%, rgba(6, 95, 70, 0.3) 100%);
   color: #ecfdf5;
 }
 
+.btn-upgrade-jump.is-empty {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .upgrade-jump-badge {
   display: inline-grid;
   place-items: center;
-  min-inline-size: 1.25rem;
+  min-inline-size: 1.35rem;
   block-size: 1.15rem;
-  padding-inline: 0.28rem;
+  padding-inline: 0.26rem;
   border-radius: 999px;
-  background: #10b981;
-  color: #052e16;
+  background: rgba(148, 163, 184, 0.26);
+  color: #cbd5e1;
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: 0.68rem;
   font-weight: 800;
   line-height: 1;
+}
+
+.btn-upgrade-jump.has-upgradeable .upgrade-jump-badge {
+  background: #10b981;
+  color: #052e16;
 }
 
 .main-workspace {
@@ -860,6 +873,13 @@ kbd {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 0.5rem;
+}
+
+.tower-action-row .btn-primary,
+.tower-action-row .btn-danger {
+  white-space: nowrap;
+  padding-inline: 0.65rem;
+  font-size: 0.8rem;
 }
 
 .btn-primary,
@@ -2600,6 +2620,8 @@ dialog::backdrop {
   border: 1px solid rgba(251, 146, 60, 0.35);
   background: rgba(15, 23, 42, 0.75);
   color: #fdba74;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -2685,6 +2707,7 @@ dialog::backdrop {
 .threat-badge {
   display: inline-flex;
   align-items: center;
+  gap: 0.2rem;
   padding: 0.06rem 0.36rem;
   border-radius: 999px;
   font-size: 0.66rem;
@@ -4174,12 +4197,20 @@ dialog::backdrop {
     gap: 0.26rem;
   }
 
+  .topbar-divider {
+    margin-inline: 0.02rem;
+  }
+}
+
+@media (max-width: 1560px) {
   .top-bar .control-label-xl {
     display: none;
   }
+}
 
-  .topbar-divider {
-    margin-inline: 0.02rem;
+@media (max-width: 1440px) {
+  .topbar-threat-strip .threat-badge-label {
+    display: none;
   }
 }
 
