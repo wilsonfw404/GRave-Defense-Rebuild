@@ -21,6 +21,13 @@ import {
   stepSimulation,
   upgradeTower,
 } from '../src/engine/simulation.ts';
+import {
+  createActiveMatchSnapshot,
+  createDefaultProgress,
+  exportPlayerProgressCode,
+  importPlayerProgressCode,
+  parseActiveMatchSnapshot,
+} from '../src/engine/storage.ts';
 import type { RawGameData } from '../src/engine/types.ts';
 
 function assert(cond: unknown, msg: string): asserts cond {
@@ -713,4 +720,59 @@ function runMs(state: ReturnType<typeof createMatchState>, durationMs: number): 
     );
   }
   console.log('[PASS] MoneyTower 100% kill harvest across consecutive ticks and 1x/3x combat');
+}
+
+// 17. 驗證 D1 跨裝置存檔 Base64/JSON 匯出匯入與 D3 戰局快照序列化／確定性續玩
+{
+  const progress = createDefaultProgress();
+  progress.totalPoints = 4321;
+  progress.unlockedAllCampaigns = true;
+  progress.language = 'en';
+  progress.audio.masterVolume = 0.7;
+  progress.completedMaps[0] = { bestScore: 1500, bestHpPct: 100, bestDifficulty: 2, clears: 3 };
+  progress.completedMaps[19] = { bestScore: 2800, bestHpPct: 85, bestDifficulty: 1, clears: 1 };
+
+  const b64Code = exportPlayerProgressCode(progress, 'base64');
+  assert(b64Code.startsWith('GDHD1:'), 'Expected GDHD1: prefix for Base64 export');
+  const impB64 = importPlayerProgressCode(b64Code);
+  assert(impB64.ok, 'Base64 import should succeed');
+  assert(impB64.summary.totalPoints === 4321, 'Imported totalPoints mismatch');
+  assert(impB64.summary.clearedMaps === 2, 'Imported clearedMaps mismatch');
+  assert(impB64.progress.completedMaps[19]?.bestHpPct === 85, 'Imported map 19 record mismatch');
+  assert(impB64.progress.language === 'en', 'Imported language mismatch');
+  assert(Math.abs(impB64.progress.audio.masterVolume - 0.7) < 1e-6, 'Imported audio mismatch');
+
+  const jsonCode = exportPlayerProgressCode(progress, 'json');
+  const impJson = importPlayerProgressCode(jsonCode);
+  assert(impJson.ok && impJson.summary.totalPoints === 4321, 'JSON import should succeed');
+
+  assert(!importPlayerProgressCode('').ok, 'Empty backup code must fail');
+  assert(!importPlayerProgressCode('GDHD1:%%%invalid%%%').ok, 'Corrupted Base64 must fail');
+  assert(!importPlayerProgressCode('{"foo":123}').ok, 'Unrelated JSON must fail');
+
+  // D3: 戰局中途快照與續玩確定性（對照組持續模擬 vs 快照反序列化後繼續模擬）
+  const sLive = createMatchState(catalog, { mapId: 0, difficultyIndex: 1, seed: 2026 });
+  assert(buildTower(sLive, catalog, 12, 1).ok, 'Build Minigun before snapshot');
+  assert(buildTower(sLive, catalog, 14, 2).ok, 'Build Vulcan before snapshot');
+  runMs(sLive, 5000);
+  callNextWaveEarly(sLive);
+  runMs(sLive, 4000);
+
+  const snapshotJson = JSON.stringify(createActiveMatchSnapshot(sLive, 1700000000000));
+  const restored = parseActiveMatchSnapshot(JSON.parse(snapshotJson), catalog);
+  assert(restored !== null, 'Snapshot restore should succeed');
+  assert(restored.state.paused === true, 'Restored snapshot must start paused for safety');
+  restored.state.paused = false;
+
+  runMs(sLive, 6000);
+  runMs(restored.state, 6000);
+  assert(
+    Math.abs(sLive.elapsedMs - restored.state.elapsedMs) < 1e-6,
+    'Restored elapsedMs diverged from live run',
+  );
+  assert(sLive.cash === restored.state.cash, `Restored cash mismatch: ${sLive.cash} vs ${restored.state.cash}`);
+  assert(sLive.kills === restored.state.kills, `Restored kills mismatch: ${sLive.kills} vs ${restored.state.kills}`);
+  assert(sLive.creeps.length === restored.state.creeps.length, 'Restored creep count mismatch');
+  assert(sLive.rngState === restored.state.rngState, 'Restored PRNG state mismatch');
+  console.log('[PASS] D1 save export/import & D3 mid-match snapshot deterministic resume');
 }

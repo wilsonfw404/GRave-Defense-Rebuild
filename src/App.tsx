@@ -1,3 +1,4 @@
+import { RefreshCw, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AudioSettingsDialog } from './components/AudioSettingsDialog.tsx';
 import { CampaignDialog } from './components/CampaignDialog.tsx';
@@ -6,6 +7,8 @@ import {
   HelpDialog,
   InGameMenuDialog,
   OutcomeDialog,
+  ResumeMatchDialog,
+  SaveTransferDialog,
   type ConfirmActionRequest,
 } from './components/GameDialogs.tsx';
 import { InspectorPanel } from './components/InspectorPanel.tsx';
@@ -29,6 +32,9 @@ export function App() {
   const catalog = useGameStore((s) => s.catalog);
   const engineState = useGameStore((s) => s.engineState);
   const language = useGameStore((s) => s.progress.language);
+  const pendingResumeSnapshot = useGameStore((s) => s.pendingResumeSnapshot);
+  const swUpdateAvailable = useGameStore((s) => s.swUpdateAvailable);
+  const applySwUpdateAction = useGameStore((s) => s.applySwUpdateAction);
   const initData = useGameStore((s) => s.initData);
   const [helpOpen, setHelpOpen] = useState(false);
   const [wikiOpen, setWikiOpen] = useState(false);
@@ -36,6 +42,8 @@ export function App() {
   const [campaignOpen, setCampaignOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [audioOpen, setAudioOpen] = useState(false);
+  const [saveTransferOpen, setSaveTransferOpen] = useState(false);
+  const [updateBannerDismissed, setUpdateBannerDismissed] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmActionRequest | null>(null);
   const pausedBeforeConfirmRef = useRef(false);
   const cameraHandleRef = useRef<BoardCameraHandle | null>(null);
@@ -330,11 +338,12 @@ export function App() {
     void initData();
   }, [initData]);
 
-  // Phase A4：切換瀏覽器分頁或手機鎖屏時自動暫停
+  // Phase A4 + D3：切換瀏覽器分頁或手機鎖屏時自動暫停並儲存戰局快照；頁面卸載時同步自動存檔
   useEffect(() => {
     const onVisibilityChange = () => {
       if (!document.hidden) return;
       const store = useGameStore.getState();
+      store.saveActiveMatchNowAction();
       if (
         store.progress.autoPauseOnHide &&
         store.engineState &&
@@ -352,14 +361,35 @@ export function App() {
         );
       }
     };
+    const onPageHideOrUnload = () => {
+      useGameStore.getState().saveActiveMatchNowAction();
+    };
     document.addEventListener('visibilitychange', onVisibilityChange);
-    return () => document.removeEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('pagehide', onPageHideOrUnload);
+    window.addEventListener('beforeunload', onPageHideOrUnload);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('pagehide', onPageHideOrUnload);
+      window.removeEventListener('beforeunload', onPageHideOrUnload);
+    };
   }, []);
 
   // Phase C3：完整鍵盤導覽（方向鍵 / WASD 縮放平移、Tab 輪選可升級砲塔、+/- / 0 縮放視野）
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (helpOpen || wikiOpen || wavesOpen || campaignOpen || menuOpen || audioOpen || confirmAction) return;
+      if (
+        helpOpen ||
+        wikiOpen ||
+        wavesOpen ||
+        campaignOpen ||
+        menuOpen ||
+        audioOpen ||
+        saveTransferOpen ||
+        confirmAction ||
+        pendingResumeSnapshot
+      ) {
+        return;
+      }
       const target = e.target as HTMLElement | null;
       if (
         target &&
@@ -496,7 +526,9 @@ export function App() {
     campaignOpen,
     menuOpen,
     audioOpen,
+    saveTransferOpen,
     confirmAction,
+    pendingResumeSnapshot,
     isTheaterMode,
     toggleFullscreen,
     exitFullscreen,
@@ -629,13 +661,50 @@ export function App() {
         onOpenWiki={() => setWikiOpen(true)}
         onOpenHelp={() => setHelpOpen(true)}
         onOpenAudio={() => setAudioOpen(true)}
+        onOpenSaveTransfer={() => setSaveTransferOpen(true)}
       />
       <AudioSettingsDialog open={audioOpen} onClose={() => setAudioOpen(false)} />
       <HelpDialog open={helpOpen} onClose={() => setHelpOpen(false)} />
       <WikiDialog open={wikiOpen} onClose={() => setWikiOpen(false)} />
       <WavesDialog open={wavesOpen} onClose={() => setWavesOpen(false)} />
-      <CampaignDialog open={campaignOpen} onClose={() => setCampaignOpen(false)} />
+      <CampaignDialog
+        open={campaignOpen}
+        onClose={() => setCampaignOpen(false)}
+        onOpenSaveTransfer={() => setSaveTransferOpen(true)}
+      />
+      <SaveTransferDialog open={saveTransferOpen} onClose={() => setSaveTransferOpen(false)} />
+      <ResumeMatchDialog />
       <OutcomeDialog />
+      {swUpdateAvailable && !updateBannerDismissed && (
+        <div className="pwa-update-banner" role="status" aria-live="polite">
+          <RefreshCw size={15} className="pwa-update-icon" aria-hidden="true" />
+          <span className="pwa-update-text">
+            {pickLang(
+              language,
+              '發現新版本，點擊立即更新並重新整理',
+              '发现新版本，点击立即更新并刷新',
+              'A new version is available — click to update',
+            )}
+          </span>
+          <button
+            type="button"
+            className="btn-primary pwa-update-btn"
+            onClick={() => {
+              applySwUpdateAction();
+            }}
+          >
+            {pickLang(language, '立即更新', '立即更新', 'Update Now')}
+          </button>
+          <button
+            type="button"
+            className="btn-ghost-sm"
+            onClick={() => setUpdateBannerDismissed(true)}
+            aria-label={pickLang(language, '稍後再說', '稍后再说', 'Dismiss')}
+          >
+            <X size={14} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

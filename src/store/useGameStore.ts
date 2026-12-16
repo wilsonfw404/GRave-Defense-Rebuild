@@ -23,13 +23,25 @@ import {
   upgradeTower,
 } from '../engine/simulation.ts';
 import {
+  clearActiveMatchSnapshot,
   createDefaultAudioSettings,
   createDefaultProgress,
+  exportPlayerProgressCode,
+  importPlayerProgressCode,
+  loadActiveMatchSnapshot,
   loadPlayerProgress,
+  saveActiveMatchSnapshot,
   savePlayerProgress,
+  type ActiveMatchSnapshot,
+  type ImportProgressResult,
 } from '../engine/storage.ts';
 import { normalizeSpriteManifest, resolveAssetUrl } from '../utils/assetUrl.ts';
 import { triggerHaptic } from '../utils/haptics.ts';
+import {
+  applyServiceWorkerUpdate,
+  requestWarmOfflineCache,
+  type OfflineCacheProgress,
+} from '../utils/pwa.ts';
 import {
   buildMatchBattleReport,
   isBossEnemyId,
@@ -194,6 +206,10 @@ interface GameStore {
   lastToast: string | null;
   lastVictorySummary: LastVictorySummary | null;
   lastMatchReport: MatchBattleReport | null;
+  pendingResumeSnapshot: ActiveMatchSnapshot | null;
+  isOnline: boolean;
+  swUpdateAvailable: boolean;
+  offlineCacheProgress: OfflineCacheProgress | null;
   initData: () => Promise<void>;
   restartMatch: (options?: {
     mapId?: number;
@@ -239,15 +255,39 @@ interface GameStore {
   setClassicVisualModeAction: (classic: boolean) => void;
   toggleUnlockAllCampaignsAction: () => void;
   resetProgressAction: () => void;
+  exportProgressAction: (format?: 'base64' | 'json') => string;
+  importProgressAction: (rawCode: string) => ImportProgressResult;
+  resumePendingMatchAction: () => void;
+  discardPendingMatchAction: () => void;
+  saveActiveMatchNowAction: () => void;
+  setOnlineStatusAction: (online: boolean) => void;
+  setSwUpdateAvailableAction: (available: boolean) => void;
+  setOfflineCacheProgressAction: (progress: OfflineCacheProgress | null) => void;
+  applySwUpdateAction: () => boolean;
+  warmOfflineCacheAction: (includeMaps?: boolean) => boolean;
   setToastAction: (message: string | null) => void;
   clearToast: () => void;
 }
 
 let accumulatorMs = 0;
 let lastHudSyncElapsed = -1;
+let lastAutoSaveElapsedMs = 0;
 let matchOutcomeRecorded = false;
 const autoPickupFirstSeenMs = new Map<number, number>();
 const AUTO_PICKUP_DELAY_MS = 280;
+
+function isMeaningfulMatchInProgress(state: GameState): boolean {
+  return (
+    state.phase === 'playing' &&
+    state.livesHp > 0 &&
+    (state.currentWave > 0 || state.towers.length > 0 || state.elapsedMs >= 3000)
+  );
+}
+
+function persistActiveMatchIfMeaningful(state: GameState): boolean {
+  if (!isMeaningfulMatchInProgress(state)) return false;
+  return saveActiveMatchSnapshot(state);
+}
 
 function syncDocumentLanguage(lang: Language): void {
   if (typeof document === 'undefined') return;
@@ -271,6 +311,10 @@ export const useGameStore = create<GameStore>((set, get) => ({
   lastToast: null,
   lastVictorySummary: null,
   lastMatchReport: null,
+  pendingResumeSnapshot: null,
+  isOnline: typeof navigator !== 'undefined' ? navigator.onLine : true,
+  swUpdateAvailable: false,
+  offlineCacheProgress: null,
 
   initData: async () => {
     if (get().catalog || get().loading) return;
@@ -295,13 +339,17 @@ export const useGameStore = create<GameStore>((set, get) => ({
       soundEngine.setMuted(saved.muted);
       soundEngine.setAudioSettings(saved.audio);
 
-      const engineState = createMatchState(catalog, {
-        mapId: 0,
-        difficultyIndex: 1,
-        sandboxUnlockAllTowers: false,
-      });
+      const savedSnapshot = loadActiveMatchSnapshot(catalog);
+      const engineState = savedSnapshot
+        ? savedSnapshot.state
+        : createMatchState(catalog, {
+            mapId: 0,
+            difficultyIndex: 1,
+            sandboxUnlockAllTowers: false,
+          });
       accumulatorMs = 0;
-      lastHudSyncElapsed = 0;
+      lastHudSyncElapsed = engineState.elapsedMs;
+      lastAutoSaveElapsedMs = engineState.elapsedMs;
       matchOutcomeRecorded = false;
       autoPickupFirstSeenMs.clear();
 
@@ -313,6 +361,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         progress: saved,
         engineState,
         hud: toHudSnapshot(engineState),
+        pendingResumeSnapshot: savedSnapshot,
       });
     } catch (err) {
       set({
@@ -334,12 +383,15 @@ export const useGameStore = create<GameStore>((set, get) => ({
     });
     accumulatorMs = 0;
     lastHudSyncElapsed = 0;
+    lastAutoSaveElapsedMs = 0;
     matchOutcomeRecorded = false;
     autoPickupFirstSeenMs.clear();
+    clearActiveMatchSnapshot();
     soundEngine.stopCombatVoices();
     set({
       engineState: nextState,
       hud: toHudSnapshot(nextState),
+      pendingResumeSnapshot: null,
       previewBuildTowerId: null,
       previewWaveHover: false,
       previewWavePinned: false,
@@ -419,6 +471,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const prevHudWave = get().hud?.currentWave ?? engineState.currentWave;
     if ((engineState.phase as GamePhase) !== 'playing' && !matchOutcomeRecorded) {
       matchOutcomeRecorded = true;
+      clearActiveMatchSnapshot();
       matchReport = buildMatchBattleReport(engineState);
       if ((engineState.phase as GamePhase) === 'won') {
         const map = catalog.mapsById.get(engineState.mapId);
@@ -482,6 +535,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
     ) {
       lastHudSyncElapsed = engineState.elapsedMs;
       const waveAdvanced = engineState.currentWave !== prevHudWave;
+      if (
+        engineState.phase === 'playing' &&
+        (waveAdvanced || engineState.elapsedMs - lastAutoSaveElapsedMs >= 5000)
+      ) {
+        if (persistActiveMatchIfMeaningful(engineState)) {
+          lastAutoSaveElapsedMs = engineState.elapsedMs;
+        }
+      }
       set({
         hud: toHudSnapshot(engineState),
         ...(waveAdvanced ? { previewWavePinned: false } : {}),
@@ -538,6 +599,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (snd) soundEngine.play(snd);
     }
     triggerHaptic(res.ok ? 'build' : 'error', progress.hapticsEnabled);
+    if (res.ok && !get().pendingResumeSnapshot) {
+      persistActiveMatchIfMeaningful(engineState);
+    }
     set({
       hud: toHudSnapshot(engineState),
       previewBuildTowerId: res.ok ? null : get().previewBuildTowerId,
@@ -557,6 +621,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (snd) soundEngine.play(snd);
     }
     triggerHaptic(res.ok ? 'upgrade' : 'error', progress.hapticsEnabled);
+    if (res.ok && !get().pendingResumeSnapshot) {
+      persistActiveMatchIfMeaningful(engineState);
+    }
     set({
       hud: toHudSnapshot(engineState),
       lastToast: res.ok ? null : res.reason,
@@ -575,6 +642,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (snd) soundEngine.play(snd);
     }
     triggerHaptic(res.ok ? 'sell' : 'error', progress.hapticsEnabled);
+    if (res.ok && !get().pendingResumeSnapshot) {
+      persistActiveMatchIfMeaningful(engineState);
+    }
     set({
       hud: toHudSnapshot(engineState),
       lastToast: res.ok ? null : res.reason,
@@ -591,6 +661,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
       if (snd) soundEngine.play(snd);
     }
     triggerHaptic(res.ok ? 'bonus' : 'error', progress.hapticsEnabled);
+    if (res.ok && !get().pendingResumeSnapshot) {
+      persistActiveMatchIfMeaningful(engineState);
+    }
     set({
       hud: toHudSnapshot(engineState),
       lastToast: res.ok ? res.message ?? null : res.reason,
@@ -645,6 +718,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { engineState } = get();
     if (!engineState) return;
     setGameSpeed(engineState, speed);
+    if (!get().pendingResumeSnapshot) {
+      persistActiveMatchIfMeaningful(engineState);
+    }
     set({ hud: toHudSnapshot(engineState) });
   },
 
@@ -653,6 +729,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     if (!engineState) return { ok: false, reason: '引擎尚未就緒' };
     const res = callNextWaveEarly(engineState);
     triggerHaptic(res.ok ? 'wave' : 'error', progress.hapticsEnabled);
+    if (res.ok && !get().pendingResumeSnapshot) {
+      persistActiveMatchIfMeaningful(engineState);
+    }
     set({
       hud: toHudSnapshot(engineState),
       lastToast: res.ok ? null : res.reason,
@@ -664,6 +743,9 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const { engineState } = get();
     if (!engineState) return;
     setSandboxUnlockAllTowers(engineState, !engineState.sandboxUnlockAllTowers);
+    if (!get().pendingResumeSnapshot) {
+      persistActiveMatchIfMeaningful(engineState);
+    }
     set({ hud: toHudSnapshot(engineState) });
   },
 
@@ -833,6 +915,58 @@ export const useGameStore = create<GameStore>((set, get) => ({
     savePlayerProgress(fresh);
     set({ progress: fresh });
   },
+
+  exportProgressAction: (format = 'base64') => {
+    return exportPlayerProgressCode(get().progress, format);
+  },
+
+  importProgressAction: (rawCode) => {
+    const result = importPlayerProgressCode(rawCode);
+    if (!result.ok) return result;
+    syncDocumentLanguage(result.progress.language);
+    soundEngine.setMuted(result.progress.muted);
+    soundEngine.setAudioSettings(result.progress.audio);
+    savePlayerProgress(result.progress);
+    set({ progress: result.progress });
+    return result;
+  },
+
+  resumePendingMatchAction: () => {
+    const { engineState, pendingResumeSnapshot } = get();
+    if (!engineState || !pendingResumeSnapshot) return;
+    setPaused(engineState, false);
+    set({
+      pendingResumeSnapshot: null,
+      hud: toHudSnapshot(engineState),
+    });
+  },
+
+  discardPendingMatchAction: () => {
+    clearActiveMatchSnapshot();
+    set({ pendingResumeSnapshot: null });
+    get().restartMatch({
+      mapId: 0,
+      difficultyIndex: 1,
+      mode: 'campaign',
+      sandboxUnlockAllTowers: false,
+    });
+  },
+
+  saveActiveMatchNowAction: () => {
+    const { engineState, pendingResumeSnapshot } = get();
+    if (!engineState || pendingResumeSnapshot) return;
+    persistActiveMatchIfMeaningful(engineState);
+  },
+
+  setOnlineStatusAction: (online) => set({ isOnline: online }),
+
+  setSwUpdateAvailableAction: (available) => set({ swUpdateAvailable: available }),
+
+  setOfflineCacheProgressAction: (offlineCacheProgress) => set({ offlineCacheProgress }),
+
+  applySwUpdateAction: () => applyServiceWorkerUpdate(),
+
+  warmOfflineCacheAction: (includeMaps = true) => requestWarmOfflineCache(includeMaps),
 
   setToastAction: (message) => set({ lastToast: message }),
 

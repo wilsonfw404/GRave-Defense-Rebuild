@@ -11,7 +11,7 @@
 | **Phase A：戰術資訊可視化與現代 QoL** | ✅ 已完成 | A1, A2, A3, A4 | 已通過 `verify:engine`（12/12）、`npm run build` 與 5 種裝置尺寸實測（0 Console 錯誤） |
 | **Phase B：視覺表現與打擊感升級** | ✅ 已完成 | B1, B2, B3, B4, B5 | 已通過 `verify:engine`（12/12）、`npm run build` 與跨裝置實測（0 Console 錯誤） |
 | **Phase C：正體中文本地化、流暢操作與無障礙** | ✅ 已完成 | C1, C2, C3 | 已通過 `verify:engine`（12/12）、`npm run build` 與 5 種裝置尺寸實測（0 Console 錯誤） |
-| **Phase D：現代 Web 平台、存檔生態與確定性重播** | ⏳ 待實作 | —（D1～D4 待開發） | 預計於最後里程碑實作 |
+| **Phase D：現代 Web 平台與存檔生態** | ✅ 已完成 | D1, D2, D3 | 已完成跨裝置備份匯出入、PWA Service Worker 離線快取與戰局自動續玩，並通過 `verify:engine`（17/17）與 `npm run build` |
 
 ---
 
@@ -69,16 +69,15 @@
 
 ---
 
-### Phase D：現代 Web 平台、存檔生態與確定性重播 — ⏳ 待實作
+### Phase D：現代 Web 平台與存檔生態 — ✅ 已完成
 
-充分發揮零後端純 Web 架構與確定性引擎的獨特優勢。
+充分發揮零後端純 Web 架構與瀏覽器平台能力，打造完整跨裝置備份、真正離線遊玩與戰局隨時續玩體驗。
 
 | 編號 | 狀態 | 功能項目 | 具體設計 | 涉及模組 |
 | --- | --- | --- | --- | --- |
-| D1 | ⏳ 待實作 | **跨裝置存檔匯出／匯入** | 將 `PlayerProgress`（44 關通關紀錄、軍銜積分、音效與偏好設定）提供一鍵複製 Base64／JSON 備份碼與匯入還原，解決單機 `localStorage` 換裝置遺失問題。 | `storage.ts`, `CampaignDialog.tsx`, `GameDialogs.tsx` |
-| D2 | ⏳ 待實作 | **PWA 完整離線支援（Service Worker）** | 在既有 `manifest.webmanifest` 與圖示基礎上，加入輕量 Service Worker 快取核心資源、精靈與音檔（Stale-While-Revalidate + 版本自動更新提示），支援真正離線遊玩。 | `public/sw.js`, `src/main.tsx` |
-| D3 | ⏳ 待實作 | **戰局中途自動存檔與續玩（Resume）** | 每過一波或操作後將目前戰局快照（或初始種子 + 指令序列）自動存至 `localStorage`，重整頁面或關閉 App 後可選擇「繼續上次對戰」。 | `useGameStore.ts`, `storage.ts`, `GameDialogs.tsx` |
-| D4 | ⏳ 待實作 | **確定性戰局重播（Replay）與分享碼** | 記錄 `{ tick, action }` 指令流（單局僅數 KB），通關後可重播戰局（支援 `1x/2x/4x` 倍速檢視）或匯出分享碼供他人於同引擎下 100% 精準重現。 | `src/store/replay.ts`, `useGameStore.ts`, `GameDialogs.tsx` |
+| D1 | ✅ 已完成 | **跨裝置存檔匯出／匯入** | 將 `PlayerProgress`（44 關通關紀錄、軍銜積分、音效與偏好設定）提供一鍵複製 Base64／JSON 備份碼、下載／上傳 JSON 檔案與匯入還原驗證，解決單機 `localStorage` 換裝置遺失問題。 | `storage.ts`, `CampaignDialog.tsx`, `GameDialogs.tsx` |
+| D2 | ✅ 已完成 | **PWA 完整離線支援（Service Worker）** | 在既有 `manifest.webmanifest` 與圖示基礎上，加入輕量 Service Worker 快取核心資源、精靈與音檔（Stale-While-Revalidate + 版本自動更新提示與離線狀態偵測），支援真正離線遊玩。 | `public/sw.js`, `src/utils/pwa.ts`, `src/main.tsx` |
+| D3 | ✅ 已完成 | **戰局中途自動存檔與續玩（Resume）** | 每過一波、關鍵操作後及背景切換時將目前戰局快照自動存至 `localStorage`，重整頁面或關閉 App 後可選擇「繼續上次對戰」或開新戰局。 | `useGameStore.ts`, `storage.ts`, `GameDialogs.tsx` |
 
 ---
 
@@ -89,8 +88,8 @@
    - 正體中文名詞統一與全介面雙語（C1）、戰場環形快捷輪盤（C2）、進階鍵盤導覽、觸覺震動與色盲友善圖形（C3）。
 2. **Milestone 2（Phase B）— ✅ 已完成**：
    - HD 光影特效（B1）、可選輕量畫面銳化 CAS（B2）、受擊延遲血條與螢幕震動（B3）、Boss 登場橫幅血條（B4）與地圖環境微粒子（B5），全附獨立效能開關與一鍵純原味模式。
-3. **Milestone 3（Phase D）— ⏳ 待實作**：
-   - 跨裝置存檔匯入匯出（D1）、PWA 離線 Service Worker（D2）、戰局中途續玩（D3）與確定性戰局重播及分享碼（D4）。
+3. **Milestone 3（Phase D）— ✅ 已完成**：
+   - 跨裝置存檔匯入匯出（D1）、PWA 離線 Service Worker（D2）與戰局中途續玩（D3）。
 
 ---
 
@@ -101,4 +100,4 @@
 - [x] **Milestone 1（Phase A + Phase C）靜態型別與建置**：`npm run build`（`tsc -b && vite build`）零錯誤。
 - [x] **Milestone 1（Phase A + Phase C）跨裝置實測**：於桌面（`1280×800`）、全螢幕模式、手機直向（`390×844`）、手機橫向（`844×390`）與平板（`768×1024`）實際驗證畫面無遮擋、零 Console 錯誤且操作流暢。
 - [x] **Milestone 2（Phase B）完整檢核**：`npm run verify:engine` 12/12 全數通過、`src/engine/` 維持零 DOM／Pixi／React 相依、`npm run build` 零錯誤，並於桌面（`1280×800`）、平板（`768×1024`）、手機直向（`390×844`）與手機橫向（`844×390`）驗證 CAS 銳化、HD 光影、Boss 電影式血條、環境微粒子與純原味模式開關正常且 0 Console 錯誤。
-- [ ] **Milestone 3（Phase D）完整檢核**：待實作完成後驗證。
+- [x] **Milestone 3（Phase D）引擎與建置檢核**：`npm run verify:engine` 17/17 全數通過（含 D1 存檔匯出入與 D3 戰局快照確定性續玩驗證）、`src/engine/` 維持零 DOM／Pixi／React 相依、`npm run build`（`tsc -b && vite build`）零錯誤，且 `vite preview` 確認 `/sw.js`、`/manifest.webmanifest` 與核心資源回應正常。

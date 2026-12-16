@@ -1,5 +1,28 @@
-import { AlertTriangle, Award, BarChart3, Coins, Sparkles, Trophy } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Award,
+  BarChart3,
+  Check,
+  Coins,
+  Copy,
+  Download,
+  HardDriveDownload,
+  History,
+  Sparkles,
+  Trophy,
+  Upload,
+  Wifi,
+  WifiOff,
+  X,
+} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  getPlayerRankProgress,
+} from '../engine/rules/sharedRules.ts';
+import {
+  exportPlayerProgressCode,
+  importPlayerProgressCode,
+} from '../engine/storage.ts';
 import type { Language } from '../engine/types.ts';
 import { getTowerVisualTier } from '../engine/rules/sharedRules.ts';
 import { useGameStore } from '../store/useGameStore.ts';
@@ -12,10 +35,12 @@ import {
   getOutcomeCaption,
   getOutcomeLoseDesc,
   getRankDescription,
+  getRankDisplayName,
   getRankDisplayNameById,
   getTowerDisplayName,
   pickLang,
 } from '../utils/i18n.ts';
+import { isServiceWorkerSupported } from '../utils/pwa.ts';
 import { formatCompactNumber, formatDurationClock } from '../utils/tacticalMeta.ts';
 
 const DAMAGE_SHARE_COLORS = [
@@ -643,6 +668,7 @@ export function InGameMenuDialog({
   onOpenWiki,
   onOpenHelp,
   onOpenAudio,
+  onOpenSaveTransfer,
 }: {
   open: boolean;
   isFullscreen: boolean;
@@ -652,6 +678,7 @@ export function InGameMenuDialog({
   onOpenWiki: () => void;
   onOpenHelp: () => void;
   onOpenAudio: () => void;
+  onOpenSaveTransfer: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const suppressResumeOnClose = useRef(false);
@@ -1215,6 +1242,26 @@ export function InGameMenuDialog({
             </button>
           </div>
 
+          <button
+            type="button"
+            className="btn-control"
+            onClick={() => {
+              suppressResumeOnClose.current = true;
+              onClose(false);
+              onOpenSaveTransfer();
+            }}
+          >
+            <HardDriveDownload size={15} aria-hidden="true" />
+            <span>
+              {pickLang(
+                lang,
+                '跨裝置存檔備份與離線資源（Export / Import / PWA）',
+                '跨设备存档备份与离线资源（Export / Import / PWA）',
+                'Save Backup & Offline Cache (Export / Import / PWA)',
+              )}
+            </span>
+          </button>
+
           <a
             href="./legacy/"
             className="btn-control menu-legacy-link"
@@ -1233,6 +1280,521 @@ export function InGameMenuDialog({
             )}
           </a>
         </div>
+      </div>
+    </dialog>
+  );
+}
+
+function formatImportErrorMessage(
+  reason: 'empty' | 'invalid_encoding' | 'invalid_json' | 'unsupported_version' | 'invalid_structure',
+  lang: Language,
+): string {
+  switch (reason) {
+    case 'empty':
+      return pickLang(lang, '請先貼上備份碼或選擇備份檔案。', '请先粘贴备份码或选择备份文件。', 'Please paste a backup code or select a file.');
+    case 'invalid_encoding':
+      return pickLang(lang, 'Base64 備份碼編碼格式無效，請確認是否完整複製。', 'Base64 备份码编码格式无效，请确认是否完整复制。', 'Invalid Base64 backup code encoding.');
+    case 'invalid_json':
+      return pickLang(lang, 'JSON 格式解析失敗，請確認內容未被截斷。', 'JSON 格式解析失败，请确认内容未被截断。', 'Invalid JSON format.');
+    case 'unsupported_version':
+      return pickLang(lang, '不支援的存檔備份版本。', '不支持的存档备份版本。', 'Unsupported save backup version.');
+    default:
+      return pickLang(lang, '存檔資料結構不正確，無法識別為《GRave Defense HD》存檔。', '存档数据结构不正确，无法识别为《GRave Defense HD》存档。', 'Unrecognized GRave Defense HD save structure.');
+  }
+}
+
+export function SaveTransferDialog({
+  open,
+  onClose,
+}: {
+  open: boolean;
+  onClose: () => void;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const catalog = useGameStore((s) => s.catalog);
+  const progress = useGameStore((s) => s.progress);
+  const isOnline = useGameStore((s) => s.isOnline);
+  const offlineCacheProgress = useGameStore((s) => s.offlineCacheProgress);
+  const importProgressAction = useGameStore((s) => s.importProgressAction);
+  const warmOfflineCacheAction = useGameStore((s) => s.warmOfflineCacheAction);
+
+  const [exportFormat, setExportFormat] = useState<'base64' | 'json'>('base64');
+  const [copied, setCopied] = useState(false);
+  const [importText, setImportText] = useState('');
+  const [statusFeedback, setStatusFeedback] = useState<{
+    tone: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+
+  useLightDismissFallback(ref, onClose);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) {
+      setCopied(false);
+      setStatusFeedback(null);
+      dialog.showModal();
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [open]);
+
+  const lang = progress.language;
+  const exportCode = useMemo(
+    () => (open ? exportPlayerProgressCode(progress, exportFormat) : ''),
+    [open, progress, exportFormat],
+  );
+  const parsedPreview = useMemo(() => {
+    if (!importText.trim()) return null;
+    return importPlayerProgressCode(importText);
+  }, [importText]);
+
+  const rankInfo = catalog ? getPlayerRankProgress(catalog, progress.totalPoints) : null;
+  const rankLabel = rankInfo ? getRankDisplayName(rankInfo.current, lang) : '';
+  const clearedCount = Object.keys(progress.completedMaps).length;
+  const swSupported = isServiceWorkerSupported();
+  const isProdBuild = import.meta.env.PROD;
+
+  const handleCopy = async () => {
+    if (!exportCode) return;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(exportCode);
+      } else {
+        throw new Error('Clipboard API unavailable');
+      }
+    } catch {
+      const textarea = document.createElement('textarea');
+      textarea.value = exportCode;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2200);
+  };
+
+  const handleDownloadJson = () => {
+    const json = exportPlayerProgressCode(progress, 'json');
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const dateStr = new Date().toISOString().slice(0, 10);
+    a.href = url;
+    a.download = `grave-defense-hd-save-${dateStr}.json`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setImportText(reader.result);
+        setStatusFeedback(null);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleApplyImport = () => {
+    const res = importProgressAction(importText);
+    if (!res.ok) {
+      setStatusFeedback({
+        tone: 'err',
+        text: formatImportErrorMessage(res.reason, lang),
+      });
+      return;
+    }
+    setImportText('');
+    setStatusFeedback({
+      tone: 'ok',
+      text: pickLang(
+        res.progress.language,
+        `已成功還原存檔：已通關 ${res.summary.clearedMaps} 關 · 總積分 ${res.summary.totalPoints} pt！`,
+        `已成功还原存档：已通关 ${res.summary.clearedMaps} 关 · 总积分 ${res.summary.totalPoints} pt！`,
+        `Save restored: ${res.summary.clearedMaps} cleared maps · ${res.summary.totalPoints} pt!`,
+      ),
+    });
+  };
+
+  return (
+    <dialog
+      ref={ref}
+      className="game-dialog save-transfer-dialog"
+      aria-labelledby="save-transfer-title"
+      {...({ closedby: 'any' } as Record<string, string>)}
+    >
+      <div className="save-dialog-head">
+        <h1 id="save-transfer-title" className="dialog-title">
+          <HardDriveDownload size={18} aria-hidden="true" />
+          <span>
+            {pickLang(
+              lang,
+              '跨裝置存檔備份與離線支援',
+              '跨设备存档备份与离线支持',
+              'Save Backup & Offline Support',
+            )}
+          </span>
+        </h1>
+        <button
+          type="button"
+          className="btn-control"
+          onClick={() => ref.current?.close()}
+          aria-label={pickLang(lang, '關閉', '关闭', 'Close')}
+        >
+          <X size={15} aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="dialog-body save-transfer-body">
+        <div className="save-summary-strip">
+          <span>
+            {pickLang(lang, '目前軍銜：', '当前军衔：', 'Rank: ')}
+            <strong>{rankLabel || '—'}</strong>
+          </span>
+          <span>
+            {pickLang(lang, '已通關：', '已通关：', 'Cleared: ')}
+            <strong>{clearedCount} / 41</strong>
+          </span>
+          <span>
+            {pickLang(lang, '總積分：', '总积分：', 'Points: ')}
+            <strong>{progress.totalPoints} pt</strong>
+          </span>
+        </div>
+
+        <section className="save-section-box">
+          <div className="save-section-head">
+            <strong>
+              {pickLang(lang, '匯出存檔備份碼（Export）', '导出存档备份码（Export）', 'Export Save Backup')}
+            </strong>
+            <div className="save-format-tabs" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={exportFormat === 'base64'}
+                className={`btn-ghost-sm ${exportFormat === 'base64' ? 'is-active' : ''}`}
+                onClick={() => setExportFormat('base64')}
+              >
+                Base64
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={exportFormat === 'json'}
+                className={`btn-ghost-sm ${exportFormat === 'json' ? 'is-active' : ''}`}
+                onClick={() => setExportFormat('json')}
+              >
+                JSON
+              </button>
+            </div>
+          </div>
+
+          <textarea
+            className="save-code-textarea"
+            readOnly
+            value={exportCode}
+            rows={3}
+            onFocus={(e) => e.currentTarget.select()}
+            aria-label={pickLang(lang, '存檔備份碼', '存档备份码', 'Save backup code')}
+          />
+
+          <div className="save-action-row">
+            <button type="button" className="btn-primary" onClick={() => void handleCopy()}>
+              {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+              <span>
+                {copied
+                  ? pickLang(lang, '已複製備份碼！', '已复制备份码！', 'Copied!')
+                  : pickLang(lang, '一鍵複製備份碼', '一键复制备份码', 'Copy Backup Code')}
+              </span>
+            </button>
+            <button type="button" className="btn-control" onClick={handleDownloadJson}>
+              <Download size={14} aria-hidden="true" />
+              <span>{pickLang(lang, '下載 .json 備份檔', '下载 .json 备份档', 'Download .json')}</span>
+            </button>
+          </div>
+        </section>
+
+        <section className="save-section-box">
+          <div className="save-section-head">
+            <strong>
+              {pickLang(lang, '匯入還原存檔（Import）', '导入还原存档（Import）', 'Import & Restore Save')}
+            </strong>
+            <button
+              type="button"
+              className="btn-ghost-sm"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              <Upload size={13} aria-hidden="true" />
+              <span>{pickLang(lang, '讀取備份檔案', '读取备份文件', 'Load File')}</span>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,.txt,application/json,text/plain"
+              hidden
+              onChange={handleFileChange}
+            />
+          </div>
+
+          <textarea
+            className="save-code-textarea"
+            value={importText}
+            onChange={(e) => {
+              setImportText(e.target.value);
+              setStatusFeedback(null);
+            }}
+            rows={3}
+            placeholder={pickLang(
+              lang,
+              '在此貼上 GDHD1:... 備份碼或 JSON 內容…',
+              '在此粘贴 GDHD1:... 备份码或 JSON 内容…',
+              'Paste GDHD1:... backup code or JSON here…',
+            )}
+            aria-label={pickLang(lang, '貼上匯入存檔碼', '粘贴导入存档码', 'Paste import save code')}
+          />
+
+          {parsedPreview && (
+            <div className={`save-preview-banner ${parsedPreview.ok ? 'is-valid' : 'is-invalid'}`}>
+              {parsedPreview.ok
+                ? pickLang(
+                    lang,
+                    `偵測到有效存檔：已通關 ${parsedPreview.summary.clearedMaps} 關 · 總積分 ${parsedPreview.summary.totalPoints} pt`,
+                    `检测到有效存档：已通关 ${parsedPreview.summary.clearedMaps} 关 · 总积分 ${parsedPreview.summary.totalPoints} pt`,
+                    `Valid backup detected: ${parsedPreview.summary.clearedMaps} cleared maps · ${parsedPreview.summary.totalPoints} pt`,
+                  )
+                : formatImportErrorMessage(parsedPreview.reason, lang)}
+            </div>
+          )}
+
+          {statusFeedback && (
+            <div className={`save-preview-banner ${statusFeedback.tone === 'ok' ? 'is-valid' : 'is-invalid'}`}>
+              {statusFeedback.text}
+            </div>
+          )}
+
+          <div className="save-action-row">
+            <button
+              type="button"
+              className="btn-primary"
+              disabled={!parsedPreview?.ok}
+              onClick={handleApplyImport}
+            >
+              <Upload size={14} aria-hidden="true" />
+              <span>
+                {pickLang(lang, '套用並覆蓋目前存檔', '应用并覆盖当前存档', 'Apply & Overwrite Save')}
+              </span>
+            </button>
+            {importText && (
+              <button
+                type="button"
+                className="btn-control"
+                onClick={() => {
+                  setImportText('');
+                  setStatusFeedback(null);
+                }}
+              >
+                {pickLang(lang, '清除', '清除', 'Clear')}
+              </button>
+            )}
+          </div>
+        </section>
+
+        <section className="save-section-box">
+          <div className="save-section-head">
+            <strong>
+              {pickLang(lang, 'PWA 離線快取狀態', 'PWA 离线缓存状态', 'PWA Offline Cache')}
+            </strong>
+            <span className={`offline-status-pill ${isOnline ? 'is-online' : 'is-offline'}`}>
+              {isOnline ? <Wifi size={12} aria-hidden="true" /> : <WifiOff size={12} aria-hidden="true" />}
+              <span>
+                {isOnline
+                  ? pickLang(lang, '連線正常', '连线正常', 'Online')
+                  : pickLang(lang, '離線模式', '离线模式', 'Offline')}
+              </span>
+            </span>
+          </div>
+          <p className="save-offline-desc">
+            {pickLang(
+              lang,
+              'Service Worker 會自動以 Stale-While-Revalidate 快取核心程式與遊玩過的資源；亦可預先下載全 44 張地圖、精靈與音檔以便無網路時隨時開戰。',
+              'Service Worker 会自动以 Stale-While-Revalidate 缓存核心程序与游玩过的资源；亦可预先下载全 44 张地图、精灵与音档以便无网络时随时开战。',
+              'Service Worker caches core assets via Stale-While-Revalidate. You can also pre-download all 44 maps, sprites, and audio for full offline play.',
+            )}
+          </p>
+          <div className="save-action-row">
+            <button
+              type="button"
+              className="btn-control"
+              disabled={!swSupported || !isProdBuild || !isOnline}
+              onClick={() => {
+                const ok = warmOfflineCacheAction(true);
+                if (!ok) {
+                  setStatusFeedback({
+                    tone: 'err',
+                    text: pickLang(
+                      lang,
+                      'Service Worker 尚未啟用完成，請於正式建置環境重新整理後再試。',
+                      'Service Worker 尚未启用完成，请于正式构建环境刷新后再试。',
+                      'Service Worker is not active yet. Reload in a production build and try again.',
+                    ),
+                  });
+                }
+              }}
+            >
+              <HardDriveDownload size={14} aria-hidden="true" />
+              <span>
+                {offlineCacheProgress && !offlineCacheProgress.done
+                  ? pickLang(
+                      lang,
+                      `快取中 ${offlineCacheProgress.cached} / ${offlineCacheProgress.total}…`,
+                      `缓存中 ${offlineCacheProgress.cached} / ${offlineCacheProgress.total}…`,
+                      `Caching ${offlineCacheProgress.cached} / ${offlineCacheProgress.total}…`,
+                    )
+                  : offlineCacheProgress?.done
+                    ? pickLang(
+                        lang,
+                        `已完成全離線快取（${offlineCacheProgress.total} 項）`,
+                        `已完成全离线缓存（${offlineCacheProgress.total} 项）`,
+                        `Offline Pack Ready (${offlineCacheProgress.total} files)`,
+                      )
+                    : pickLang(
+                        lang,
+                        '預先下載全離線資源包（約 14 MB）',
+                        '预先下载全离线资源包（约 14 MB）',
+                        'Download Full Offline Pack (~14 MB)',
+                      )}
+              </span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </dialog>
+  );
+}
+
+export function ResumeMatchDialog() {
+  const ref = useRef<HTMLDialogElement>(null);
+  const catalog = useGameStore((s) => s.catalog);
+  const storyData = useGameStore((s) => s.storyData);
+  const progress = useGameStore((s) => s.progress);
+  const pendingResumeSnapshot = useGameStore((s) => s.pendingResumeSnapshot);
+  const resumePendingMatchAction = useGameStore((s) => s.resumePendingMatchAction);
+  const discardPendingMatchAction = useGameStore((s) => s.discardPendingMatchAction);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (pendingResumeSnapshot && !dialog.open) {
+      dialog.showModal();
+    } else if (!pendingResumeSnapshot && dialog.open) {
+      dialog.close();
+    }
+  }, [pendingResumeSnapshot]);
+
+  if (!pendingResumeSnapshot || !catalog) return null;
+
+  const lang = progress.language;
+  const st = pendingResumeSnapshot.state;
+  const map = catalog.mapsById.get(st.mapId);
+  const mapStory = storyData?.maps[String(st.mapId)];
+  const mapTitle = map ? getMapDisplayName(map, mapStory, lang) : `Map ${st.mapId}`;
+  const diffRaw = map?.difficulty_multipliers.levels[st.difficultyIndex] ?? 'Normal';
+  const diffLabel = getDifficultyShortLabel(diffRaw, lang);
+  const savedTimeText = new Date(pendingResumeSnapshot.savedAt).toLocaleString();
+
+  return (
+    <dialog
+      ref={ref}
+      className="game-dialog resume-match-dialog"
+      aria-labelledby="resume-match-title"
+      {...({ closedby: 'none' } as Record<string, string>)}
+    >
+      <div className="confirm-dialog-head">
+        <History size={20} className="confirm-dialog-icon" aria-hidden="true" />
+        <h1 id="resume-match-title" className="dialog-title">
+          {pickLang(lang, '繼續上次未完成的戰局？', '继续上次未完成的战局？', 'Resume Previous Battle?')}
+        </h1>
+      </div>
+
+      <div className="dialog-body">
+        <p className="confirm-message">
+          {pickLang(
+            lang,
+            '系統偵測到自動儲存的對戰進度，您可以直接從中斷點繼續防禦，或放棄紀錄展開新戰局。',
+            '系统检测到自动保存的对战进度，您可以直接从中断点继续防御，或放弃记录展开新战局。',
+            'An auto-saved match was found. You can resume right where you left off or discard it to start fresh.',
+          )}
+        </p>
+
+        <div className="resume-snapshot-card">
+          <div className="resume-snapshot-title">
+            <strong>
+              Map {st.mapId}: {mapTitle}
+            </strong>
+            <span className="status-badge status-m2">
+              {diffLabel} ·{' '}
+              {st.mode === 'survival'
+                ? pickLang(lang, '無盡生存', '无尽生存', 'Survival')
+                : pickLang(lang, '戰役模式', '战役模式', 'Campaign')}
+            </span>
+          </div>
+          <div className="resume-snapshot-grid">
+            <div>
+              <span>{pickLang(lang, '波次進度', '波次进度', 'Wave')}</span>
+              <strong>
+                {st.currentWave} / {st.totalWaves}
+              </strong>
+            </div>
+            <div>
+              <span>{pickLang(lang, '基地 HP', '基地 HP', 'Vault HP')}</span>
+              <strong>
+                {Math.ceil(st.livesHp)} / {st.maxLivesHp}
+              </strong>
+            </div>
+            <div>
+              <span>{pickLang(lang, '剩餘金幣', '剩余金币', 'Cash')}</span>
+              <strong>${st.cash}</strong>
+            </div>
+            <div>
+              <span>{pickLang(lang, '場上砲塔 / 耗時', '场上炮塔 / 耗时', 'Towers / Time')}</span>
+              <strong>
+                {st.towers.length} · {formatDurationClock(st.elapsedMs)}
+              </strong>
+            </div>
+          </div>
+          <div className="resume-snapshot-time">
+            {pickLang(lang, `自動存檔時間：${savedTimeText}`, `自动存档时间：${savedTimeText}`, `Saved: ${savedTimeText}`)}
+          </div>
+        </div>
+      </div>
+
+      <div className="dialog-actions">
+        <button
+          type="button"
+          className="btn-control"
+          onClick={discardPendingMatchAction}
+        >
+          {pickLang(lang, '放棄存檔，開新戰局', '放弃存档，开新战局', 'Discard & New Match')}
+        </button>
+        <button
+          type="button"
+          className="btn-primary"
+          autoFocus
+          onClick={resumePendingMatchAction}
+        >
+          {pickLang(lang, '繼續上次對戰', '继续上次对战', 'Resume Battle')}
+        </button>
       </div>
     </dialog>
   );

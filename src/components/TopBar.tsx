@@ -23,6 +23,7 @@ import {
   Volume2,
   VolumeX,
   Waves,
+  WifiOff,
   X,
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
@@ -80,6 +81,7 @@ export function TopBar({
   const storyData = useGameStore((s) => s.storyData);
   const progress = useGameStore((s) => s.progress);
   const hud = useGameStore((s) => s.hud);
+  const isOnline = useGameStore((s) => s.isOnline);
   const showTacticalOverlay = useGameStore((s) => s.showTacticalOverlay);
   const previewWavePinned = useGameStore((s) => s.previewWavePinned);
   const togglePauseAction = useGameStore((s) => s.togglePauseAction);
@@ -330,6 +332,23 @@ export function TopBar({
             </span>
           </span>
         </div>
+
+        {!isOnline && (
+          <div
+            className="metric-pill metric-offline"
+            title={pickLang(
+              lang,
+              '目前已切換至 PWA 離線快取模式，可繼續離線遊玩',
+              '目前已切换至 PWA 离线缓存模式，可继续离线游玩',
+              'Playing in PWA offline cache mode',
+            )}
+          >
+            <WifiOff size={14} aria-hidden="true" />
+            <span className="control-label">
+              {pickLang(lang, '離線', '离线', 'Offline')}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="top-bar-controls">

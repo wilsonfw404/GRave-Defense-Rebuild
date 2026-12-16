@@ -1,4 +1,14 @@
-import { Award, CheckCircle2, Lock, MapPin, Play, RotateCcw, Unlock, X } from 'lucide-react';
+import {
+  Award,
+  CheckCircle2,
+  HardDriveDownload,
+  Lock,
+  MapPin,
+  Play,
+  RotateCcw,
+  Unlock,
+  X,
+} from 'lucide-react';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { getPlayerRankProgress } from '../engine/rules/sharedRules.ts';
 import { useGameStore } from '../store/useGameStore.ts';
@@ -18,9 +28,11 @@ import { MapThumbnail } from './MapThumbnail.tsx';
 export function CampaignDialog({
   open,
   onClose,
+  onOpenSaveTransfer,
 }: {
   open: boolean;
   onClose: () => void;
+  onOpenSaveTransfer?: () => void;
 }) {
   const catalog = useGameStore((s) => s.catalog);
   const storyData = useGameStore((s) => s.storyData);
@@ -181,6 +193,22 @@ export function CampaignDialog({
                 : pickLang(lang, '解鎖全部關卡', '解锁全部关卡', 'Unlock All')}
             </span>
           </button>
+          {onOpenSaveTransfer && (
+            <button
+              type="button"
+              className="btn-control"
+              onClick={onOpenSaveTransfer}
+              title={pickLang(
+                lang,
+                '匯出或匯入跨裝置存檔備份碼（Base64 / JSON）',
+                '导出或导入跨设备存档备份码（Base64 / JSON）',
+                'Export or import cross-device save backup (Base64 / JSON)',
+              )}
+            >
+              <HardDriveDownload size={14} />
+              <span>{pickLang(lang, '備份 / 還原', '备份 / 还原', 'Backup')}</span>
+            </button>
+          )}
           <button
             type="button"
             className="btn-control"

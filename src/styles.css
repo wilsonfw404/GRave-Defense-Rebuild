@@ -4234,3 +4234,250 @@ dialog::backdrop {
   border-block-start: 2px solid #ef4444;
   background: linear-gradient(180deg, rgba(36, 13, 18, 0.92) 0%, rgba(16, 19, 25, 0.94) 100%);
 }
+
+
+/* === Phase D：跨裝置存檔匯出入、戰局續玩與 PWA 更新提示 === */
+
+.metric-pill.metric-offline {
+  border-color: rgba(245, 158, 11, 0.45);
+  background: rgba(120, 53, 15, 0.32);
+  color: #fde68a;
+}
+
+.save-transfer-dialog {
+  inline-size: min(94dvw, 35rem);
+  max-block-size: min(90dvh, 46rem);
+}
+
+.save-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-block-end: 0.65rem;
+}
+
+.save-dialog-head .dialog-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.48rem;
+  margin: 0;
+}
+
+.save-transfer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.72rem;
+  overflow-y: auto;
+  max-block-size: calc(88dvh - 5rem);
+  padding-inline-end: 0.15rem;
+}
+
+.save-summary-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 0.85rem;
+  padding: 0.52rem 0.72rem;
+  border-radius: var(--radius-control);
+  background: var(--bg-recessed);
+  border: 1px solid var(--border-subtle);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.save-summary-strip strong {
+  color: var(--accent-amber-bright);
+}
+
+.save-section-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.68rem 0.78rem;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.save-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--text-primary);
+}
+
+.save-format-tabs {
+  display: inline-flex;
+  gap: 0.25rem;
+}
+
+.save-code-textarea {
+  inline-size: 100%;
+  min-block-size: 4.5rem;
+  resize: vertical;
+  padding: 0.5rem 0.62rem;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-recessed);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.save-code-textarea:focus-visible {
+  outline: 2px solid var(--accent-amber);
+  outline-offset: 1px;
+}
+
+.save-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.save-preview-banner {
+  padding: 0.42rem 0.6rem;
+  border-radius: var(--radius-control);
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.save-preview-banner.is-valid {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.42);
+  color: #bbf7d0;
+}
+
+.save-preview-banner.is-invalid {
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.42);
+  color: #fecaca;
+}
+
+.save-offline-desc {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+.offline-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.offline-status-pill.is-online {
+  background: rgba(34, 197, 94, 0.14);
+  border: 1px solid rgba(34, 197, 94, 0.4);
+  color: #86efac;
+}
+
+.offline-status-pill.is-offline {
+  background: rgba(245, 158, 11, 0.18);
+  border: 1px solid rgba(245, 158, 11, 0.48);
+  color: #fde68a;
+}
+
+.resume-match-dialog {
+  inline-size: min(92dvw, 31rem);
+  border-block-start: 3px solid var(--accent-amber);
+}
+
+.resume-snapshot-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.72rem 0.85rem;
+  border-radius: var(--radius-card);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.resume-snapshot-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  font-size: 0.9rem;
+  color: var(--text-primary);
+}
+
+.resume-snapshot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.45rem 0.75rem;
+}
+
+.resume-snapshot-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.36rem 0.5rem;
+  border-radius: var(--radius-control);
+  background: var(--bg-recessed);
+  border: 1px solid rgba(186, 198, 214, 0.08);
+}
+
+.resume-snapshot-grid span {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+}
+
+.resume-snapshot-grid strong {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+.resume-snapshot-time {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.pwa-update-banner {
+  position: fixed;
+  inset-block-end: max(0.85rem, env(safe-area-inset-bottom, 0px));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  max-inline-size: calc(100vw - 1.5rem);
+  padding: 0.5rem 0.72rem;
+  border-radius: var(--radius-panel);
+  border: 1px solid rgba(56, 189, 248, 0.52);
+  background: rgba(15, 23, 42, 0.95);
+  color: #e0f2fe;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(12px);
+  font-size: 0.8rem;
+}
+
+.pwa-update-icon {
+  color: #38bdf8;
+  flex-shrink: 0;
+}
+
+.pwa-update-text {
+  line-height: 1.3;
+}
+
+.pwa-update-btn {
+  padding: 0.32rem 0.65rem;
+  font-size: 0.76rem;
+  white-space: nowrap;
+}
