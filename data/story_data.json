@@ -3,785 +3,1019 @@
     {
       "id": 0,
       "name_en": "GOLD CAMPAIGN",
-      "name_zh": "黄金战役",
+      "name_zh": "黃金戰役",
+      "name_zh_cn": "黄金战役",
       "win_en": "You won the battle but it seems we are losing the war. All of our attempts to interrogate any mutants have failed; they all died in captivity without revealing anything. However, based on the mutants' behavior and the new kinds of soldiers that keep appearing, we can expect to be faced with an entirely different threat altogether. Our Fight for Survival is almost upon us! Prepare yourselves!",
-      "win_zh": "你赢得了这场战斗，但似乎我们正在输掉这场战争。我们为抓捕变异体而做出的努力全部失败了 - 他们没说一句话就立刻死在我们手中。根据变异体的行为以及他们拥有的新种类士兵，我们可以想到将要面对一种完全不同的敌人。将会是什么？战争几乎向我们袭来！毫不手软！为生存而战！做好准备！"
+      "win_zh": "你贏得了這場戰鬥，但看來我們正在輸掉這場戰爭。我們審訊變異體的嘗試全都失敗了——牠們在囚禁中便全數身亡，沒有透露任何情報。然而，根據變異體的行為模式與接連出現的新型士兵來看，我們接下來勢必將面對一種截然不同的威脅。我們的生存之戰即將全面展開！做好準備！",
+      "win_zh_cn": "你赢得了这场战斗，但看来我们正在输掉这场战争。我们审讯变异体的所有尝试都失败了——它们在被关押期间就全部死亡，没有透露任何情报。然而，根据变异体的行为模式以及接连出现的新型兵种来看，我们将面临一种截然不同的全新威胁。我们的生存之战即将来临！做好准备！"
     },
     {
       "id": 1,
       "name_en": "BONUS CAMPAIGN",
-      "name_zh": "奖励战役",
+      "name_zh": "獎勵戰役",
+      "name_zh_cn": "奖励战役",
       "win_en": "Congratulations! You are Victorious! The first army of infested Mutants has been defeated! But now is not the time to relax, nor let your guard down! Infested mutant hordes have been spotted approaching other human settlements! The future of humanity rests in your hands!!!",
-      "win_zh": "这是一场艰苦的战斗，但你赢了！令人印象深刻的一次胜利！现在还不是放松的时候。变异体们正在朝着其他人类居留地靠近。你应该更加迅速、勇猛！伟大的功绩正等待着你！去玩丧尸围城2吧！人类的未来掌握在你的手中……"
+      "win_zh": "恭喜！你獲得了勝利！第一支受感染的變異體大軍已被擊潰！但現在絕非鬆懈或掉以輕心的時刻！據報已有成群受感染的變異體正逼近其他人類聚落！人類的未來就掌握在你的手中！！！",
+      "win_zh_cn": "恭喜！你取得了胜利！第一支受感染的变异体大军已被击败！但现在绝不是放松或掉以轻心的时候！据报又有大批受感染的变异体正逼近其他人类聚居点！人类的未来就掌握在你的手中！！！"
     },
     {
       "id": 2,
       "name_en": "SILVER CAMPAIGN",
-      "name_zh": "白银战役",
+      "name_zh": "白銀戰役",
+      "name_zh_cn": "白银战役",
       "win_en": "Congratulations! You are victorious! You stopped the mutant hordes This time, but this is only the beginning! More waves of gnarly mutants are on their way to other cities and other Vaults! We will need your help again very, very soon! Prepare yourself!\r\n\r\nPlay GOLD and BONUS campaigns and discover lots of additional maps, weapons and monsters!",
-      "win_zh": "恭喜！你胜利了！受污染的异形第一军团已被打败！但现在不是休息的时候，也不能放松警惕！更多波可怕的异形们正在去往其他城市和避难所！我们很快就会需要你的帮助！时刻准备好！"
+      "win_zh": "恭喜！你獲得了勝利！這一次你成功阻擋了變異體大軍，但這只是開端！更多波兇猛的變異體正朝其他城市與地下避難所逼近！我們很快、很快就會再次需要你的支援！做好準備！\n\n暢玩「黃金戰役」與「獎勵戰役」，發掘更多額外地圖、武器與怪物！",
+      "win_zh_cn": "恭喜！你取得了胜利！这一次你成功阻挡了变异体大军，但这只是个开始！更多波凶猛的变异体正朝其他城市与地下避难所进发！我们很快就会再次需要你的帮助！做好准备！\n\n畅玩“黄金战役”和“奖励战役”，解锁更多额外地图、武器和怪物！"
     }
   ],
   "maps": {
     "0": {
       "name_en": "The Village",
-      "name_zh": "村庄",
+      "name_zh": "村莊",
+      "name_zh_cn": "村庄",
       "desc_en": "It is 2022. Ten years have gone by since the terrible nuclear war that started in the Middle East and very quickly spread and ultimately destroyed the entire world as we know it. The Earth's surface was completely irradiated. Most of mankind was destroyed in the first few days of the war, but small groups of survivors found shelter deep under the catacombs of ruined cities, in crevasses they aptly named The Vaults. They are the last stand of humanity. But these Survivals are not alone. Other people and creatures survived on the surface as they mutated and became monsters, tribes seeking food and eating every living thing in their path. They especially liked to ravage human vaults! To defend what was left of humanity, the Brotherhood of Survivalists (BoS) was created. The sole mission of the BoS special military groups is to fight and destroy these mutated creatures.\r\n\r\n\r\nThey were last sunny days of Autumn. Survivors were harvesting potatoes in a small village close to Niceville City.\r\n\r\nSuddenly, a large group of mutants swarmed out of the nearby forest! It was a furious fight 'til the end, with countless human casualties. The remaining humans retreated and barricaded themselves in the church. Your mission is to protect that church at all costs!  Show no mercy to those bloody mutants!!!",
-      "desc_zh": "日记中写到：现在是2022年。由中东开始并迅速扩散并摧毁整个世界的可怕的核战争己经过去10年了。地球的表面被辐射完全污染了。大部分人类在战争开始的第一天就被毁灭。一小群幸存者在被毁的城市地下深处找到了一个庇护所，他们称之为地窖。他们是最后的人类。但是这些幸存者并不孤单。其他面生存下来的人和生物在地球表面变异成为了怪物，正在寻找食物并吃掉在他们的道路上每一个活着的东西。他们尤其喜欢在人类的墓穴肆虐！为了保卫人类的遗存，人类创建了幸存者联盟（FOS）。FOS特征部队的唯一失明就是与变异生物斗争并消灭他\r\n们。主啊，我们的上帝，帮助我们崛起吧！\r\n\r\n这是秋季里最后阳光灿烂的日子。幸存者正在接近奈斯维城附近的小村庄收割土豆。\r\n\r\n突然，他们看到一群变异体从森林中出来。这是一场愤怒的斗争，但非大量人类被打败。剩下的人类撤退并隐居在和附近的洞穴里。你的任务是保护人类，并且不允许变异体离开村子！保护人类！！！不要对血腥的变异体们手下留情！！！"
-    },
-    "10": {
-      "name_en": "Uranium Mine",
-      "name_zh": "铀矿",
-      "desc_en": "Just as you expected, it was brutal combat until the Mutants suddenly lost their will to fight and...retreated?? Pursuing the demoralized Mutant regiment leads you directly to an abandoned Uranium Mine. You see a strange, huge Mutant making some kind of gesture. Is it...trying to flip you off??! You immediately give the order to kill all mutants on sight, and burn their nests to the ground! \"No one insults the Great General and Lives!!!\"",
-      "desc_zh": "如您所料，知道变异生物们忽然失去斗志而撤退以前，这都是一场残酷的战斗。当你在追赶士气低落的变异军团时，你突然来到一个废弃的铀矿。你看到一个奇怪、巨大的变异生物正在做出某种手势。难道它试图激怒你吗？那它生效了！你命令杀死视线内所有的怪物，并烧掉他们的巢穴！杀无赦！为了全人类！"
-    },
-    "11": {
-      "name_en": "Ancient Ship",
-      "name_zh": "古老的船",
-      "desc_en": "The Mutants fought desperately, but in the end, it was a well-deserved victory. Standing over the dying Mutant Queen as everything around her smolders and burns, you hear her trying to tell you something.\r\nYou bend down to hear her better, rifle at the ready: \"Soldier, you made a...mistake! I was trying to talk with you at the...beginning of the slaughter, but...you were deaf. Or dumb...Mutants and humans should not battle, but...unite to face a new, unknown threat...I do not know what it is, I just...know that my hives stopped...communicating with me, one by one. They are not...dead, but...they do not...live... They are being...controlled. Sometimes I can hear...buzzing...and I...fear for this world.....\" She dies.\r\nThe situation is not giving you any chance to rest and recover. We are getting signals of weird mutant activity from several different locations simultaneously. They seem to be migrating to colonize abandoned structures: but why? What are they up to? Is it somehow related to the strange, buzzing hives? You must get in contact with them to understand what is happening. The first place to investigate is Bermuda Triangle. After landing near an ancient ship, you noticed several mutants and were able to capture some of them. During your interrogation in the Brig, you hear strange noises and scuffling up on deck. It's an ambush!! Defend your crew, and your captives!",
-      "desc_zh": "异形们负隅顽抗，但最终你还是夺得了一次当之无愧的胜利！站在奄奄一息的异形女王身边，你听到她想要告诉你写事情。\r\n你弯下腰以便听得清楚些，步枪已上膛：“战士，你犯了一个……错误！在屠杀开始前……我只是想要和你谈谈，但是……你聋了或是哑了……异形和人类不应战斗，应该……联合起来面对一个新的、未知的威胁……连我也不知道它是什么，我只是知道……我的蜂巢一个接着一个的与我……停止了联络。他们还没……死，但是……他们也没有……好好的生活……他们被……控制了。有时我能听到……嗡嗡声……而我……为这个世界感到恐惧……”她死了。\r\n这种情况下是不会给你任何休息和恢复的机会的。我们同时从几个不同的位置收到怪异的异形活动信号。他们似乎被迁移到利用废弃的建筑物建立起来的殖民地中去：但是为什么？它们在做什么？这和奇怪的嗡嗡作响的蜂巢难道有着某种联系？你必须立刻与他们接触，搞清楚到底发生了什么事情。第一个要去调查的地方是百慕大三角。在一艘古老的船边登陆后，你发现了一些变异体，并且可以抓到几个。在船上审讯的时候，你听到奇怪的响声和甲板上打斗的声音。有埋伏！！捍卫你的船员和俘虏们！"
-    },
-    "12": {
-      "name_en": "Amazon Forest",
-      "name_zh": "亚马逊！！！",
-      "desc_en": "You were unable to communicate with one of the mutant clans. Instead, you had a desperate fight with them. Although you were victorious, you are very disappointed with the unnecessary deaths and your failure to accomplish the mission. You cannot allow yourself to grieve. You must regroup! New waves of migrating mutants have been reported. The Amazon Rainforest is your next destination. You are given a newly developed weapon to help you survive. Do not allow the mutants to cross the bridge and enter the forest! If they do, there will be no stopping them!",
-      "desc_zh": "你没能与变异体部族之一沟通成功，反而同他们进行了拼死的斗争。虽然你获得了最终胜利，但是不必要的伤亡以及未能完成任务令你感到失望。你不能让自己苦恼下去，必须重整旗鼓！发现了变异体们新一波的迁移行动。你的下一个目的地是亚马逊雨林。已经为你配备了最新研发的武器帮助你生存。不要让变异体们从桥上通过并进入到丛林中！否则，就没有什么能阻止他们了！"
-    },
-    "13": {
-      "name_en": "The Eternal Ice",
-      "name_zh": "永恒之冰",
-      "desc_en": "After one of the most difficult battles you have ever fought, The mutants used their kamikazes to destroy nearly all of your fortifications...but in the end, you won using superior intellect and brilliant strategy! Congratulations are in order! However, victory still has the bitter aftertaste of another failed mission, as again all mutants were killed. Your last chance is to catch them in Antarctica. Pack warm clothes and cold lead! And be warned, our data shows it as the site of a UFO crash. Be ready for anything!",
-      "desc_zh": "经过所有战斗中最困难的一战后，变异体利用神风特工队破坏了你的大部分防御工事……但是，你凭借着卓越的智慧和英明的策略夺取了胜利！庆功宴已就绪！然而，由于所有变异体都被杀掉而导致另一个任务的失败还是给这次胜利带来了一丝苦涩。抓捕他们的最后机会在南极洲。带啥保暖衣物和冷线！时刻警惕，我们的数据表明，那里是一个飞碟坠毁现场。做好一切准备！"
-    },
-    "14": {
-      "name_en": "Holiday Horrors",
-      "name_zh": "假日恐怖事件！",
-      "desc_en": "On Halloween night we got an S.O.S. from the BoS countryside Headquarters. Lots of mutants appeared from the darkness and were prepared to attack! As one of the best strategists we have, we are asking you to protect the people inside HQ, and do not allow mutants to enter! God speed!",
-      "desc_zh": "万圣节之夜，我们收到了一个来自FoS寸指挥部的S.O.S.呼救。黑暗中出现了很多变异体，并且准备发动攻击！作为我们所拥有的最好的战略家之一，我们要求你去保护指挥部里的人们，并且不允许变异体们进入！上帝保佑！"
-    },
-    "15": {
-      "name_en": "Disco Dancer",
-      "name_zh": "迪斯科舞者！",
-      "desc_en": "The Mutant tide was too much to stem, and you were forced to barricade yourselves inside HQ. You find the best chokepoint within the structure: The stage of a dance hall! However, Lady Luck has finally smiled on you at last! While searching the facility you stumbled upon Top Secret plans for a new weapon: The Booster Tower!\r\nBut be careful, mutants have also got an ace up their sleeve! Protect the BoS leaders from these blood-sucking monsters! Do not allow them to breach the back room!",
-      "desc_zh": "这是一场艰苦的战斗，你几乎取得了胜利！但最终敌人得到了增援，而你被迫进入了屋子。FoS管理委员会被困在舞厅尽头的一个房间里。在战斗的间隙，你可以在总部实验室找到新型秘密武器——加强塔楼。\r\n但是一定小心，变异体们也获得了一些可怕的生物到他们的行列中。保护FoS当局免受血腥的变异体们的伤害！不要让变异体冲进后面的房间！我们信任你！"
-    },
-    "16": {
-      "name_en": "Casino BRoyale",
-      "name_zh": "金钱，逃亡！",
-      "desc_en": "It was a brutal fight but you won! The mutants are running scared, and you have some time to rest. Suddenly you notice a light under the door at the end of the hall. Inside the room at the end of the hall, you find a secret entrance to an underground gambling house, full of mutants! It seems BoS authorities are working together with the Mutants! You know in your heart you cannot allow this! Sound the alarm! Do not let them escape!! Your resources are low, so use Money towers wisely.",
-      "desc_zh": "这是一场残酷的战斗，但你赢了。异形们退缩了；你可以休息一段时间了。忽然，你发现屋子尽头的门下的一点亮光。门后是一个狭长的隧道。在隧道的尽头，你发现了一个地下赌场，到处都是异形！似乎FoS当局了解这个情况并且与异形一同合作！怎么会这样？？警报声响起，异形们四散开去！不能让他们跑掉！！阻止他们！！！你的资源不多，使用金钱塔楼。"
-    },
-    "17": {
-      "name_en": "The Castle",
-      "name_zh": "城堡",
-      "desc_en": "Though you blocked all exits, some mutants have leaked through a secret passage. You are pursuing them. At the end of the passage you have found yourself outdoors... in a yard of an old castle. You are looking around and from the top of a castle wall you see a big group of mutants, they are running to the castle. It seems they want to get inside the BoS residence again. Defend all entrances to the castle! Destroy all mutants!! You can DO it!!!",
-      "desc_zh": "虽然你封锁了所有出口，还是有些异形通过秘密通道跑了出去。在追赶他们的时候，在通道尽头，你发现早已身处户外……一个旧城堡的院子里。环顾四周，在城堡的城墙上，你看到一大群异形，他们正向城堡跑去。他们似乎想要再次进入FoS的住所。捍卫城堡的所有入口！干掉所有异形！！你能做到的！！！"
-    },
-    "18": {
-      "name_en": "Mystic Forest",
-      "name_zh": "神秘森林……",
-      "desc_en": "Congratulations! Well done! You protected the castle and stopped the mutants from getting inside BoS headquarters! You scattered their ranks, and mutants are now fleeing into the dreaded Dark Forest! But you must go after them! You cannot allow them to replenish their numbers in the safety of the forest, for many settlements are located all around the outskirts of the forest, and the mutants could attack any one of them! But be careful! If mutants are scared, they are 2 times stronger!",
-      "desc_zh": "恭喜！干得好！你保护了城堡，并成功阻止变异体们进入FoS的居住地。变异体们正逃亡到一个森林中去，现在应该已经到达了森林的中心。那是一个死亡沼泽，在古代战争中很多人战死在那里。让变异体们靠近人类居住区是非常危险的，因此不应该让他们走出森林。但要小心 - 如果变异体受到惊吓 - 他们将会变得比普通时候强大2倍！"
-    },
-    "19": {
-      "name_en": "Desert Strike",
-      "name_zh": "沙漠突袭！",
-      "desc_en": "You jolt upright in your bed, soaked in sweat. Whew!! It was only a nightmare! But beware! This nightmarish reality is nearly upon us!! Can you stop the mutants from staging an all-out invasion of Earth??... Your communicator near the bed is blinking it might be an incoming message from Command Center - Some of the Brotherhood Colonels betrayed Humanity and joined the mutants! And to top it all off, they have stolen the plans for a top-secret aircraft! We have tracked them to their base of operations, a deserted city in western Texas. Seek them out and destroy them! Traitors must be punished! Beware of huge flying creatures.",
-      "desc_zh": "你忽然从床上做起来，浑身被汗水湿透。哎！！只是一个噩梦！但是请注意！这个噩梦般的现实离我们很近！！你能否阻止变异体们全面入侵地球？？……床边的通讯器闪烁着，可能是收到了来自指挥中心的信息：有些上校背叛人类并且加入了变异体的队伍！而比这些还紧急的是，他们偷走了有关一个飞行器的绝密计划！我们已经追踪发现了他们的操控基地——位于德克萨斯州西部一座冷清的城市。找到并摧毁他们！叛徒必须受到惩罚！小心那些巨大的飞行生物。"
+      "desc_zh": "2022 年。自那場始於中東、迅速蔓延並最終摧毀我們所熟知整個世界的可怕核戰以來，已經過去了十年。地球表面遭到輻射徹底汙染，絕大多數人類在開戰最初幾天便已罹難，但仍有一小群倖存者在廢墟城市的地下墓穴深處、在他們貼切命名為「地下避難所」的裂隙中找到了棲身之所。他們是人類最後的防線。然而，這些倖存者並不孤單。地表上也有其他人與生物存活了下來，並突變為怪物——成群結隊地四處覓食，吞噬沿途所有活物。牠們尤其喜歡蹂躪人類的地下避難所！為了守護人類僅存的火種，倖存者兄弟會（BoS）就此成立。BoS 特種軍事部隊的唯一使命，就是迎戰並消滅這些變異生物。\n\n那是秋天最後幾個晴朗的日子。倖存者們正在奈斯維爾市附近的一座小村莊裡採收馬鈴薯。\n\n突然間，一大群變異體從鄰近的森林湧出！眾人奮戰至最後一刻，卻付出無數人類傷亡的代價。殘存的居民撤退並將自己反鎖在教堂裡設下路障。你的任務是不惜一切代價守住這座教堂！絕不要對那些血腥的變異體手下留情！！！",
+      "desc_zh_cn": "2022年。那场始于中东、迅速蔓延并最终摧毁了我们所熟知整个世界的可怕核战，已经过去十年了。地球表面已被辐射彻底污染，绝大多数人类在战争最初几天便已丧生，但仍有几小群幸存者在废墟城市的地下墓穴深处——那些被他们贴切地命名为“地下避难所”的岩隙中——找到了栖身之所。他们是人类最后的防线。然而，这些幸存者并不孤单。地表上也还有其他人与生物存活了下来，却突变成了怪物，结成部落四处觅食，吞噬沿途的一切活物。它们尤其喜欢洗劫人类的地下避难所！为了保卫人类仅存的一切，幸存者兄弟会（BoS）应运而生。BoS特种军事部队的唯一使命，就是战斗并消灭这些变异生物。\n\n那是秋日最后几个阳光明媚的日子。幸存者们正在奈斯维尔市附近的一个小村庄里收割土豆。\n\n突然，一大群变异体从附近的森林里蜂拥而出！那是一场殊死搏斗，人类伤亡惨重。残存的人们退守到教堂里，并在里面设下路障。你的任务是不惜一切代价保护那座教堂！对那些血腥的变异体绝不要手下留情！！！"
     },
     "1": {
       "name_en": "The Graveyard",
       "name_zh": "墓地",
+      "name_zh_cn": "墓地",
       "desc_en": "Congratulations! You have driven the mutants back! But it seemed almost Too easy...it was a diversion! While you were dealing with this small group of mutants, the main forces broke through the rear Graveyard gates! Now the monstrous crowds is moving through the Niceville Graveyard and towards the city, eating everyone that gets in their way! You must keep the monsters from reaching the Niceville Vault! They...SHALL NOT...Pass!!! We're giving you carte blanche to use all available resources! Good luck! You're going to need it...",
-      "desc_zh": "恭喜！你成功击退了变异体！但是……看起来似乎很容易……他们是用来分散注意力的！当你和着一小撮变异体战斗的时候，主力军已经突破了墓园后面的大门。现在巨的的变异体群整通过奈斯维墓园冲向城市，沿途吃掉挡住他们去路的人！你必须让他们离奈斯维墓园远一些！他们……不许……通过！！！我们赋予你使用一切可用资源的权力。祝你好运，不要浪费弹药！你会需要它的……"
-    },
-    "20": {
-      "name_en": "Space Nightmare",
-      "name_zh": "太空梦魇！！！",
-      "desc_en": "Warning: This level is for experienced players only. You have been warned...\r\n\r\nHumanity has nearly been wiped out by mutants, and your last chance to find and colonize another planet has just been completed: The Mothership. The Mothership is prepped and ready for launch! Suddenly, portals begin materializing all around you, and hordes of aliens and mutants start pouring out! They're after the Mothership! They want to destroy Humanity's last hope for survival! You are the only one who can stop them. You MUST. STOP THEM. And so begins \"The Final Battle.\"",
-      "desc_zh": "警告：本关卡仅为经验丰富的玩家准备。已经警告过你咯……\r\n\r\n人类几乎被变异体们消灭殆尽，而你发现并占领另一个星球的最后机会业已完成：母舰。母舰已经为发射做好一切准备。突然，在你周围出现许多隧道，成群的变异体和外星人开始倾泻而出！他们在搜寻母舰！他们想要粉碎人类最后的生存希望！你是唯一一个能够阻挡他们的人。你必须阻止他们。现在，开始最后的决战。"
-    },
-    "21": {
-      "name_en": "ZombiOZ",
-      "name_zh": "僵尸OZ",
-      "desc_en": "It was one of those rare days of rest. For a long time now you have dreamt of going on vacation to an amusement park with your family. Only yesterday an amusement park nearby being renovated was reopened to the general public. It's now called \"ZombiOZ\"! Only 10 minutes away and...what's that smell??? Something is very wrong here - it's too quiet, and you can smell death and decay in the air. It seems the mutants have been waiting for you! Your small security detail will have to hold them off until reinforcements arrive, but do not allow any mutants to escape the park! Clean up \"ZombiOZ\" For the Children!!!",
-      "desc_zh": "这是难得的休息日中的一天。长久以来，你一直梦想着带着你的孩子去游乐园。你家附近的一个游乐园终于被修复了。开车10分钟就到了，这里就是“僵尸OZ”。但是这里很不寻常 - 这里十分寂静，而且能够在空气中问到腐烂的味道。似乎变异体们正在里面的某个地方等着你。增援已经到达，你可以开始战斗了 - 不要让变异体逃出公园！他们都是你的！！为了你们的孩子把“僵尸OZ”扫荡干净！！！"
-    },
-    "22": {
-      "name_en": "A Country Incident",
-      "name_zh": "国家事变",
-      "desc_en": "The text in a diary: It is the year 2022. Ten years have gone by since the terrible nuclear war that started in the Middle East and very quickly involved and destroyed the entire world we knew. The Earth's surface was totally contaminated and polluted by radiation. Most of mankind was destroyed in the first days of the war. The small groups of Survivors found shelter deep in the catacombs of ruined cities, in spaces they have named The Vaults. They are the last stand of humanity. But these Survivals are not alone. Other people and creatures survived on the surface as they mutated and became monsters, tribes seeking food and eating every living thing in their path. They especially liked to ravage human vaults! To defend what was left of humanity, the Brotherhood of Survivals (BoS) was created. The sole mission of the BoS special military groups is to fight and destroy the mutated creatures. O Lord our God, help us to stand!\r\n\r\nThere were last sunny days of autumn. Survivors were harvesting potatoes in a small village close to the Niceville city.\r\n\r\nSuddenly they saw group of mutants were coming from a forest. It was a furious fight but not numerous humans were defeated. Rests of humans retreated and hid in the caves near the river. Your mission is to protect humans, and do not allow mutants to leave the village! Protect humans!!! Be merciless to bloody mutants!!!",
-      "desc_zh": "日记中写到：现在是2022年。由中东开始并迅速扩散并摧毁整个世界的可怕的核战争已经过去10年了。地球的表面被辐射完全污染了。大部分人类在战争开始的第一天就被毁灭。一小群幸存者在被毁的城市地下深处找到了一个庇护所，他们称之为地窖。他们是最后的人类。但是这些幸存者并不孤单。其他面生存下来的人和生物在地球表面变异成为了怪物，正在寻找食物并吃掉在他们的道路上每一个活着的东西。他们尤其喜欢在人类的墓穴肆虐！为了保卫人类的遗存，人类创建了幸存者联盟（FoS）。FoS特征部队的唯一失明就是与变异生物斗争并消灭他们。主啊，我们的上帝，帮助我们崛起吧！\r\n\r\n这是秋季里最后阳光灿烂的日子。幸存者正在接近奈斯维城附近的小村庄收割土豆。\r\n\r\n突然，他们看到一群变异体从森林中出来。这是一场愤怒的斗争，但非大量人类被打败。剩下的人类撤退并隐居在和附近的洞穴里。你的任务是保护人类，并且不允许变异体离开村子！保护人类！！！不要对血腥的变异体们手下留情！！！"
-    },
-    "23": {
-      "name_en": "The River",
-      "name_zh": "河",
-      "desc_en": "Congratulations! You have won! But it was the red herring. While you were fighting with the small group of mutants the main forces went through the other side of the village. Now the mutants want to force a crossing over a river and then to enter a city through tunnels. You should not allow mutants to cross the river and to reach the tunnels! They should not pass! We are giving you complete authority to use all available resources. Good luck! You will need it! And spare no ammo!!!",
-      "desc_zh": "恭喜！你赢了！但它只不过是用来转移注意力的。当你与一小群变异体战斗的时候，他们的主力军已经穿过村子到了村子的另一边。现在变异体们想要强行渡河，然后通过隧道进入一座城市。你不应让变异体们过河并到达隧道！不许他们通过！我们给你完全的使用一切可用资源的权力。祝你好运！你会需要的！不要浪费弹药！！！"
-    },
-    "24": {
-      "name_en": "Destroyed Factory",
-      "name_zh": "被毁的工厂",
-      "desc_en": "Finally! You survived a Real fight! But even so, the monsters are too numerous, and they have broken through the defenses! You order the miners to blow up the road near the old factory to slow down the monsters and gain some time. We have provided you with the latest technologies to defend the path. We recommend you place cannons strategically. Do not allow mutants to reach the highway! And remember: The future of humanity is in your hands!",
-      "desc_zh": "终于！你从一场真正的战斗中活了下来！尽管如此，怪物多得数不胜数，而且他们已经突破了防御工事！你命令矿工炸毁老工厂附近的道路以减慢怪物们的挺进速度，并取得一些时间。我们已经提供了最新的技术给你保护道路。我们建议你有策略地防止加农炮。不要让变异体到达高速公路！记住：人类的未来掌握在你的手中！"
-    },
-    "25": {
-      "name_en": "A Shore of Survivals",
-      "name_zh": "幸存者海岸",
-      "desc_en": "That was the greatest battle of all time, and you Won! But once again, we come bearing bad news. While you were defending the road to the city, mutants have moored their ships on the city beach and are now trying to enter the city from the far end of town! Do not allow those stinking mutants to enter the city! Protect its citizens at all costs!!!",
-      "desc_zh": "这是有史以来最伟大的战斗，你赢了！但是，我们又一次带来了坏消息。当你在保护通往城市的道路时，变异体们把他们的船停靠在城市海滩上，并试图从城市的尽头进入到城市中去！阻止变异体进入城市！不惜一切代价保护其公民！！"
-    },
-    "26": {
-      "name_en": "The Amazon Village",
-      "name_zh": "亚马逊村庄",
-      "desc_en": "The first place to investigate is the Amazon rainforest. You are not able to bring all your weapons with you, thus your tactics should be flexible. In the forest you discover a small village populated by aborigines. They tell you about a new, strange mutant: the Kamikaze. It is a mutant who can destroy your towers! You should use mines to kill them, and save your towers. Suddenly, mutants start attacking the village! Cry Havok!! Into the Fray!! And all that good stuff... Protect the aborigines who are hiding in the big houses. Do not allow mutants to enter the houses!",
-      "desc_zh": "第一个要调查的地方是亚马逊雨林。你无法携带所有的武器，因此你应该注意战术的灵活性。在森林中，你发现一个居住着土著的小村庄。他们告诉了你一种新的、奇怪的变异体：神风敢死队。这是一种可以摧毁你的塔楼的变异体！要杀死他们并保护你的塔楼，你需要使用地雷。突然，变异体们开始袭击村子！浩劫！！加入到战局中去！！保护好躲在大房子里的土著们。不要让变异体进入房子！"
-    },
-    "27": {
-      "name_en": "The Flying Dutchman",
-      "name_zh": "漂泊的荷兰人",
-      "desc_en": "Monsters fought desperately, but in the end, you showed them what for! You celebrated a well deserved victory, and partied all night! But, party time is over, and you should continue your investigation of strange mutant behavior. The next place to investigate is Bermuda Triangle. After landing near an ancient ship, you noticed several mutants and were able to capture some of them. During your interrogation in the Brig, you hear strange noises up on deck. It's an ambush! Defend your crew and your captives! ...oh, and Yourself! Good luck!",
-      "desc_zh": "怪物们拼命战斗，但最后，你让他们知道你不是吃素的！你为一次当之无愧的胜利举办通宵派对庆祝！但是，派对时间到，你必须继续调查变异体们奇怪的举动。调查的下一个地方是百慕大三角。在一艘古老的船胖登陆后，你发现了几个变异体，并捕捉到了一些。当你在双桅船上进行审讯的时候，听到了甲板上传来奇怪的声音。有埋伏！保护你的船员和你的俘虏！……噢，还有你自己！祝你好运！"
-    },
-    "28": {
-      "name_en": "Area 52",
-      "name_zh": "52区",
-      "desc_en": "Good job soldier! You fended off the attackers, and brought your captives to Area 52, a secret laboratory of BoS, where they are experimenting on mutants. You will be flying home in the morning! You are on your way up to your bunk, when you notice one of the cage doors is open! Your captives are freeing the mutants! The mutants planned a rescue attempt! Stay and fight the mutants, and whatever you do, do NOT allow them to escape!",
-      "desc_zh": "干得好！你避开了攻击并带着你的俘虏来到了52区，一个FoS正在对变异体进行试验的秘密实验室。你将会在早晨飞回家！在去往你的床铺的路上，你注意到其中的一个笼子的门开着！你的俘虏正在释放那些变异体！他们正在计划一次救援！留下，和变异体们战斗，无论如何，不要让他们逃脱！"
-    },
-    "29": {
-      "name_en": "Desert Escape",
-      "name_zh": "沙漠大逃亡！",
-      "desc_en": "Despite your best efforts, mutants were able to break through the sealed doors of the Area 52 labs. They are now pouring into the main courtyard of the base and making a break for the gates! Our most advanced towers are at your disposal. Be prepared for a severe fight. Stop them from escaping the base, soldier! To arms!!",
-      "desc_zh": "尽管你已尽了最大努力，一边踢还是突破了52区实验室的密封门。他们现在正涌入到基地的主庭院并试图打破大门！我们最先进的塔楼由你自由支配使用。为一场严峻的斗争做好准备。战士，阻止他们逃离基地！武装起来！"
+      "desc_zh": "恭喜！你成功擊退了變異體！但這一切未免順利得太不尋常……那其實只是誘餌！就在你應付那一小股變異體時，敵軍主力已經攻破了墓園後門！如今龐大的怪物大軍正穿過奈斯維爾墓園朝城市逼近，吞噬沿途擋路的每一個人！你必須阻止怪物抵達奈斯維爾地下避難所！牠們……絕不許……通過！！！我們授權你全權動用所有可用資源！祝你好運，你會非常需要它的……",
+      "desc_zh_cn": "恭喜！你击退了变异体！但这一切似乎太轻松了……那是调虎离山之计！就在你对付那一小股变异体时，敌军主力已经突破了墓园后门！如今庞大的怪物大军正穿过奈斯维尔墓园向城市进发，吞噬挡在路上的一切生灵！你必须阻止怪物抵达奈斯维尔地下避难所！它们……休想……通过！！！我们授予你全权动用一切可用资源的权限！祝你好运，你会非常需要它的……"
     },
     "2": {
       "name_en": "Old Factory",
-      "name_zh": "旧厂区",
+      "name_zh": "舊廠區",
+      "name_zh_cn": "旧厂区",
       "desc_en": "Finally! You survived a Real fight! But even so, the monsters were too numerous and managed to break through your defenses! To buy some time, you blew up the Old Factory Road to slow down the monsters, but now they're invading the factory! We have provided you with the latest technologies to defend that plant. Place cannons strategically, and do not allow mutants to breach that roadblock!",
-      "desc_zh": "终于！你从一场真正的战斗中活了下来！尽管如此，怪物多得数不胜数，而且他们已经突破了防御工事！你命令矿工炸毁老工厂附近的道路以减慢怪物们的挺进速度，并争取一些时间。我们已经提供了最新的技术给你保护道路。我们建议你有策略地放置加农炮。不要让变异体到达高速公路！记住：人类的未来掌握在你的手中！"
-    },
-    "30": {
-      "name_en": "Fear The Deep",
-      "name_zh": "深深的恐惧",
-      "desc_en": "After the \"Desert Strike\" operation, mutants were thrown back into underground caves. One of their hives must be located there, as hordes of mutants are starting to pour out of the cave entrances! You mission is to drive them back, locate this hive, and destroy it with extreme prejudice!! This is the only chance we'll get to stop their onslaught in this sector! To ensure your success, we have equipped you with the latest Thunderbolt tower. Carpe Noctem!!",
-      "desc_zh": "经过“沙漠打击”行动后，变异体们被扔回他们地下的洞穴。他们的蜂巢之一应该就在那里。他们重新集结，现在想要准备进行报复。洞穴开始生出成群的变异体，他们打算从深处开始上升了。变异体击溃了他们路上遇到的几个军团。你的任务在一个巨大的洞穴里跟他们来一次一般战役。这是阻止他们大举冲击的唯一机会。我们已经为你配备了最新的闪电塔楼。加油！加油！加油！"
-    },
-    "31": {
-      "name_en": "Ragnarök",
-      "name_zh": "仙境（諸神黃昏）",
-      "desc_en": "Well done! It was a spectacular slaughter! Now mutants are scared and demoralized. They are hiding in their hives. NOW is the time to attack the Mother Hive!! If we can destroy this Hive now, we will be able to eradicater all mutants within the next 5-10 years! This is the most important battle not only for us, but for all of humanity! And protect the Commander's vehicle at all costs!!",
-      "desc_zh": "干得好！一场壮观的森林屠杀！现在变异体们惊恐万分，士气低落。他们躲藏在自己的蜂巢里。这是攻击主蜂巢的最好时机。虽然不会完全摧毁变异体，但一定会给他们造成重大打击！之后我们就可以在未来的5到10年内轻松地摧毁一边踢。对我们乃至整个人类来说，这是最重要的战斗！不要畏惧！不要慈悲！注意保持你的指挥官的车辆远离变异体们。"
-    },
-    "32": {
-      "name_en": "The Great Wall",
-      "name_zh": "长城",
-      "desc_en": "Vive l'humanit�! You smashed those puny mutants like the cockroaches they are! All of North America is now safe for quite some time to come. Now, it seems, we have to go rescue China... Mutants have seized The Great Wall and are moving along it to control nuclear weapon centers. This must be the new threat we have heard so much about: intelligent Zombies! Unfortunately some of the rockets are still operational, so of course we cannot allow any of them to fall into enemy hands! Use brute force to destroy zombified enemies.",
-      "desc_zh": "人类万岁！你像踩死蟑螂一样干掉了变异生物！北美的人们可以过啥一段安全的日子了。我们收到了一个来自中国的求救信号，变异生物已经占据了长城并沿着长城移动，准备控制核武器中心。是 - 是……很不幸的，其中一些火箭仍然可以正常使用。阻击入侵！保护控制中心！使用残忍的物理破坏僵尸化的敌人！"
-    },
-    "33": {
-      "name_en": "Kraken Bay",
-      "name_zh": "海怪灣",
-      "desc_en": "Brilliant Victory! Unfortunately, you'll have to take a rain check on that drink waiting for you back at the Base. It seems that the Mutant army has managed to raise from the depths of the ocean the mythical beast known only as \"The Kraken\"! It is now holed up just outside one of our military ports; it has already destroyed over a dozen of our fleet's finest! You MUST break this siege! Our scientists theorize the mutants are controlling it directly, so if you eradicate all mutants in its vicinity, it should sink back to whatever dark hole it came from. Now, Quick MARCH!!",
-      "desc_zh": "輝煌的勝利！可惜基地為你準備的慶功酒得先記在帳上了。變異體大軍似乎從深海喚醒了傳說中的巨獸「海怪（Kraken）」！牠如今盤踞在我們的一座軍港外圍，已經摧毀了十餘艘最精銳的艦艇！你必須打破這場圍困！我們的科學家推論是變異體在直接操控牠，只要殲滅牠周圍的所有變異體，牠就會沉回那片黑暗深淵。現在，火速行軍！！"
-    },
-    "34": {
-      "name_en": "Tibet Puzzle",
-      "name_zh": "西藏謎境（未完成測試關）",
-      "desc_en": "Desc Goes Here",
-      "desc_zh": "此關卡為原版開發中未啟用的預留地圖（測試圖資尚未封裝）。"
-    },
-    "35": {
-      "name_en": "The Siege",
-      "name_zh": "警局圍城戰",
-      "desc_en": "That was...different... Once you eliminated the mutant scum, The Kraken seemed to just keel over and die. At last, a lucky break for us! We've been studying mutants for over 3 years now, and we think we may be able to use them for slave labor, to help rebuild the world we once knew. The most promising test subjects are being held at a nearby police station, but we've just recieved word that a rescue attempt is suspected to happen within the next 48 hours! Don't let the best hope for Humanity go to waste! Stop them before they set their plan in motion! The hunt is on!",
-      "desc_zh": "這場仗……不太一樣……當你消滅那些變異體渣滓後，海怪彷彿瞬間氣絕般倒斃而亡。我們終於迎來一絲好運！三年多來我們一直在研究變異體，認為或許能將牠們馴化為苦力，協助重建我們曾經熟悉的世界。最具研究價值的實驗體目前正關押在附近的一間警局裡，但我們剛剛接獲情報，敵軍疑似將在未來 48 小時內發動劫囚突襲！絕不能讓全人類最後的希望付諸流水！在牠們展開行動前攔截下來！狩獵開始了！"
-    },
-    "36": {
-      "name_en": "The Secret Lab: Time Portal",
-      "name_zh": "秘密實驗室：時間傳送門",
-      "desc_en": "Five years have passed since we last encountered the mutants. Life returned to normal without a direct threat to mankind. Mutants were all but forgotten. But, due to the severe brutality of the war, another threat to humanity looms ever closer: Radiation. And, in order to avoid forcing all humans to live in underground vaults for 100 years, a secret project was initiated: Time Travel. The initial tests of the Time Portal were successful and returned promising data, when all of a sudden, hordes of mutants appeared out of nowhere! Breaking through the outer blast doors of the underground Lab in a matter of minutes, Only one thing stands between them and utter annihilation of Human History: YOU. Since we don't yet know where in time this portal leads, do not allow even a single mutant to escape! If even the tiniest mutant slips through, humanity could be doomed for All Time!! Everything rests in your hands; humanity's very existence in this Universe...But hey, no pressure!",
-      "desc_zh": "距離上一次與變異體交鋒已經過了五年。由於沒有直接威脅，人類生活逐漸恢復常軌，變異體也幾乎被世人遺忘。然而這場戰爭留下的殘酷後遺症——致命輻射——正一步步逼近人類。為了避免全人類被迫在地底避難所生活一百年，一項最高機密計畫啟動了：時間旅行。時間傳送門的初期測試相當成功並傳回樂觀數據，就在這時，成群的變異體竟毫無預警地憑空湧現！牠們在短短幾分鐘內攻破了地下實驗室的外層防爆門，如今擋在牠們與人類歷史徹底毀滅之間的，只剩下「你」。由於我們還不知道這座傳送門究竟通往哪個時代，絕不能讓任何一隻變異體逃入其中！哪怕只有一隻漏網，人類都可能萬劫不復！！人類在這個宇宙中的存亡全看你了……別有壓力啊！"
-    },
-    "37": {
-      "name_en": "Norway",
-      "name_zh": "挪威海岸（諾曼第登陸）",
-      "desc_en": "\"Great. JUST great. We give you one SINGLE task, and you can't even do that...well, through the portal with ya!!\" ...After emerging from the slipstream into what looks like 20th century France, you realize you're smack in the middle of D-Day on the beach of Normandy! Worse yet, not a single mutant in sight! Did you even end up in the same country as the mutants, let alone the same Time?? Well, looks like it's off to save all of Humanity Yet Again...",
-      "desc_zh": "「太棒了。真是太棒了。我們只交給你『唯一一項』任務，結果你連這都辦不好……好吧，給我也給我跳進傳送門裡去！！」……從時間亂流中摔出來後，你發現自己置身於二十世紀的法國，而且不偏不倚就在諾曼第登陸（D-Day）的海灘正中央！更糟的是，四周連一隻變異體的影子都沒看見！你到底有沒有傳送到跟變異體同一個國家，甚至同一個時代啊？？看來……又得再次靠你拯救全人類了……"
-    },
-    "38": {
-      "name_en": "Airbase Battle",
-      "name_zh": "空軍基地決戰",
-      "desc_en": "You slaughtered most of the escaped mutants, but the strongest ones broke through our defenses and are approaching the airbase now. They've got unexpected help from outside: a squad of mutant commandos! Damn! Intelligence dropped the ball yet again...  The elite commando squad took out the guards with ease and captured a transport aircraft. They are waiting for the fugitives to make their escape! The escapees will not get that far!! Your mission is very simple: Stop every mutant form reaching that plane! You should probably also know, some of the mutants were slightly...modified, enhanced to be stronger, faster and dumber. It goes without saying, this new breed should not be allowed to escape!",
-      "desc_zh": "你殲滅了大多數逃竄的變異體，但最強悍的那幾隻突破了防線，正朝空軍基地逼近。牠們還獲得了來自外部的意外支援：一支變異體突擊隊！該死！情報部門又搞砸了……那支精銳突擊隊輕鬆解決了哨兵並奪取了一架運輸機，正等著接應這些逃犯升空逃亡！絕不能讓這群逃犯得逞！！你的任務非常簡單：阻止所有變異體靠近那架飛機！另外你最好先做好心理準備——部分變異體經過了微幅「改造強化」，變得更壯、更快，也更無腦。不用說也知道，絕對不能放任這種新品種逃脫！"
-    },
-    "39": {
-      "name_en": "Christmas Eve",
-      "name_zh": "聖誕夜驚魂",
-      "desc_en": "You have finally got home to spend the holidays with your family. When you arrived, you were so pleased by your city peaceful view - the snow is all around, Christmas-tree is in the middle of the square, decorations are everywhere. You almost felt the Christmas spirit... But something is wrong, it is TOO quiet, where are all the people? Why there are so many broken toys around? Oh, no, you see the group of mutants approaching the square! Don't let them ruin the Christmas!!!",
-      "desc_zh": "你終於回到家鄉，準備和家人共度佳節。剛抵達時，城市安詳的景象令你無比欣慰——白雪皚皚、廣場中央矗立著聖誕樹、四處掛滿節慶裝飾，你幾乎已經沉浸在濃濃的聖誕氣息之中……但總覺得哪裡不太對勁。這裡未免太安靜了，市民都去哪了？為什麼地上散落著這麼多破碎的玩具？噢不，你看見一大群變異體正朝廣場逼近！絕不能讓牠們毀了這個聖誕節！！！"
+      "desc_zh": "總算！你挺過了一場真正的硬仗！即便如此，怪物數量實在太過龐大，終究還是突破了你的防線！為了爭取時間，你炸毀了舊廠區道路以拖慢怪物的腳步，但如今牠們正大舉入侵工廠！我們已為你提供最新科技來守衛這座廠房。務必策略性地部署火砲，絕不讓變異體衝破那道防線路障！",
+      "desc_zh_cn": "终于！你在一场真正的血战中活了下来！即便如此，怪物的数量还是太过庞大，它们最终突破了你的防线！为了争取时间，你炸毁了旧厂区公路来拖慢怪物的速度，但现在它们正在大举入侵工厂！我们已为你配备最新科技来保卫这座厂区。请合理部署火炮，绝不能让变异体冲破那道封锁线！"
     },
     "3": {
       "name_en": "Destroyed building",
-      "name_zh": "被毁的建筑物",
+      "name_zh": "被毀的建築物",
+      "name_zh_cn": "被毁的建筑物",
       "desc_en": "Drawing ever nearer, a huge group of mutants are moving through a Niceville suburb! But be Warned! This is not just a wandering mob - they are led by a general who audaciously calls himself Dracula, and he is accompanied by his hungry flying creatures! This road is our last line of defense! Pull yourself together! Whatever the cost, don't let them enter the town! Think of your family, your friends, your loved ones! They are all counting on you! These beasts are merciless and brutal, so be brutal and merciless right back!",
-      "desc_zh": "图像显示，庞大的怪物群整通过奈斯维的一个郊区不断接近小镇。小心！他们不再是游荡的暴徒 - 他们遵循着一个自称达库拉的部落将军的指挥。随行的还有他的那些饥饿的飞行生物！这条路是我们的最后防线！振作起来！不惜一切代价阻止他们进入小镇！想想你的家人、朋友还有那些你爱着的人们！记住，他们指望着你阻止那些怪物！这些野兽残酷无情，所以也不要对他们手下留情！"
-    },
-    "40": {
-      "name_en": "Easter Beasts",
-      "name_zh": "復活節怪獸",
-      "desc_en": "Nothing has attacked the city since the Christmas \"Incident\". Then, in the middle of the park on early Easter Morn while the town was gathered together in the park for their annual Easter Egg Hunt, all of the hidden Easter eggs suddenly popped out miniature wheels and started chasing after the children! Mutant robots disguised as Easter eggs! Only Mutants would think up something so vile!  Just then, more mutant robots burrowed out of the ground, followed by hordes of horrible Mutants!! They just waited for the right moment, when the whole city was in one place to spring their trap! Show these horrible Mutants that no one interrupts the city's annual Easter Egg Hunt and lives to tell the tale!!",
-      "desc_zh": "自從聖誕夜「事件」過後，這座城市再也沒有遭到襲擊。直到復活節清晨，當全鎮居民正聚在公園裡參加一年一度的復活節彩蛋尋寶活動時，所有藏在草叢裡的彩蛋竟突然彈出微型輪子，開始追咬起孩子們！偽裝成復活節彩蛋的變異體機器人！也只有變異體才想得出這麼卑劣的詭計！緊接著，更多變異機器人破土而出，後方還跟著成群結隊的可怕變異體！！牠們就是故意選在全城居民聚集於同一地點的時刻發動陷阱！讓這群可惡的變異體見識一下，誰敢打擾這座城市的年度復活節彩蛋尋寶活動，就別想活著離開！！"
+      "desc_zh": "一大群變異體正穿過奈斯維爾郊區步步逼近！但務必提高警覺！這絕非普通的烏合之眾——統率牠們的是一名狂妄自稱「德古拉」的將領，身旁還跟著一群飢腸轆轆的飛行怪物！這條道路就是我們最後的防線！打起精神來！無論付出什麼代價，絕不能讓牠們進城！想想你的家人、你的朋友、你深愛的人！大家全都指望著你！這些野獸殘暴又毫無憐憫，那就以同樣的狠辣回敬牠們！",
+      "desc_zh_cn": "一大群变异体正穿过奈斯维尔市郊步步逼近！但务必提高警惕！这不再是一群漫无目的的乌合之众——统领它们的是一位狂妄自称“德古拉”的将领，随行的还有他手下饥饿的飞行生物！这条路是我们的最后防线！振作起来！无论付出什么代价，绝不能让它们进城！想想你的家人、朋友和你深爱的人们！他们全都指望着你！这些野兽残忍无情，那就以同样冷酷的手段回击它们！"
     },
     "4": {
       "name_en": "City",
       "name_zh": "城市",
+      "name_zh_cn": "城市",
       "desc_en": "Is this the end? No! 'Tis only the beginning of the greatest battle of your life! The giant army of monsters gained entrance to the city from the rear gates! There's gargoyles and werewolves and \"Frank\", oh my! The legendary indestructible tribal leader Frankenstein is on his way here, and this time he's Not afraid of fire! Mobilize all remaining forces and engage the enemy! Use the town landscape to your advantage. You can Doo eet!",
-      "desc_zh": "一切都结束了吗？不！这只不过是你人生中最伟大的战斗的开始！巨大的怪物部落通过后面的大门进入了城市。怪物军队由成千上万的怪人、成堆的狼人组成，由可怕的科学怪人担任首领指挥他们！传说中坚不可摧的部落首领正朝这里来！调动一切力量与敌人交战！利用镇子的地形优势。我们相信你！"
+      "desc_zh": "這就是終點了嗎？不！這才只是你人生中最偉大戰役的開端！龐大的怪物大軍已從後門攻入城市！現場到處都是石像鬼、狼人，還有「法蘭克」——天啊！傳說中堅不可摧的部落首領「科學怪人」正朝這裡殺來，而且這次他已經不再怕火了！動員所有殘存兵力迎戰敵軍！善用城鎮地形作為優勢。你一定辦得到的！",
+      "desc_zh_cn": "这就结束了吗？不！这仅仅是你一生中最伟大战役的开端！庞大的怪物大军已经从后门攻入城市！石像鬼、狼人，还有“弗兰克”，天哪！传说中坚不可摧的部落首领“科学怪人”正朝这里逼近，而且这一次他已经不再怕火了！动员所有残余兵力迎战敌人！充分利用城镇地形优势。你一定能做到的！"
     },
     "5": {
       "name_en": "The Beach",
-      "name_zh": "海滩",
+      "name_zh": "海灘",
+      "name_zh_cn": "海滩",
       "desc_en": "That was the greatest battle of all time, and you Won! But once again, we come bearing bad news. While you were defending the road to the city, mutants have moored their ships on the city beach and are now trying to gain entrance from the far end of town! Extend those mutants an invitation to die horribly! Protect our citizens at all costs!",
-      "desc_zh": "这是有史以来最伟大的战斗，你赢了！但是，我们又一次带来了坏消息。当你在保护通往城市的道路时，变异体们把他们的船停靠在城市海滩上，并试图从城市的尽头进入到城市中去！阻止变异体进入城市！不惜一切代价保护其公民！！"
+      "desc_zh": "那是史無前例的偉大一戰，而你贏了！但很遺憾，我們再度帶來了壞消息。就在你死守通往城市道路的同時，變異體已經將船隻停靠在城市海灘上，正企圖從城鎮的另一端攻入！好好「招待」這群變異體死個難看吧！不惜一切代價保護我們的市民！",
+      "desc_zh_cn": "那是史上最伟大的一战，而你赢了！但我们再次带来了坏消息。就在你坚守通往城市的道路时，变异体已将船只停靠在城市海滩上，如今正企图从城市另一头闯入！好好“款待”这些变异体，让它们死无葬身之地吧！不惜一切代价保护我们的市民！"
     },
     "6": {
       "name_en": "The Park",
-      "name_zh": "公园",
+      "name_zh": "公園",
+      "name_zh_cn": "公园",
       "desc_en": "50 years have passed since the last major conflict with the mutated hordes. The Mutants were thrown back, beyond the Human Republic borders. They lurked there, only occasionally interrupting their isolation to attack the weakest human settlements. Witnesses claim that Mutants have acted differently in the last few years, and there are rumors that Mutants are uniting in large communities called Hives. The Human Republic has degraded significantly after its initial successes. Humans started to fight with each other for domination over the Republic. Almost all military resources were depleted, and for 50 years no new weapons were developed. But some of us sense that something is about to change, and the world will never be the same!\r\nThe Intelligence Service has reported strange Mutant activity near an important strategic point: New Clear City. We suspect that Hives created by the Mutants are somewhere nearby. You are the commander of the clean-up team.\r\nYour mission: Investigate the situation, find and destroy any Mutants in or near the city. Start looking at City Park, where the Mutants were last spotted.",
-      "desc_zh": "自最后一次与变异体种群的大规模冲突已经过去了50年。变异体被击退到人类共和国边界以外。他们潜伏在那里，只是偶尔冲破隔离带，袭击最弱的人类居住地。目击者称，变异体过去几年里分别行动，现在传言他们组成了称之为蜂巢的大型共同体。人类共和国在其最初的成功之后已经明显退化。人类开始为了获取对共和国的统治而互相争斗。几乎所有的军事资源消耗殆尽，这50年来也没有开发出任何新型武器。似乎有什么即将改变，而时间也将不再一样！\r\n情报部门报告了一个重要的战略点：新清城附近发现的变异体们奇怪的活动。我们怀疑变异体在附近的某处建造了蜂巢。你是清理小队的指挥官。\r\n你的任务：进行情况调查，找到并消灭任何政治进入活靠近城市的变异体。你必须从城市公园开始，那里是最后看到变异体的地方。为了防止对城市造成任何损害，你只能使用轻型武器。"
+      "desc_zh": "距離上一次與變異體大軍爆發大規模衝突已經過了 50 年。當初變異體被擊退至人類共和國邊境之外，長年蟄伏於荒野，偶爾才打破沉寂，襲擊防禦最薄弱的人類聚落。不過目擊者指出，這幾年來變異體的舉動變得十分反常，甚至盛傳牠們正集結成名為「蜂巢」的大型群落。另一方面，人類共和國在歷經最初的輝煌勝利後已大幅衰敗，人類開始為了爭奪共和國霸權而內鬥不斷。幾乎所有軍事資源都被耗盡，整整 50 年來未曾研發出任何新武器。然而我們之中有些人隱約感覺到，某種劇變即將到來，世界將再也回不到從前！\n情報局回報，重要戰略據點「新核城（New Clear City）」附近出現異常的變異體活動跡象。我們懷疑變異體建造的蜂巢就在附近某處。你正是這支清剿小隊的指揮官。\n你的任務：查明狀況，找出並消滅城市內外的所有變異體。先從最後目擊到變異體蹤影的市立公園開始搜索。",
+      "desc_zh_cn": "距离上一次与变异体大军爆发大规模冲突已经过去了50年。当初变异体被击退至人类共和国边境之外，常年潜伏在荒野中，只是偶尔打破沉寂，袭击防御最薄弱的人类聚居点。然而目击者称，近年来变异体的行为变得十分反常，坊间甚至盛传它们正在集结成名为“蜂巢”的大型群落。另一方面，人类共和国在最初的胜利之后已严重衰落，人类开始为了争夺共和国的统治权而彼此内斗。几乎所有军事资源都已耗尽，整整50年来未曾研发出任何新型武器。但我们当中有些人隐约感到，某种巨变即将降临，世界将从此彻底改变！\n情报部门报告，在重要战略据点“新核城（New Clear City）”附近发现了异常的变异体活动。我们怀疑变异体建立的蜂巢就在附近某处。你是清剿小队的指挥官。\n你的任务：调查局势，搜寻并消灭城内及周边的所有变异体。从最后一次发现变异体踪迹的城市公园开始排查。"
     },
     "7": {
       "name_en": "The Sewer",
       "name_zh": "下水道",
+      "name_zh_cn": "下水道",
       "desc_en": "It was a tough fight, but you are victorious! Pursuing the fleeing enemy, you reach the center of the city sewer system. Huge pipes are visible around you on all sides, and...WHAT IS THAT?! You see the glinting, beady eyes of thousands of monsters, deep inside the pipes, and in all directions! You feel a cold shiver race down your spine. TRAP!!",
-      "desc_zh": "这是一场艰苦的战斗，但最终你胜利了！追赶逃走的敌人，你已到达城市排水系统的中心。在你的周围到处可见巨大的管道，还有……那是什么？你看到管道的深处有许多怪物的眼睛！一切忽然变得明朗：这是个陷阱！你感到一个寒颤沿着脊柱直冲而下。你命令你的士兵：“战斗！”"
+      "desc_zh": "這是一場硬仗，但你贏得了勝利！一路追擊潰逃的敵軍，你來到了城市下水道系統的中心。四面八方盡是巨大的管道，而……那是什麼？！在管道幽深處的各個方向，竟閃爍著成千上萬雙怪物陰冷的小眼睛！一股寒意瞬間沿著你的脊椎竄升。中計了！！",
+      "desc_zh_cn": "这是一场苦战，但你赢得了胜利！一路追击逃窜的敌人，你来到了城市下水道系统的中心。四周遍布巨大的管道，而……那是什么？！在管道深处的四面八方，闪烁着成千上万双怪物阴森的小眼睛！一阵寒意顿时顺着你的脊梁窜了上来。是陷阱！！"
     },
     "8": {
       "name_en": "New Clear City",
-      "name_zh": "又一座城市清理完毕",
+      "name_zh": "又一座城市清理完畢",
+      "name_zh_cn": "又一座城市清理完毕",
       "desc_en": "It seems hopeless. You've already lost over half your men and nearly all your ammo is gone. You retreat back to the city to resupply and regroup, but mutants are right on your tail! When your reach the outskirts of the city, you spot an old military depot. Maybe it has supplies! Knowing you can't outrun the mutants, you decide to stand your ground and dig in. At least now you have a better position and much-needed ammunition. Who knows, you just might make it out of this alive!",
-      "desc_zh": "你的队伍似乎注定要灭亡了……你已失去了一半队伍，几乎所有的炮塔都被摧毁。你决定以退为进，撤回主基地获取增援、武器以及弹药。异形们为此而群情沸腾。当你到达这个城市的郊区时，你发现了一个存有一些武器的旧军事点。你无法逃脱异形，于是你在新清城弯曲的街道上停下来接受挑战直到死去。但至少你获得了一个较好的位置以及更多的弹药。也许你能活着逃出去也不一定！谁知道呢？"
+      "desc_zh": "局勢看似已陷入絕望。你損失了超過半數的弟兄，彈藥也幾乎耗盡。你決定撤回城內補給並重整態勢，但變異體緊咬在後窮追不捨！當你退抵城市外圍時，發現了一座老舊的軍事補給站。那裡或許還留有物資！明知不可能甩開變異體的追擊，你決定就地固守、構築陣地背水一戰。至少現在你握有更有利的地形，還有急需的彈藥補給。誰知道呢，說不定你真能從這場劫難中活著殺出重圍！",
+      "desc_zh_cn": "局势似乎已陷入绝望。你已经折损了超过半数手下，弹药也几乎消耗殆尽。你撤回城内试图补给并重整旗鼓，但变异体却紧追在后不放！抵达城市外围时，你发现了一座老旧的军需库。那里或许还存有物资！明知甩不掉变异体，你决定就此固守阵地、背水一战。至少现在你占据了更有利的位置，还有急需的弹药补给。谁知道呢，说不定你真能从这里活着杀出去！"
+    },
+    "9": {
+      "name_en": "Military Base",
+      "name_zh": "軍事基地",
+      "name_zh_cn": "军事基地",
+      "desc_en": "You were able to defeat the vanguard of the mutated army. You wearily travel back to the base where you can finally rest for a few days. You are sitting near the barracks, drinking a beer and thinking about the meaning of life, when *KABOOM*!! The defensive perimeter has been breached! Damn, Soldier! You led them right to us! There's no time to waste! You must defend the base at all costs! It should be a simple task, seeing as you have the biggest guns. Hoo-rah, Soldier!",
+      "desc_zh": "你成功擊潰了變異體大軍的先鋒部隊，拖著疲憊的身軀返回基地，終於能好好休整幾天。你正坐在營房旁喝著啤酒、思索人生的意義，突然——「轟隆」一聲巨響！！外圍防線遭到突破了！該死，戰士！你把牠們一路引到我們基地來了！已經沒時間猶豫了！你必須不惜一切代價守住基地！既然你手上握有威力最強大的重型武器，這應該不是難事。加油吧，戰士！",
+      "desc_zh_cn": "你成功击溃了变异体大军的先锋部队。你疲惫地返回基地，终于能好好休息几天。你正坐在营房旁喝着啤酒、思考人生的意义，突然“轰隆”一声巨响！！外围防线被突破了！该死，士兵！你把它们一路引到我们这儿来了！没有时间浪费了！你必须不惜一切代价守住基地！考虑到你手头拥有威力最强的重武器，这应该不是难事。冲啊，士兵！"
+    },
+    "10": {
+      "name_en": "Uranium Mine",
+      "name_zh": "鈾礦",
+      "name_zh_cn": "铀矿",
+      "desc_en": "Just as you expected, it was brutal combat until the Mutants suddenly lost their will to fight and...retreated?? Pursuing the demoralized Mutant regiment leads you directly to an abandoned Uranium Mine. You see a strange, huge Mutant making some kind of gesture. Is it...trying to flip you off??! You immediately give the order to kill all mutants on sight, and burn their nests to the ground! \"No one insults the Great General and Lives!!!\"",
+      "desc_zh": "正如你所料，這是一場極為慘烈的激戰——直到變異體突然失去戰意，竟然……撤退了？？你乘勝追擊士氣潰散的變異體部隊，一路追到一座廢棄的鈾礦場。這時你看見一隻體型龐大又古怪的變異體正朝你比著某種手勢。牠該不會……是在對你比中指吧？？！你立刻下令格殺視線內的所有變異體，將牠們的巢穴燒成灰燼！「沒有人敢羞辱偉大的將軍還能活命！！！」",
+      "desc_zh_cn": "正如你所料，这是一场极为惨烈的战斗——直到变异体突然斗志全无，竟然……撤退了？？你率军追击士气低落的变异体军团，一路追到了一座废弃的铀矿。你看见一个古怪而庞大的变异体正朝你做着某种手势。它难道……是在对你竖中指吗？？！你当即下令格杀视野内的所有变异体，把它们的巢穴彻底烧毁！“敢侮辱伟大将军的人，一个都别想活！！！”"
+    },
+    "11": {
+      "name_en": "Ancient Ship",
+      "name_zh": "古老的船",
+      "name_zh_cn": "古老的船",
+      "desc_en": "The Mutants fought desperately, but in the end, it was a well-deserved victory. Standing over the dying Mutant Queen as everything around her smolders and burns, you hear her trying to tell you something.\r\nYou bend down to hear her better, rifle at the ready: \"Soldier, you made a...mistake! I was trying to talk with you at the...beginning of the slaughter, but...you were deaf. Or dumb...Mutants and humans should not battle, but...unite to face a new, unknown threat...I do not know what it is, I just...know that my hives stopped...communicating with me, one by one. They are not...dead, but...they do not...live... They are being...controlled. Sometimes I can hear...buzzing...and I...fear for this world.....\" She dies.\r\nThe situation is not giving you any chance to rest and recover. We are getting signals of weird mutant activity from several different locations simultaneously. They seem to be migrating to colonize abandoned structures: but why? What are they up to? Is it somehow related to the strange, buzzing hives? You must get in contact with them to understand what is happening. The first place to investigate is Bermuda Triangle. After landing near an ancient ship, you noticed several mutants and were able to capture some of them. During your interrogation in the Brig, you hear strange noises and scuffling up on deck. It's an ambush!! Defend your crew, and your captives!",
+      "desc_zh": "變異體拚死抵抗，但最終你仍贏得了這場實至名歸的勝利。四周一片餘燼焦煙，你站在奄奄一息的異形皇后身旁，聽見她似乎想對你說些什麼。\n你端起隨時準備射擊的步槍，彎下腰好聽得更清楚：「戰士，你犯了一個……錯誤！在屠殺開始前……我本來想和你談談，但……你充耳不聞，或者根本愚不可及……變異體和人類不該互相殘殺，而應該……聯手對抗一個全新的、未知的威脅……我不知道那是什麼，我只……知道我的蜂巢一個接著一個……停止與我聯繫。牠們沒有……死去，但……也稱不上……活著……牠們正被……某種力量控制。有時我能聽見……嗡嗡聲……而我……為這個世界感到恐懼……」語畢，她斷了氣。\n眼前的局勢根本不容許你有喘息與休整的機會。我們同時從多個不同地點偵測到詭異的變異體活動訊號。牠們似乎正遷徙去佔據廢棄建築：但究竟為什麼？牠們在打什麼算盤？這是否與那些發出怪異嗡嗡聲的蜂巢有關？你必須設法與牠們接觸，才能查明背後的真相。第一個調查地點是百慕達三角洲。在一艘古老船隻附近登陸後，你發現了幾隻變異體，並成功活捉了其中幾名。就在底艙禁閉室進行審訊時，甲板上方傳來奇怪的聲響與打鬥動靜。是埋伏！！保護你的船員與俘虜！",
+      "desc_zh_cn": "变异体拼死抵抗，但最终你赢得了这场实至名归的胜利。四周一片焦烟弥漫，你站在奄奄一息的异形皇后身旁，听见她挣扎着想要告诉你什么。\n你端着随时准备开火的步枪弯下腰，想听得更清楚些：“战士，你犯了一个……错误！在屠杀开始前……我原本想跟你谈谈，但……你充耳不闻，或者根本就是愚蠢……变异体和人类不该自相残杀，而应该……联手面对一个全新的、未知的威胁……我不知道那是什么，我只……知道我的蜂巢一个接一个……与我断绝了联系。它们没有……死，但……也算不上……活着……它们正在被……控制。有时我能听到……嗡嗡的声响……而我……为这个世界感到恐惧……”说完，她咽下了最后一口气。\n眼下的局势根本不给你任何喘息休整的机会。我们同时从好几个不同地点监测到了诡异的变异体活动信号。它们似乎正在迁徙并盘踞在废弃建筑中：可究竟是为什么？它们在图谋什么？这是否与那些发出怪异嗡嗡声的蜂巢有关？你必须与它们接触，弄清楚到底发生了什么。第一个调查地点是百慕大三角。在一艘古老的船只附近登陆后，你发现了几只变异体并成功活捉了其中一些。就在底舱禁闭室进行审讯时，甲板上方传来了古怪的响动和厮打声。有埋伏！！保护好你的船员和俘虏！"
+    },
+    "12": {
+      "name_en": "Amazon Forest",
+      "name_zh": "亞馬遜！！！",
+      "name_zh_cn": "亚马逊！！！",
+      "desc_en": "You were unable to communicate with one of the mutant clans. Instead, you had a desperate fight with them. Although you were victorious, you are very disappointed with the unnecessary deaths and your failure to accomplish the mission. You cannot allow yourself to grieve. You must regroup! New waves of migrating mutants have been reported. The Amazon Rainforest is your next destination. You are given a newly developed weapon to help you survive. Do not allow the mutants to cross the bridge and enter the forest! If they do, there will be no stopping them!",
+      "desc_zh": "你沒能成功與其中一支變異體氏族展開溝通，反而與牠們爆發了一場殊死惡戰。儘管最後贏得了勝利，但這場毫無意義的死傷與任務的挫敗仍令你深感沮喪。不過你不能讓自己沉溺在悲痛中，必須立刻重整旗鼓！前線已回報新一波變異體遷徙潮，你的下一個目的地是亞馬遜雨林。我們已配發全新研發的武器協助你求生。絕不能讓變異體越過橋樑進入森林！一旦讓牠們過去，就再也無法阻止牠們了！",
+      "desc_zh_cn": "你未能成功与其中一支变异体部族沟通，反而与它们爆发了一场惨烈的殊死搏斗。尽管你取得了胜利，但那些不必要的伤亡以及任务未能完成的遗憾依然令你深感失望。然而你不能允许自己沉浸在悲伤中，必须重整旗鼓！据报又出现了新一波迁徙的变异体，你的下一站是亚马逊雨林。我们已为你配备了最新研发的武器助你求生。绝不能让变异体穿过桥梁进入雨林！一旦让它们进去了，就再也无人能阻挡它们！"
+    },
+    "13": {
+      "name_en": "The Eternal Ice",
+      "name_zh": "永恆之冰",
+      "name_zh_cn": "永恒之冰",
+      "desc_en": "After one of the most difficult battles you have ever fought, The mutants used their kamikazes to destroy nearly all of your fortifications...but in the end, you won using superior intellect and brilliant strategy! Congratulations are in order! However, victory still has the bitter aftertaste of another failed mission, as again all mutants were killed. Your last chance is to catch them in Antarctica. Pack warm clothes and cold lead! And be warned, our data shows it as the site of a UFO crash. Be ready for anything!",
+      "desc_zh": "歷經你生涯中最艱苦的戰役之一，變異體甚至動用神風敢死隊摧毀了你幾乎所有的防禦工事……但最後你依然憑藉過人的智慧與卓越的戰術贏得了勝利！值得好好慶賀一番！然而，由於這次變異體再次全軍覆沒、任務依舊未能達成，勝利的滋味依然帶著一絲苦澀。你最後的機會是在南極洲攔截牠們。帶上保暖衣物與冰冷的子彈吧！同時務必提高警覺，我們的資料顯示那裡曾是一處飛碟墜毀現場。做好應對一切突發狀況的準備！",
+      "desc_zh_cn": "经历过你此生最艰难的一场恶战后，变异体动用神风敢死队摧毁了你几乎所有的防御工事……但最终你仍凭借过人的智谋与出色的战术赢得了胜利！理应好好庆贺一番！不过，由于这次变异体又全军覆没、活捉沟通的任务再次落空，胜利依然带着一丝苦涩的余味。你最后的机会是在南极洲拦截它们。带上保暖衣物和冰冷的子弹吧！另外务必警惕，我们的数据显示那里曾发生过飞碟坠毁事件。做好应对一切情况的准备！"
+    },
+    "14": {
+      "name_en": "Holiday Horrors",
+      "name_zh": "假日恐怖事件！",
+      "name_zh_cn": "假日恐怖事件！",
+      "desc_en": "On Halloween night we got an S.O.S. from the BoS countryside Headquarters. Lots of mutants appeared from the darkness and were prepared to attack! As one of the best strategists we have, we are asking you to protect the people inside HQ, and do not allow mutants to enter! God speed!",
+      "desc_zh": "萬聖節之夜，我們接獲來自倖存者兄弟會（BoS）鄉間總部的 SOS 求救訊號。大批變異體自黑暗中現身，正準備發動總攻！身為我們最頂尖的戰略家之一，我們請求你守護總部內的成員，絕不讓變異體闖入一步！願你旗開得勝！",
+      "desc_zh_cn": "万圣节之夜，我们收到了来自幸存者兄弟会（BoS）乡间总部的 SOS 求救信号。大批变异体从黑暗中现身，正准备发动进攻！作为我们手下最杰出的战略家之一，我们请你保护总部内的人员，绝不让变异体闯入！祝你马到成功！"
+    },
+    "15": {
+      "name_en": "Disco Dancer",
+      "name_zh": "迪斯可舞者！",
+      "name_zh_cn": "迪斯科舞者！",
+      "desc_en": "The Mutant tide was too much to stem, and you were forced to barricade yourselves inside HQ. You find the best chokepoint within the structure: The stage of a dance hall! However, Lady Luck has finally smiled on you at last! While searching the facility you stumbled upon Top Secret plans for a new weapon: The Booster Tower!\r\nBut be careful, mutants have also got an ace up their sleeve! Protect the BoS leaders from these blood-sucking monsters! Do not allow them to breach the back room!",
+      "desc_zh": "變異體大潮來勢洶洶、難以阻擋，你被迫退入總部內部設下路障死守。你在建築內找到了最理想的咽喉要道：舞廳的舞台！不過，幸運女神總算對你展露了微笑！在搜索設施時，你意外發現了一款新型武器的最高機密設計圖——助推器！\n但千萬小心，變異體同樣藏了一手王牌！務必保護 BoS 領導層免受這些嗜血怪物的毒手！絕不允許牠們攻破後方房間！",
+      "desc_zh_cn": "变异体狂潮势不可挡，你被迫退入总部大楼内设障固守。你在建筑内部找到了最有利的咽喉要道：舞厅的舞台！不过，幸运女神终于向你露出了微笑！在搜查设施的过程中，你意外发现了一种新型武器的绝密设计图——助推器！\n但一定要小心，变异体手里同样藏着底牌！保护好 BoS 的领导层，别让这些嗜血怪物伤害他们！绝不能让它们突破后方房间！"
+    },
+    "16": {
+      "name_en": "Casino BRoyale",
+      "name_zh": "金錢，逃亡！",
+      "name_zh_cn": "金钱，逃亡！",
+      "desc_en": "It was a brutal fight but you won! The mutants are running scared, and you have some time to rest. Suddenly you notice a light under the door at the end of the hall. Inside the room at the end of the hall, you find a secret entrance to an underground gambling house, full of mutants! It seems BoS authorities are working together with the Mutants! You know in your heart you cannot allow this! Sound the alarm! Do not let them escape!! Your resources are low, so use Money towers wisely.",
+      "desc_zh": "這是一場慘烈的血戰，但你贏了！變異體抱頭鼠竄，你也總算有片刻喘息的時間。突然間，你注意到長廊盡頭的門縫底下透出一道光線。走進盡頭的房間後，你竟發現了一處通往地下賭場的秘密入口——裡頭擠滿了變異體！看來 BoS 高層竟然在暗中與變異體勾結！你心知肚明絕不能容忍這種事發生！拉響警報！一個也別讓牠們逃掉！！你手頭的資源相當有限，務必明智地運用金錢塔樓。",
+      "desc_zh_cn": "这是一场惨烈的战斗，但你赢了！变异体仓皇逃窜，你终于有时间喘口气了。突然，你注意到走廊尽头的门缝底下透出一丝亮光。走进尽头的房间后，你竟然发现了一个通往地下赌场的秘密入口——里面全都是变异体！看来 BoS 当局竟然在和变异体暗中勾结！你内心清楚，绝不能容许这种事情发生！拉响警报！别让它们逃走！！你的资源十分有限，请明智地使用金钱塔楼。"
+    },
+    "17": {
+      "name_en": "The Castle",
+      "name_zh": "城堡",
+      "name_zh_cn": "城堡",
+      "desc_en": "Though you blocked all exits, some mutants have leaked through a secret passage. You are pursuing them. At the end of the passage you have found yourself outdoors... in a yard of an old castle. You are looking around and from the top of a castle wall you see a big group of mutants, they are running to the castle. It seems they want to get inside the BoS residence again. Defend all entrances to the castle! Destroy all mutants!! You can DO it!!!",
+      "desc_zh": "儘管你封鎖了所有出口，仍有一些變異體從秘密通道溜了出去。你緊追在後，走到通道盡頭時卻發現自己置身戶外……一座古老城堡的庭院裡。你環顧四周，從城牆上方看見一大群變異體正朝著城堡狂奔而來。看來牠們又想闖進倖存者兄弟會（BoS）的駐地了。守住城堡的所有入口！消滅所有變異體！！你一定辦得到！！！",
+      "desc_zh_cn": "尽管你封锁了所有出口，仍有一些变异体从秘密通道溜了出去。你紧追在后，走到通道尽头时却发现自己置身户外……一座古老城堡的庭院里。你环顾四周，从城墙上方看见一大群变异体正朝着城堡狂奔而来。看来它们又想闯进幸存者兄弟会（BoS）的驻地了。守住城堡的所有入口！消灭所有变异体！！你一定能做到！！！"
+    },
+    "18": {
+      "name_en": "Mystic Forest",
+      "name_zh": "神秘森林……",
+      "name_zh_cn": "神秘森林……",
+      "desc_en": "Congratulations! Well done! You protected the castle and stopped the mutants from getting inside BoS headquarters! You scattered their ranks, and mutants are now fleeing into the dreaded Dark Forest! But you must go after them! You cannot allow them to replenish their numbers in the safety of the forest, for many settlements are located all around the outskirts of the forest, and the mutants could attack any one of them! But be careful! If mutants are scared, they are 2 times stronger!",
+      "desc_zh": "恭喜！幹得好！你守住了城堡，成功阻止變異體闖入倖存者兄弟會（BoS）總部！你擊潰了牠們的陣腳，變異體正紛紛逃往令人聞風喪膽的黑暗森林！但你必須乘勝追擊！絕不能讓牠們躲進森林裡休養生息、重整數量——森林外圍遍布許多人類聚落，變異體隨時可能襲擊其中任何一座！不過要千萬小心！變異體一旦陷入驚恐，戰力就會變成原本的 2 倍強！",
+      "desc_zh_cn": "恭喜！干得好！你守住了城堡，成功阻止变异体闯入幸存者兄弟会（BoS）总部！你击溃了它们的阵脚，变异体正纷纷逃往令人闻风丧胆的黑暗森林！但你必须乘胜追击！绝不能让它们躲进森林里休养生息、重整数量——森林外围分布着许多人类聚落，变异体随时可能袭击其中任何一座！不过要千万小心！变异体一旦陷入惊恐，战斗力就会变成平时的 2 倍！"
+    },
+    "19": {
+      "name_en": "Desert Strike",
+      "name_zh": "沙漠突襲！",
+      "name_zh_cn": "沙漠突袭！",
+      "desc_en": "You jolt upright in your bed, soaked in sweat. Whew!! It was only a nightmare! But beware! This nightmarish reality is nearly upon us!! Can you stop the mutants from staging an all-out invasion of Earth??... Your communicator near the bed is blinking it might be an incoming message from Command Center - Some of the Brotherhood Colonels betrayed Humanity and joined the mutants! And to top it all off, they have stolen the plans for a top-secret aircraft! We have tracked them to their base of operations, a deserted city in western Texas. Seek them out and destroy them! Traitors must be punished! Beware of huge flying creatures.",
+      "desc_zh": "你猛然從床上驚醒坐起，渾身被冷汗浸濕。呼！！原來只是場惡夢！但可別大意——這場如夢魘般的現實已經近在眼前！！你能阻止變異體對地球發動全面入侵嗎？？……床邊的通訊器正在閃爍，是指揮中心傳來的緊急訊息：兄弟會中有幾名上校背叛了人類、投靠變異體！更糟的是，他們還竊走了最高機密的飛行器藍圖！我們已經追蹤到他們的行動據點，就在德州西部的一座荒廢城市裡。找出他們並徹底殲滅！叛徒必將受到懲罰！務必提防龐大的飛行生物。",
+      "desc_zh_cn": "你猛然从床上惊醒坐起，浑身被冷汗浸透。呼！！原来只是一场噩梦！但可别大意——这噩梦般的现实已近在咫尺！！你能阻止变异体对地球发动全面入侵吗？？……床边的通讯器正在闪烁，是指挥中心发来的消息：兄弟会中有几名上校背叛了人类，投靠了变异体！雪上加霜的是，他们还窃走了绝密飞行器的设计图！我们已经追踪到他们的行动基地，位于得克萨斯州西部的一座废弃城市。找出并消灭他们！叛徒必须受到惩罚！小心那些庞大的飞行生物。"
+    },
+    "20": {
+      "name_en": "Space Nightmare",
+      "name_zh": "太空夢魘！！！",
+      "name_zh_cn": "太空梦魇！！！",
+      "desc_en": "Warning: This level is for experienced players only. You have been warned...\r\n\r\nHumanity has nearly been wiped out by mutants, and your last chance to find and colonize another planet has just been completed: The Mothership. The Mothership is prepped and ready for launch! Suddenly, portals begin materializing all around you, and hordes of aliens and mutants start pouring out! They're after the Mothership! They want to destroy Humanity's last hope for survival! You are the only one who can stop them. You MUST. STOP THEM. And so begins \"The Final Battle.\"",
+      "desc_zh": "警告：本關卡僅適合經驗豐富的老練玩家。話已說在前頭……\n\n人類幾乎已被變異體屠戮殆盡，而你們尋找並殖民另一顆星球的最後希望終於建造完成：「母艦」。母艦已整備完畢、隨時準備升空！就在這時，四周突然憑空浮現無數傳送門，成群結隊的外星人與變異體從中傾巢而出！牠們的目標正是母艦！牠們想徹底摧毀人類僅存的求生希望！只有你能攔住牠們。你「必須」阻止牠們。「最終決戰」，就此揭幕。",
+      "desc_zh_cn": "警告：本关卡仅适合经验丰富的玩家。我已经提醒过你了……\n\n人类几乎已被变异体消灭殆尽，而你们寻找并殖民另一颗星球的最后希望刚刚建造完成：“母舰”。母舰已准备就绪，随时可以发射！突然，四周凭空出现无数传送门，成群的外星人与变异体从中倾泻而出！它们的目标是母舰！它们想摧毁人类生存的最后希望！你是唯一能阻止它们的人。你“必须”阻止它们。“最终决战”，就此打响。"
+    },
+    "21": {
+      "name_en": "ZombiOZ",
+      "name_zh": "殭屍 OZ",
+      "name_zh_cn": "僵尸 OZ",
+      "desc_en": "It was one of those rare days of rest. For a long time now you have dreamt of going on vacation to an amusement park with your family. Only yesterday an amusement park nearby being renovated was reopened to the general public. It's now called \"ZombiOZ\"! Only 10 minutes away and...what's that smell??? Something is very wrong here - it's too quiet, and you can smell death and decay in the air. It seems the mutants have been waiting for you! Your small security detail will have to hold them off until reinforcements arrive, but do not allow any mutants to escape the park! Clean up \"ZombiOZ\" For the Children!!!",
+      "desc_zh": "這是難得的一天休假。長久以來，你一直夢想著能帶家人去遊樂園度假。就在昨天，附近一座剛翻修完畢的遊樂園重新對外開放了，如今名叫「殭屍 OZ」！開車只要 10 分鐘就到，可是……這是什麼味道？？？這裡極不對勁——四周安靜得嚇人，空氣中瀰漫著死亡與腐敗的惡臭。看來變異體早就在此設伏等你了！你身邊的小型警衛編隊必須撐到援軍抵達，但絕不能讓任何一隻變異體逃出樂園！為了孩子們，把「殭屍 OZ」徹底淨空吧！！！",
+      "desc_zh_cn": "这是难得的一天休息日。长久以来，你一直梦想着带家人去游乐园度假。就在昨天，附近一座刚翻修好的游乐园重新对公众开放，现在叫做“僵尸 OZ”！开车只需 10 分钟，可是……这是什么气味？？？这里非常不对劲——四周静得可怕，空气中弥漫着死亡与腐烂的气息。看来变异体早就守在这里等你了！你这支小型护卫分队必须顶住，直到援军抵达，但绝不能让任何一只变异体逃出乐园！为了孩子们，把“僵尸 OZ”彻底清理干净！！！"
+    },
+    "22": {
+      "name_en": "A Country Incident",
+      "name_zh": "國家事變",
+      "name_zh_cn": "国家事变",
+      "desc_en": "The text in a diary: It is the year 2022. Ten years have gone by since the terrible nuclear war that started in the Middle East and very quickly involved and destroyed the entire world we knew. The Earth's surface was totally contaminated and polluted by radiation. Most of mankind was destroyed in the first days of the war. The small groups of Survivors found shelter deep in the catacombs of ruined cities, in spaces they have named The Vaults. They are the last stand of humanity. But these Survivals are not alone. Other people and creatures survived on the surface as they mutated and became monsters, tribes seeking food and eating every living thing in their path. They especially liked to ravage human vaults! To defend what was left of humanity, the Brotherhood of Survivals (BoS) was created. The sole mission of the BoS special military groups is to fight and destroy the mutated creatures. O Lord our God, help us to stand!\r\n\r\nThere were last sunny days of autumn. Survivors were harvesting potatoes in a small village close to the Niceville city.\r\n\r\nSuddenly they saw group of mutants were coming from a forest. It was a furious fight but not numerous humans were defeated. Rests of humans retreated and hid in the caves near the river. Your mission is to protect humans, and do not allow mutants to leave the village! Protect humans!!! Be merciless to bloody mutants!!!",
+      "desc_zh": "日記中的記載：時值 2022 年。那場從中東爆發、迅速席捲並摧毀了我們所熟知整個世界的恐怖核戰，轉眼已過去十年。地表遭到輻射徹底污染，絕大多數人類都在開戰初期喪生。僅存的小股倖存者躲進廢墟城市深處的地下墓穴尋求庇護，並將那些空間命名為「地下避難所」。他們是人類最後的防線。然而這群倖存者並不孤單——留在地面上苟活的其他人類與生物發生了異變，化為怪物族群四處覓食，沿途吞噬一切活物，而且特別熱衷於洗劫人類的地下避難所！為了守護人類僅存的火種，倖存者兄弟會（BoS）應運而生。BoS 特種作戰部隊唯一的使命，就是迎戰並消滅這些變異生物。主啊，我們的神，請賜予我們挺身而立的力量！\n\n那是秋天最後幾個陽光晴朗的日子。倖存者們正在奈斯維爾市附近的一座小村莊裡採收馬鈴薯。\n\n突然之間，他們看見一群變異體從森林中湧出。雙方爆發了慘烈戰鬥，但寡不敵眾的人類終究敗下陣來，殘存的民眾退往河邊的洞穴躲藏。你的任務是保護人類，絕不讓任何變異體離開村莊！保護人類！！！對那些血腥的變異體絕不手軟！！！",
+      "desc_zh_cn": "日记中的记载：时值 2022 年。那场始于中东、迅速席卷并摧毁了我们所熟知的整个世界的可怕核战，已经过去了十年。地表被辐射彻底污染，绝大多数人类在战争最初几天便已覆灭。一小群幸存者躲进废墟城市深处的地下墓穴寻求庇护，他们将这些空间命名为“地下避难所”。他们是人类最后的防线。但这些幸存者并不孤单——其他留在地表存活下来的人和生物发生了异变，沦为四处觅食的怪物部落，沿途吞噬一切活物，尤其喜欢洗劫人类的地下避难所！为了保卫人类最后的火种，幸存者兄弟会（BoS）应运而生。BoS 特种军事部队的唯一使命，就是迎战并消灭这些变异生物。主啊，我们的上帝，请保佑我们屹立不倒！\n\n那是秋天最后几个阳光灿烂的日子。幸存者们正在奈斯维尔市附近的一座小村庄里收割土豆。\n\n突然，他们看到一群变异体从森林里冲了出来。双方爆发了激战，但人数寥寥的人类终究落败，残存的人撤退并躲进了河边的洞穴里。你的任务是保护人类，绝不让变异体离开村庄！保护人类！！！对那些血腥的变异体绝不留情！！！"
+    },
+    "23": {
+      "name_en": "The River",
+      "name_zh": "河岸防線",
+      "name_zh_cn": "河岸防线",
+      "desc_en": "Congratulations! You have won! But it was the red herring. While you were fighting with the small group of mutants the main forces went through the other side of the village. Now the mutants want to force a crossing over a river and then to enter a city through tunnels. You should not allow mutants to cross the river and to reach the tunnels! They should not pass! We are giving you complete authority to use all available resources. Good luck! You will need it! And spare no ammo!!!",
+      "desc_zh": "恭喜！你贏了！但那只是敵軍用來聲東擊西的誘餌。就在你與這小股變異體交戰之際，牠們的主力部隊已經繞過村莊另一側。如今變異體企圖強行渡河，再經由隧道潛入城市。你絕不能讓變異體跨過河岸、抵達隧道！絕不放牠們過去！我們授予你全權調動所有可用資源。祝你好運，你一定會需要它的！而且別省彈藥！！！",
+      "desc_zh_cn": "恭喜！你赢了！但那不过是敌军用来转移视线的诱饵。就在你与那一小股变异体交战时，它们的主力部队已经绕过了村庄另一侧。现在变异体企图强行渡河，再通过隧道潜入城市。你绝不能让变异体过河并抵达隧道！绝不让它们通过！我们授予你调动一切可用资源的完全权限。祝你好运，你会需要它的！还有，别省弹药！！！"
+    },
+    "24": {
+      "name_en": "Destroyed Factory",
+      "name_zh": "被毀的工廠",
+      "name_zh_cn": "被毁的工厂",
+      "desc_en": "Finally! You survived a Real fight! But even so, the monsters are too numerous, and they have broken through the defenses! You order the miners to blow up the road near the old factory to slow down the monsters and gain some time. We have provided you with the latest technologies to defend the path. We recommend you place cannons strategically. Do not allow mutants to reach the highway! And remember: The future of humanity is in your hands!",
+      "desc_zh": "總算！你熬過了一場真正的硬仗！即便如此，怪物的數量實在太多，還是突破了防線！你下令礦工炸毀舊工廠附近的道路，以拖慢怪物推進的速度、爭取寶貴時間。我們已為你配備了最新科技來守衛這條通道，建議你策略性地部署加農砲。絕不能讓變異體抵達高速公路！請記住：全人類的未來就掌握在你的手中！",
+      "desc_zh_cn": "终于！你从一场真正的恶战中挺过来了！即便如此，怪物数量实在太多，它们还是突破了防线！你下令矿工炸毁老工厂附近的道路，以减缓怪物的推进速度、争取时间。我们已经为你提供了最新技术来守卫这条道路，建议你讲究策略地部署加农炮。绝不能让变异体抵达高速公路！记住：人类的未来掌握在你的手中！"
+    },
+    "25": {
+      "name_en": "A Shore of Survivals",
+      "name_zh": "倖存者海岸",
+      "name_zh_cn": "幸存者海岸",
+      "desc_en": "That was the greatest battle of all time, and you Won! But once again, we come bearing bad news. While you were defending the road to the city, mutants have moored their ships on the city beach and are now trying to enter the city from the far end of town! Do not allow those stinking mutants to enter the city! Protect its citizens at all costs!!!",
+      "desc_zh": "那是史上最偉大的一場戰役，而且你贏了！但我們又帶來了壞消息。就在你死守通往城市的道路時，變異體已將船隻停靠在城市海灘上，正企圖從城鎮另一端殺進市區！絕不能讓那群惡臭的變異體踏進城市半步！不惜一切代價保護市民！！！",
+      "desc_zh_cn": "那是史上最伟大的一战，而且你赢了！但我们又一次带来了坏消息。就在你死守通往城市的道路时，变异体已经把船停靠在城市海滩上，正试图从城镇的另一头攻入市区！绝不能让那群发臭的变异体进入城市！不惜一切代价保护市民！！！"
+    },
+    "26": {
+      "name_en": "The Amazon Village",
+      "name_zh": "亞馬遜村莊",
+      "name_zh_cn": "亚马逊村庄",
+      "desc_en": "The first place to investigate is the Amazon rainforest. You are not able to bring all your weapons with you, thus your tactics should be flexible. In the forest you discover a small village populated by aborigines. They tell you about a new, strange mutant: the Kamikaze. It is a mutant who can destroy your towers! You should use mines to kill them, and save your towers. Suddenly, mutants start attacking the village! Cry Havok!! Into the Fray!! And all that good stuff... Protect the aborigines who are hiding in the big houses. Do not allow mutants to enter the houses!",
+      "desc_zh": "第一個要前往調查的地點是亞馬遜雨林。你無法把所有武器都帶在身邊，因此戰術必須靈活應變。在森林深處，你發現了一座住著原住民的小村莊。他們向你提起一種詭異的新型變異體：「神風敢死隊」。這種變異體能直接摧毀你的砲塔！你應該善用地雷將牠們炸死，保住你的砲塔。突然間，變異體對村莊發動了襲擊！全面開火！！殺進戰局！！該說的狠話都免不了……保護好躲在大房子裡的原住民，絕不能讓變異體闖進屋內！",
+      "desc_zh_cn": "第一个要调查的地点是亚马逊雨林。你无法携带所有武器同行，因此战术必须灵活多变。在森林中，你发现了一个居住着原住民的小村庄。他们向你透露了一种奇怪的新型变异体：“神风敢死队”。这种变异体能够直接摧毁你的炮塔！你应该利用地雷炸死它们，保住你的炮塔。突然，变异体开始袭击村庄！全面开战！！杀入战局！！总之奋勇迎敌吧……保护好躲在大房子里的原住民，绝不能让变异体闯进屋里！"
+    },
+    "27": {
+      "name_en": "The Flying Dutchman",
+      "name_zh": "漂泊的荷蘭人",
+      "name_zh_cn": "漂泊的荷兰人",
+      "desc_en": "Monsters fought desperately, but in the end, you showed them what for! You celebrated a well deserved victory, and partied all night! But, party time is over, and you should continue your investigation of strange mutant behavior. The next place to investigate is Bermuda Triangle. After landing near an ancient ship, you noticed several mutants and were able to capture some of them. During your interrogation in the Brig, you hear strange noises up on deck. It's an ambush! Defend your crew and your captives! ...oh, and Yourself! Good luck!",
+      "desc_zh": "怪物們拚死抵抗，但到頭來還是讓你好好教訓了一頓！你們為這場實至名歸的勝利徹夜狂歡慶祝！不過派對時間結束了，你必須繼續調查變異體的反常舉動。下一個調查地點是百慕達三角洲。在一艘古老船隻旁登陸後，你發現了幾隻變異體，並成功活捉了其中幾個。正當你在船艙禁閉室進行審訊時，甲板上方傳來奇怪的聲響——有埋伏！保護你的船員與俘虜！……對了，還有你自己！祝你好運！",
+      "desc_zh_cn": "怪物们拼死抵抗，但最终还是让你好好教训了一顿！你们为这场当之无愧的胜利彻夜狂欢！不过派对时间结束了，你必须继续调查变异体的异常举动。下一个调查地点是百慕大三角。在一艘古老船只旁登陆后，你发现了几只变异体，并成功抓获了其中几个。正当你在船上禁闭室里进行审讯时，甲板上方传来了奇怪的响动——有埋伏！保护你的船员和俘虏！……哦，还有你自己！祝你好运！"
+    },
+    "28": {
+      "name_en": "Area 52",
+      "name_zh": "52 區",
+      "name_zh_cn": "52 区",
+      "desc_en": "Good job soldier! You fended off the attackers, and brought your captives to Area 52, a secret laboratory of BoS, where they are experimenting on mutants. You will be flying home in the morning! You are on your way up to your bunk, when you notice one of the cage doors is open! Your captives are freeing the mutants! The mutants planned a rescue attempt! Stay and fight the mutants, and whatever you do, do NOT allow them to escape!",
+      "desc_zh": "幹得好，士兵！你擊退了襲擊者，並將俘虜押送至 52 區——這是倖存者兄弟會（BoS）用來對變異體進行實驗的秘密實驗室。明天一早你就能搭機返鄉了！正當你準備回寢室睡覺時，卻發現其中一間牢籠的門開著！那些俘虜正在釋放裡面的變異體！這群變異體早就策劃好劫囚行動！留下來迎戰變異體，無論如何，絕不能讓牠們逃脫！",
+      "desc_zh_cn": "干得好，士兵！你击退了袭击者，并把俘虏押送到了 52 区——这是幸存者兄弟会（BoS）用来对变异体进行实验的秘密实验室。明天一早你就能乘飞机回家了！正当你准备回宿舍休息时，却注意到其中一个牢笼的门开着！那些俘虏正在释放被关押的变异体！变异体们策划了一场劫狱行动！留下来与变异体战斗，无论如何，绝不能让它们逃脱！"
+    },
+    "29": {
+      "name_en": "Desert Escape",
+      "name_zh": "沙漠大逃亡！",
+      "name_zh_cn": "沙漠大逃亡！",
+      "desc_en": "Despite your best efforts, mutants were able to break through the sealed doors of the Area 52 labs. They are now pouring into the main courtyard of the base and making a break for the gates! Our most advanced towers are at your disposal. Be prepared for a severe fight. Stop them from escaping the base, soldier! To arms!!",
+      "desc_zh": "儘管你已全力以赴，變異體還是衝破了 52 區實驗室的氣密閘門。牠們此刻正湧入基地主庭院，企圖直奔大門突圍！我們最先進的砲塔已全權交由你調度。準備迎接一場血戰吧。攔住牠們，絕不讓牠們逃出基地，士兵！拿起武器戰鬥！！",
+      "desc_zh_cn": "尽管你已竭尽全力，变异体还是冲破了 52 区实验室的密封门。它们现在正涌入基地的主庭院，企图冲向大门逃窜！我们最先进的炮塔已交由你全权调度。做好迎接一场硬仗的准备。阻止它们逃离基地，士兵！全军备战！！"
+    },
+    "30": {
+      "name_en": "Fear The Deep",
+      "name_zh": "深深的恐懼",
+      "name_zh_cn": "深深的恐惧",
+      "desc_en": "After the \"Desert Strike\" operation, mutants were thrown back into underground caves. One of their hives must be located there, as hordes of mutants are starting to pour out of the cave entrances! You mission is to drive them back, locate this hive, and destroy it with extreme prejudice!! This is the only chance we'll get to stop their onslaught in this sector! To ensure your success, we have equipped you with the latest Thunderbolt tower. Carpe Noctem!!",
+      "desc_zh": "在「沙漠突襲」行動結束後，變異體被逼退回了地下洞穴。牠們的其中一座巢穴肯定就藏在裡頭，因為成群的變異體正開始從洞口不斷湧出！你的任務是將牠們壓制回去、找出這座巢穴，並毫不留情地將其徹底摧毀！！這是我們在這片防區阻止牠們狂攻的唯一機會！為確保行動成功，我們已為你配備了最新的「霹靂雷電塔」。把握黑夜、放手一戰！！",
+      "desc_zh_cn": "在“沙漠突袭”行动之后，变异体被逼退回了地下洞穴。它们的其中一座巢穴一定就在那里，因为成群的变异体正开始从洞穴入口不断涌出！你的任务是将它们逼退、找到这座巢穴，并毫不留情地彻底摧毁它！！这是我们在该区域阻止它们猛攻的唯一机会！为确保你取得成功，我们已为你配备了最新的“霹雳雷电塔”。把握黑夜，奋勇出击！！"
+    },
+    "31": {
+      "name_en": "Ragnarök",
+      "name_zh": "仙境（諸神黃昏）",
+      "name_zh_cn": "仙境（诸神黄昏）",
+      "desc_en": "Well done! It was a spectacular slaughter! Now mutants are scared and demoralized. They are hiding in their hives. NOW is the time to attack the Mother Hive!! If we can destroy this Hive now, we will be able to eradicater all mutants within the next 5-10 years! This is the most important battle not only for us, but for all of humanity! And protect the Commander's vehicle at all costs!!",
+      "desc_zh": "幹得好！簡直是一場酣暢淋漓的殲滅戰！現在變異體嚇破了膽、士氣潰散，全縮回巢穴裡躲藏起來。「現在」正是直搗母巢的絕佳時機！！只要能趁機摧毀這座母巢，我們就能在未來 5 到 10 年內徹底根除所有變異體！這不僅對我們而言是最關鍵的一戰，更攸關全人類的命運！務必不惜一切代價保護指揮官的座車！！",
+      "desc_zh_cn": "干得好！真是场酣畅淋漓的歼灭战！现在变异体惊恐万分、士气低落，纷纷躲进了自己的巢穴里。“现在”正是进攻母巢的绝佳时机！！只要能趁势摧毁这座母巢，我们就能在未来 5 到 10 年内彻底铲除所有变异体！这不仅对我们来说是最关键的一战，更关乎全人类的命运！务必不惜一切代价保护指挥官的座驾！！"
+    },
+    "32": {
+      "name_en": "The Great Wall",
+      "name_zh": "長城",
+      "name_zh_cn": "长城",
+      "desc_en": "Vive l'humanit�! You smashed those puny mutants like the cockroaches they are! All of North America is now safe for quite some time to come. Now, it seems, we have to go rescue China... Mutants have seized The Great Wall and are moving along it to control nuclear weapon centers. This must be the new threat we have heard so much about: intelligent Zombies! Unfortunately some of the rockets are still operational, so of course we cannot allow any of them to fall into enemy hands! Use brute force to destroy zombified enemies.",
+      "desc_zh": "人類萬歲！你像踩扁蟑螂一樣徹底碾碎了那些不堪一擊的變異體！北美地區在未來相當長一段時間內都已高枕無憂。但現在看來，我們得去救援中國了……變異體佔領了長城，正沿著城牆推進，企圖奪取核武控制中心。這想必就是我們早有耳聞的新威脅：具備智慧的殭屍！不幸的是，其中仍有幾枚火箭處於可發射狀態，我們當然絕不能讓任何一枚落入敵手！拿出壓倒性的火力，徹底消滅這些殭屍化的敵人。",
+      "desc_zh_cn": "人类万岁！你像碾死蟑螂一样彻底粉碎了那些弱小的变异体！整个北美地区在相当长一段时间内都安全了。现在看来，我们必须去支援中国了……变异体已经占据了长城，正沿着城墙推进，企图控制核武器中心。这一定就是我们一直听闻的新威胁：具有智慧的僵尸！不幸的是，其中还有一些火箭仍可正常发射，我们当然绝不能让任何一枚落入敌手！动用强硬火力，彻底消灭这些僵尸化的敌人。"
+    },
+    "33": {
+      "name_en": "Kraken Bay",
+      "name_zh": "海怪灣",
+      "name_zh_cn": "海怪湾",
+      "desc_en": "Brilliant Victory! Unfortunately, you'll have to take a rain check on that drink waiting for you back at the Base. It seems that the Mutant army has managed to raise from the depths of the ocean the mythical beast known only as \"The Kraken\"! It is now holed up just outside one of our military ports; it has already destroyed over a dozen of our fleet's finest! You MUST break this siege! Our scientists theorize the mutants are controlling it directly, so if you eradicate all mutants in its vicinity, it should sink back to whatever dark hole it came from. Now, Quick MARCH!!",
+      "desc_zh": "輝煌的勝利！可惜基地為你準備的慶功酒得先記在帳上了。變異體大軍似乎從深海喚醒了傳說中的巨獸「海怪（Kraken）」！牠如今盤踞在我們的一座軍港外圍，已經摧毀了十餘艘最精銳的艦艇！你必須打破這場圍困！我們的科學家推論是變異體在直接操控牠，只要殲滅牠周圍的所有變異體，牠就會沉回那片黑暗深淵。現在，火速行軍！！",
+      "desc_zh_cn": "辉煌的胜利！可惜基地为你准备的庆功酒得先记在账上了。变异体大军似乎从深海唤醒了传说中的巨兽“海怪（Kraken）”！它如今盘踞在我们的一座军港外围，已经摧毁了十余艘最精锐的舰艇！你必须打破这场围困！我们的科学家推论是变异体在直接操控它，只要歼灭它周围的所有变异体，它就会沉回那片黑暗深渊。现在，火速行军！！"
+    },
+    "34": {
+      "name_en": "Tibet Puzzle",
+      "name_zh": "西藏謎境",
+      "name_zh_cn": "西藏谜境",
+      "desc_en": "Desc Goes Here",
+      "desc_zh": "此關卡為原版開發中未啟用的預留地圖（測試圖資尚未封裝）。",
+      "desc_zh_cn": "此关卡为原版开发中未启用的预留地图（测试图资尚未封装）。"
+    },
+    "35": {
+      "name_en": "The Siege",
+      "name_zh": "警局圍城戰",
+      "name_zh_cn": "警局围城战",
+      "desc_en": "That was...different... Once you eliminated the mutant scum, The Kraken seemed to just keel over and die. At last, a lucky break for us! We've been studying mutants for over 3 years now, and we think we may be able to use them for slave labor, to help rebuild the world we once knew. The most promising test subjects are being held at a nearby police station, but we've just recieved word that a rescue attempt is suspected to happen within the next 48 hours! Don't let the best hope for Humanity go to waste! Stop them before they set their plan in motion! The hunt is on!",
+      "desc_zh": "這場仗……不太一樣……當你消滅那些變異體渣滓後，海怪彷彿瞬間氣絕般倒斃而亡。我們終於迎來一絲好運！三年多來我們一直在研究變異體，認為或許能將牠們馴化為苦力，協助重建我們曾經熟悉的世界。最具研究價值的實驗體目前正關押在附近的一間警局裡，但我們剛剛接獲情報，敵軍疑似將在未來 48 小時內發動劫囚突襲！絕不能讓全人類最後的希望付諸流水！在牠們展開行動前攔截下來！狩獵開始了！",
+      "desc_zh_cn": "这场仗……不太一样……当你消灭那些变异体渣滓后，海怪仿佛瞬间气绝般倒毙而亡。我们终于迎来一丝好运！三年多来我们一直在研究变异体，认为或许能将它们驯化为苦力，协助重建我们曾经熟悉的世界。最具研究价值的实验体目前正关押在附近的一间警局里，但我们刚刚接获情报，敌军疑似将在未来 48 小时内发动劫囚突袭！绝不能让全人类最后的希望付诸流水！在它们展开行动前拦截下来！狩猎开始了！"
+    },
+    "36": {
+      "name_en": "The Secret Lab: Time Portal",
+      "name_zh": "秘密實驗室：時間傳送門",
+      "name_zh_cn": "秘密实验室：时间传送门",
+      "desc_en": "Five years have passed since we last encountered the mutants. Life returned to normal without a direct threat to mankind. Mutants were all but forgotten. But, due to the severe brutality of the war, another threat to humanity looms ever closer: Radiation. And, in order to avoid forcing all humans to live in underground vaults for 100 years, a secret project was initiated: Time Travel. The initial tests of the Time Portal were successful and returned promising data, when all of a sudden, hordes of mutants appeared out of nowhere! Breaking through the outer blast doors of the underground Lab in a matter of minutes, Only one thing stands between them and utter annihilation of Human History: YOU. Since we don't yet know where in time this portal leads, do not allow even a single mutant to escape! If even the tiniest mutant slips through, humanity could be doomed for All Time!! Everything rests in your hands; humanity's very existence in this Universe...But hey, no pressure!",
+      "desc_zh": "距離上一次與變異體交鋒已經過了五年。由於沒有直接威脅，人類生活逐漸恢復常軌，變異體也幾乎被世人遺忘。然而這場戰爭留下的殘酷後遺症——致命輻射——正一步步逼近人類。為了避免全人類被迫在地底避難所生活一百年，一項最高機密計畫啟動了：時間旅行。時間傳送門的初期測試相當成功並傳回樂觀數據，就在這時，成群的變異體竟毫無預警地憑空湧現！牠們在短短幾分鐘內攻破了地下實驗室的外層防爆門，如今擋在牠們與人類歷史徹底毀滅之間的，只剩下「你」。由於我們還不知道這座傳送門究竟通往哪個時代，絕不能讓任何一隻變異體逃入其中！哪怕只有一隻漏網，人類都可能萬劫不復！！人類在這個宇宙中的存亡全看你了……別有壓力啊！",
+      "desc_zh_cn": "距离上一次与变异体交锋已经过了五年。由于没有直接威胁，人类生活逐渐恢复正轨，变异体也几乎被世人遗忘。然而这场战争留下的残酷后遗症——致命辐射——正一步步逼近人类。为了避免全人类被迫在地底避难所生活一百年，一项最高机密计划启动了：时间旅行。时间传送门的初期测试相当成功并传回乐观数据，就在这时，成群的变异体竟毫无预警地凭空涌现！它们在短短几分钟内攻破了地下实验室的外层防爆门，如今挡在它们与人类历史彻底毁灭之间的，只剩下“你”。由于我们还不知道这座传送门究竟通往哪个时代，绝不能让任何一只变异体逃入其中！哪怕只有一只漏网，人类都可能万劫不复！！人类在这个宇宙中的存亡全看你了……别有压力啊！"
+    },
+    "37": {
+      "name_en": "Norway",
+      "name_zh": "挪威海岸（諾曼第登陸）",
+      "name_zh_cn": "挪威海岸（诺曼底登陆）",
+      "desc_en": "\"Great. JUST great. We give you one SINGLE task, and you can't even do that...well, through the portal with ya!!\" ...After emerging from the slipstream into what looks like 20th century France, you realize you're smack in the middle of D-Day on the beach of Normandy! Worse yet, not a single mutant in sight! Did you even end up in the same country as the mutants, let alone the same Time?? Well, looks like it's off to save all of Humanity Yet Again...",
+      "desc_zh": "「太棒了。真是太棒了。我們只交給你『唯一一項』任務，結果你連這都辦不好……好吧，你也給我跳進傳送門裡去！！」……從時間亂流中摔出來後，你發現自己置身於二十世紀的法國，而且不偏不倚就在諾曼第登陸（D-Day）的海灘正中央！更糟的是，四周連一隻變異體的影子都沒看見！你到底有沒有傳送到跟變異體同一個國家，甚至同一個時代啊？？看來……又得再次靠你拯救全人類了……",
+      "desc_zh_cn": "“太棒了。真是太棒了。我们只交给你‘唯一一项’任务，结果你连这都办不好……好吧，你也给我跳进传送门里去！！”……从时间乱流中摔出来后，你发现自己置身于二十世纪的法国，而且不偏不倚就在诺曼底登陆（D-Day）的海滩正中央！更糟的是，四周连一只变异体的影子都没看见！你到底有没有传送到跟变异体同一个国家，甚至同一个时代啊？？看来……又得再次靠你拯救全人类了……"
+    },
+    "38": {
+      "name_en": "Airbase Battle",
+      "name_zh": "空軍基地決戰",
+      "name_zh_cn": "空军基地决战",
+      "desc_en": "You slaughtered most of the escaped mutants, but the strongest ones broke through our defenses and are approaching the airbase now. They've got unexpected help from outside: a squad of mutant commandos! Damn! Intelligence dropped the ball yet again...  The elite commando squad took out the guards with ease and captured a transport aircraft. They are waiting for the fugitives to make their escape! The escapees will not get that far!! Your mission is very simple: Stop every mutant form reaching that plane! You should probably also know, some of the mutants were slightly...modified, enhanced to be stronger, faster and dumber. It goes without saying, this new breed should not be allowed to escape!",
+      "desc_zh": "你殲滅了大多數逃竄的變異體，但最強悍的那幾隻突破了防線，正朝空軍基地逼近。牠們還獲得了來自外部的意外支援：一支變異體突擊隊！該死！情報部門又搞砸了……那支精銳突擊隊輕鬆解決了哨兵並奪取了一架運輸機，正等著接應這些逃犯升空逃亡！絕不能讓這群逃犯得逞！！你的任務非常簡單：阻止所有變異體靠近那架飛機！另外你最好先做好心理準備——部分變異體經過了微幅「改造強化」，變得更壯、更快，也更無腦。不用說也知道，絕對不能放任這種新品種逃脫！",
+      "desc_zh_cn": "你歼灭了大多数逃窜的变异体，但最强悍的那几只突破了防线，正朝空军基地逼近。它们还获得了来自外部的意外支援：一支变异体突击队！该死！情报部门又搞砸了……那支精锐突击队轻松解决了哨兵并夺取了一架运输机，正等着接应这些逃犯升空逃亡！绝不能让这群逃犯得逞！！你的任务非常简单：阻止所有变异体靠近那架飞机！另外你最好先做好心理准备——部分变异体经过了微幅“改造强化”，变得更壮、更快，也更无脑。不用说也知道，绝对不能放任这种新品种逃脱！"
+    },
+    "39": {
+      "name_en": "Christmas Eve",
+      "name_zh": "聖誕夜驚魂",
+      "name_zh_cn": "圣诞夜惊魂",
+      "desc_en": "You have finally got home to spend the holidays with your family. When you arrived, you were so pleased by your city peaceful view - the snow is all around, Christmas-tree is in the middle of the square, decorations are everywhere. You almost felt the Christmas spirit... But something is wrong, it is TOO quiet, where are all the people? Why there are so many broken toys around? Oh, no, you see the group of mutants approaching the square! Don't let them ruin the Christmas!!!",
+      "desc_zh": "你終於回到家鄉，準備和家人共度佳節。剛抵達時，城市安詳的景象令你無比欣慰——白雪皚皚、廣場中央矗立著聖誕樹、四處掛滿節慶裝飾，你幾乎已經沉浸在濃濃的聖誕氣息之中……但總覺得哪裡不太對勁。這裡未免太安靜了，市民都去哪了？為什麼地上散落著這麼多破碎的玩具？噢不，你看見一大群變異體正朝廣場逼近！絕不能讓牠們毀了這個聖誕節！！！",
+      "desc_zh_cn": "你终于回到家乡，准备和家人共度佳节。刚抵达时，城市安详的景象令你无比欣慰——白雪皑皑、广场中央矗立着圣诞树、四处挂满节庆装饰，你几乎已经沉浸在浓浓的圣诞气息之中……但总觉得哪里不太对劲。这里未免太安静了，市民都去哪了？为什么地上散落着这么多破碎的玩具？噢不，你看见一大群变异体正朝广场逼近！绝不能让它们毁了这个圣诞节！！！"
+    },
+    "40": {
+      "name_en": "Easter Beasts",
+      "name_zh": "復活節怪獸",
+      "name_zh_cn": "复活节怪兽",
+      "desc_en": "Nothing has attacked the city since the Christmas \"Incident\". Then, in the middle of the park on early Easter Morn while the town was gathered together in the park for their annual Easter Egg Hunt, all of the hidden Easter eggs suddenly popped out miniature wheels and started chasing after the children! Mutant robots disguised as Easter eggs! Only Mutants would think up something so vile!  Just then, more mutant robots burrowed out of the ground, followed by hordes of horrible Mutants!! They just waited for the right moment, when the whole city was in one place to spring their trap! Show these horrible Mutants that no one interrupts the city's annual Easter Egg Hunt and lives to tell the tale!!",
+      "desc_zh": "自從聖誕夜「事件」過後，這座城市再也沒有遭到襲擊。直到復活節清晨，當全鎮居民正聚在公園裡參加一年一度的復活節彩蛋尋寶活動時，所有藏在草叢裡的彩蛋竟突然彈出微型輪子，開始追咬起孩子們！偽裝成復活節彩蛋的變異體機器人！也只有變異體才想得出這麼卑劣的詭計！緊接著，更多變異機器人破土而出，後方還跟著成群結隊的可怕變異體！！牠們就是故意選在全城居民聚集於同一地點的時刻發動陷阱！讓這群可惡的變異體見識一下，誰敢打擾這座城市的年度復活節彩蛋尋寶活動，就別想活著離開！！",
+      "desc_zh_cn": "自从圣诞夜“事件”过后，这座城市再也没有遭到袭击。直到复活节清晨，当全镇居民正聚在公园里参加一年一度的复活节彩蛋寻宝活动时，所有藏在草丛里的彩蛋竟突然弹出微型轮子，开始追咬起孩子们！伪装成复活节彩蛋的变异体机器人！也只有变异体才想得出这么卑劣的诡计！紧接着，更多变异机器人破土而出，后方还跟着成群结队的可怕变异体！！它们就是故意选在全城居民聚集于同一地点的时刻发动陷阱！让这群可恶的变异体见识一下，谁敢打扰这座城市的年度复活节彩蛋寻宝活动，就别想活着离开！！"
     },
     "98": {
       "name_en": "The Test 2.0",
       "name_zh": "測試地圖 2.0",
+      "name_zh_cn": "测试地图 2.0",
       "desc_en": "test desc 2.0",
-      "desc_zh": "原版開發測試地圖 2.0（用於驗證多波次與特殊敵人配置）。"
+      "desc_zh": "原版開發測試地圖 2.0（用於驗證多波次與特殊敵人配置）。",
+      "desc_zh_cn": "原版开发测试地图 2.0（用于验证多波次与特殊敌人配置）。"
     },
     "99": {
       "name_en": "The Test",
       "name_zh": "測試地圖",
+      "name_zh_cn": "测试地图",
       "desc_en": "test desc",
-      "desc_zh": "原版寬幅開發測試地圖（與西部沙漠背景共用）。"
-    },
-    "9": {
-      "name_en": "Military Base",
-      "name_zh": "军事基地",
-      "desc_en": "You were able to defeat the vanguard of the mutated army. You wearily travel back to the base where you can finally rest for a few days. You are sitting near the barracks, drinking a beer and thinking about the meaning of life, when *KABOOM*!! The defensive perimeter has been breached! Damn, Soldier! You led them right to us! There's no time to waste! You must defend the base at all costs! It should be a simple task, seeing as you have the biggest guns. Hoo-rah, Soldier!",
-      "desc_zh": "你能够击败变异军队的先锋。你正在返回基地的路上，终于可以在那儿休息几天了。你坐在营房的边上，一边喝着啤酒一边思考生命的意义，接着一声巨响！外围防守已被突破！靠，战士！你把他们引导我们这来了！没时间可以浪费！你必须不惜一切代价保卫基地！这应该是一个简单的任务，只是你有最新型的武器！呼哈，战士！"
+      "desc_zh": "原版寬幅開發測試地圖（與西部沙漠背景共用）。",
+      "desc_zh_cn": "原版宽幅开发测试地图（与西部沙漠背景共用）。"
     },
     "255": {
       "name_en": "Debug Map 255",
       "name_zh": "除錯保留地圖 #255",
+      "name_zh_cn": "调试保留地图 #255",
       "desc_en": "Internal debug/placeholder map template.",
-      "desc_zh": "原版內部除錯與數值驗證保留地圖。"
+      "desc_zh": "原版內部除錯與數值驗證保留地圖。",
+      "desc_zh_cn": "原版内部调试与数值验证保留地图。"
     }
   },
   "ranks": {
     "0": {
       "name_en": "Not ranked",
-      "name_zh": "尚无军衔",
+      "name_zh": "尚無軍銜",
+      "name_zh_cn": "尚无军衔",
       "desc_en": "",
-      "desc_zh": ""
+      "desc_zh": "",
+      "desc_zh_cn": ""
     },
     "1": {
       "name_en": "Private",
       "name_zh": "列兵",
+      "name_zh_cn": "列兵",
       "desc_en": "Congratulations Private! Now get the lead out!! You think this is a Tea Party?!?!\r\n\r\n\"Put your trust in God, but keep your powder dry.\"\r\n- Oliver Cromwell",
-      "desc_zh": "恭喜你，列兵！别再拖拖拉拉！！你觉得这是茶话会么？！？！\r\n\r\n“要相信上帝但必须保持火药干燥”\r\n- 克伦威尔"
+      "desc_zh": "恭喜你，列兵！現在動作快點！！你以為這是茶話會嗎？！？！\r\n\r\n「信靠上帝，但要讓火藥保持乾燥。」\r\n——奧利弗·克倫威爾",
+      "desc_zh_cn": "恭喜你，列兵！现在动作快点！！你以为这是茶话会吗？！？！\r\n\r\n“信靠上帝，但要让火药保持干燥。”\r\n——奥利弗·克伦威尔"
     },
     "2": {
       "name_en": "Corporal",
       "name_zh": "下士",
+      "name_zh_cn": "下士",
       "desc_en": "Well done! You're no longer Bottom of the Food Chain! You think that makes you safe from the sharks??\r\n\r\n\"Peace cannot be kept by force; it can only be achieved by understanding.\"\r\n- Albert Einstein",
-      "desc_zh": "干得好！你不再是食物链的底层！你觉得这样就能够让你在遇到鲨鱼的时候安全？？\r\n\r\n“和平不能靠武力维持；只能通过谅解达成。”\r\n- 阿尔伯特·爱因斯坦"
+      "desc_zh": "幹得好！你不再處於食物鏈底層了！但你以為這樣就能躲過鯊魚嗎？？\r\n\r\n「和平無法靠武力維持；唯有透過理解才能實現。」\r\n——阿爾伯特·愛因斯坦",
+      "desc_zh_cn": "干得好！你不再处于食物链底层了！但你以为这样就能躲过鲨鱼吗？？\r\n\r\n“和平无法靠武力维持；唯有通过理解才能实现。”\r\n——阿尔伯特·爱因斯坦"
     },
     "3": {
       "name_en": "Sergeant",
       "name_zh": "中士",
+      "name_zh_cn": "中士",
       "desc_en": "The squad is under your command, at long last. Command your troops, and return victorious!\r\n\r\n\"The best form of defense is attack.\"\r\n- Karl von Clausewitz",
-      "desc_zh": "终于，小队听从了你的领导。指挥你的部队，并胜利归来！\r\n\r\n“最好的防御是进攻。”\r\n- 卡尔·冯·克劳塞维茨"
+      "desc_zh": "這支小隊終於歸你指揮了。率領你的部隊，凱旋歸來吧！\r\n\r\n「最好的防禦就是進攻。」\r\n——卡爾·馮·克勞塞維茨",
+      "desc_zh_cn": "这支小队终于归你指挥了。率领你的部队，凯旋归来吧！\r\n\r\n“最好的防御就是进攻。”\r\n——卡尔·冯·克劳塞维茨"
     },
     "4": {
       "name_en": "Lieutenant",
       "name_zh": "中尉",
+      "name_zh_cn": "中尉",
       "desc_en": "Excellent! Your platoon is waiting for you, Lieutenant! You're well on your way to becoming a Captain! Just a few more victories...\r\n\r\n\"You don't hurt 'em if you don't hit 'em.\"\r\n- Lieutenant-General Lewis B. \"Chesty\" Puller",
-      "desc_zh": "好极了！你的排在等待着你，中尉！你正朝着上尉大步向前！只需要再多一些胜利就好……\r\n\r\n“如果你不打，你不会伤害到他们。”\r\n- 中将 刘易斯·B·“自夸的”普勒"
+      "desc_zh": "太棒了！你的排正等著你，中尉！距離晉升上尉已經不遠了！只要再拿下幾場勝利……\r\n\r\n「打不到敵人，就傷不了他們。」\r\n——路易斯·B·「切斯蒂」·普勒中將",
+      "desc_zh_cn": "太棒了！你的排正等着你，中尉！距离晋升上尉已经不远了！只要再拿下几场胜利……\r\n\r\n“打不到敌人，就伤不了他们。”\r\n——刘易斯·B·“切斯蒂”·普勒中将"
     },
     "5": {
       "name_en": "Captain",
       "name_zh": "上尉",
+      "name_zh_cn": "上尉",
       "desc_en": "Congratulations Captain, you just got promoted! Your company is awaiting your command. It's a shame what happened to the old Captain...\r\n\r\n\"Age wrinkles the body. Quitting wrinkles the soul.\"\r\n- General Douglas MacArthur",
-      "desc_zh": "恭喜上尉，你刚刚得到了晋升！你的同伴整等待着你的命令。对于老上尉发生的一切，就是一种耻辱……\r\n\r\n“年龄让身体起皱，放弃让灵魂起皱。”\r\n- 道格拉斯·麦克阿瑟 将军"
+      "desc_zh": "恭喜上尉，你剛剛獲得晉升！你的連隊正等待你的號令。老上尉的遭遇真是令人遺憾……\r\n\r\n「歲月會在身體刻下皺紋，放棄則會在靈魂刻下皺紋。」\r\n——道格拉斯·麥克阿瑟將軍",
+      "desc_zh_cn": "恭喜上尉，你刚刚获得晋升！你的连队正等待你的号令。老上尉的遭遇真是令人遗憾……\r\n\r\n“岁月会在身体刻下皱纹，放弃则会在灵魂刻下皱纹。”\r\n——道格拉斯·麦克阿瑟将军"
     },
     "6": {
       "name_en": "Major",
       "name_zh": "少校",
+      "name_zh_cn": "少校",
       "desc_en": "With no increase in the troops you command or your status, this feels a hollow promotion in Rank. But hey! At least you don't have to camp out on the front lines anymore! Your post is now the executive officer of a battalion.\r\n\r\n\"Without supplies no army is brave\"\r\n- Frederick the Great",
-      "desc_zh": "无论是你指挥的部队，还是你的身份都没有增加，这让人感觉仅仅是军衔的变化。但是，嘿！至少你不用去前线营了！你现在的职位是一个营的首席执行官。\r\n\r\n“无粮草，军无勇”\r\n- 腓特烈大帝"
+      "desc_zh": "指揮的兵力與地位都沒有實質增加，這感覺像是一次空洞的軍銜晉升。不過嘿！至少你不必再露宿前線了！你現在的職務是營副官。\r\n\r\n「沒有補給，軍隊就沒有勇氣。」\r\n——腓特烈大帝",
+      "desc_zh_cn": "指挥的兵力与地位都没有实质增加，这感觉像是一次空洞的军衔晋升。不过嘿！至少你不必再露宿前线了！你现在的职务是营副官。\r\n\r\n“没有补给，军队就没有勇气。”\r\n——腓特烈大帝"
     },
     "7": {
       "name_en": "Colonel",
       "name_zh": "上校",
+      "name_zh_cn": "上校",
       "desc_en": "It is your finest hour. Due to your strategic prowess and military genius, you now have a brigade under your command. Three cheers for the Colonel!!\r\n\r\n\"Win with ability, not with numbers\"\r\n- Field Marshal Prince Aleksandr V. Suvorov",
-      "desc_zh": "这是你最辉煌的时刻。由于你杰出的战略规划以及非凡的军事才能，你现在有一个大队听从你的指挥。为上校连干三杯！！\r\n\r\n“靠实力赢，而非数字”\r\n- 元帅王子 亚历山大·V·苏沃洛夫"
+      "desc_zh": "這是你最輝煌的時刻。憑藉卓越的戰略素養與軍事天賦，你如今統率著一個旅。為上校歡呼三聲！！\r\n\r\n「以智謀取勝，而非人數。」\r\n——亞歷山大·V·蘇沃洛夫元帥親王",
+      "desc_zh_cn": "这是你最辉煌的时刻。凭借卓越的战略素养与军事天赋，你如今统率着一个旅。为上校欢呼三声！！\r\n\r\n“以智谋取胜，而非人数。”\r\n——亚历山大·V·苏沃洛夫元帅亲王"
     },
     "8": {
       "name_en": "General",
-      "name_zh": "将军",
+      "name_zh": "將軍",
+      "name_zh_cn": "将军",
       "desc_en": "My General, your Army is locked, stocked and ready to Rock!! DIE, MUTANTS!!!\r\n\r\n\"I have nothing to offer but blood, toil, tears and sweat.\"\r\n- Sir Winston Churchill",
-      "desc_zh": "将军，你的军队已经整装待发，准备大干一场！！去死吧，变异生物们！\r\n\r\n“我能奉献的没有其它，只有热血、辛劳、眼泪与汗水！”\r\n- 温斯顿·丘吉尔"
+      "desc_zh": "將軍閣下，您的軍團已子彈上膛、補給完備，隨時準備大幹一場！！受死吧，變異體！！！\r\n\r\n「我能奉獻的沒有別的，唯有熱血、辛勞、眼淚與汗水。」\r\n——溫斯頓·邱吉爾爵士",
+      "desc_zh_cn": "将军阁下，您的军团已子弹上膛、补给完备，随时准备大干一场！！受死吧，变异体！！！\r\n\r\n“我能奉献的没有别的，唯有热血、辛劳、眼泪与汗水。”\r\n——温斯顿·丘吉尔爵士"
     },
     "9": {
       "name_en": "Marshal",
-      "name_zh": "元帅",
+      "name_zh": "元帥",
+      "name_zh_cn": "元帅",
       "desc_en": "Well, you've made it. You're at the top. You are The greatest warrior Of all time. All united armies are under your control. What should we do now?...what to do, what to do... Boy, it's lonely at the top...\r\n\r\n\"Lead me, follow me, or Get out of my way.\"\r\n- General George Patton",
-      "desc_zh": "好，你做到了。你很棒。你是有史以来最伟大的战士。所有的美国军队都在你的控制之下。我们现在应该做些什么呢？……做什么，做什么……孩子，高处不胜寒啊……\r\n\r\n“要么领导我，要么跟随我，不然就从我这里滚出去！”\r\n- 乔治·巴顿将军"
+      "desc_zh": "好吧，你做到了。你登上了巔峰。你是有史以來最偉大的戰士，所有聯合軍隊都聽從你的號令。我們現在該做什麼呢？……該做什麼好呢……老天，高處真是不勝寒啊……\r\n\r\n「要麼領導我，要麼跟隨我，不然就給我閃開。」\r\n——喬治·巴頓將軍",
+      "desc_zh_cn": "好吧，你做到了。你登上了巅峰。你是有史以来最伟大的战士，所有联合军队都听从你的号令。我们现在该做什么呢？……该做什么好呢……老天，高处真是不胜寒啊……\r\n\r\n“要么领导我，要么跟随我，不然就给我闪开。”\r\n——乔治·巴顿将军"
     }
   },
   "awards": [
     {
       "id": 0,
       "name_en": "Lord Protector",
-      "name_zh": "领主保护者",
+      "name_zh": "護國公",
+      "name_zh_cn": "护国公",
       "desc_en": "Don't start what you can't finish! Of course you can start a level, but can you beat it?? Accomplish any Level",
-      "desc_zh": "不要尝试你无法完成的关卡！你可以随时开始，但是你能通关吗？突破任何关卡。"
+      "desc_zh": "沒本事收尾就別開頭！開關卡誰都會，但你打得過嗎？？通關任意關卡。",
+      "desc_zh_cn": "没本事收尾就别开头！开关卡谁都会，但你打得过吗？？通关任意关卡。"
     },
     {
       "id": 1,
       "name_en": "Skeleton Plague",
-      "name_zh": "骷髅瘟疫",
+      "name_zh": "骷髏瘟疫",
+      "name_zh_cn": "骷髅瘟疫",
       "desc_en": "You have demolished heaps of skeletons and have never been scared. Your troops whisper your name with honor. Kill 400 Skeletons",
-      "desc_zh": "你无所畏惧地拆毁了骷髅堆。你的部队交头接耳谈论着你光荣的名字。杀掉400个骷髅。"
+      "desc_zh": "你擊碎了成堆的骷髏卻從未感到絲毫恐懼。麾下士兵們都懷著敬意低聲傳頌你的名字。擊殺 400 隻骷髏。",
+      "desc_zh_cn": "你击碎了成堆的骷髅却从未感到丝毫恐惧。麾下士兵们都怀着敬意低声传颂你的名字。击杀 400 只骷髅。"
     },
     {
       "id": 2,
       "name_en": "Bat Slayer",
       "name_zh": "蝙蝠屠夫",
+      "name_zh_cn": "蝙蝠屠夫",
       "desc_en": "Look, up in the sky! Is it a bird? Is it a plane? No, it's a bat! Don't run, celebrate! Because you are seeking them out to kill even more, just for fun! Kill 500 Bats",
-      "desc_zh": "看，天上！是鸟嘛？还是飞机？不，是蝙蝠！别跑，我们一起来庆祝一下！因为你正在为了好玩找他们并杀掉更多的蝙蝠！杀掉500只蝙蝠。"
+      "desc_zh": "快看天上！是鳥嗎？是飛機嗎？不，是蝙蝠！別逃跑，快歡呼吧！因為你正為了找樂子而到處追殺更多蝙蝠！擊殺 500 隻蝙蝠。",
+      "desc_zh_cn": "快看天上！是鸟吗？是飞机吗？不，是蝙蝠！别逃跑，快欢呼吧！因为你正为了找乐子而到处追杀更多蝙蝠！击杀 500 只蝙蝠。"
     },
     {
       "id": 3,
       "name_en": "Avenger",
-      "name_zh": "复仇者",
+      "name_zh": "復仇者",
+      "name_zh_cn": "复仇者",
       "desc_en": "Once offended by Mr. Frankie Stein, you hunt down his kind all your life. Kill 10 Frankies",
-      "desc_zh": "曾经被科学怪人冒犯，你一声都在猎杀他的同类。杀掉10个科学怪人。"
+      "desc_zh": "曾經被科學怪人史坦先生冒犯過，你一生都在獵殺他的同類。擊殺 10 名科學怪人。",
+      "desc_zh_cn": "曾经被科学怪人斯坦先生冒犯过，你一生都在猎杀他的同类。击杀 10 名科学怪人。"
     },
     {
       "id": 4,
       "name_en": "Dr. Van Helsing",
-      "name_zh": "范海辛博士",
+      "name_zh": "凡赫辛博士",
+      "name_zh_cn": "范海辛博士",
       "desc_en": "Armed with your stake crossbow, holy water, and garlic just in case, no Vampire dares stand close to you! Kill 30 Draculas.",
-      "desc_zh": "以防万一，装备上你的十字弩、圣水还有大蒜，没有吸血鬼敢靠近你！杀掉30个德古拉。"
+      "desc_zh": "帶著你的木樁十字弩、聖水，還有大蒜以備不時之需——沒有任何吸血鬼敢靠近你！擊殺 30 名德古拉。",
+      "desc_zh_cn": "带上你的木桩十字弩、圣水，还有大蒜以防万一——没有任何吸血鬼敢靠近你！击杀 30 名德古拉。"
     },
     {
       "id": 5,
       "name_en": "Anti-Terrorists WIN!",
-      "name_zh": "反恐行动胜利！",
+      "name_zh": "反恐部隊獲勝！",
+      "name_zh_cn": "反恐部队获胜！",
       "desc_en": "You can smell a bomb from 10 miles away, and you run to disarm it immediately. That's just how crazy you are... Kill 85 Kamikazes",
-      "desc_zh": "10英里外你就可以闻到炸弹的味道，立即赶过去解除它。你就是这样疯狂……杀掉85个神风敢死队。"
+      "desc_zh": "你在 10 英里外就能聞到炸彈的氣味，而且會立刻衝過去拆彈。你就是這麼瘋狂……擊殺 85 名神風敢死隊。",
+      "desc_zh_cn": "你在 10 英里外就能闻到炸弹的气味，而且会立刻冲过去拆弹。你就是这么疯狂……击杀 85 名神风敢死队。"
     },
     {
       "id": 6,
       "name_en": "Grave Master",
-      "name_zh": "坟墓大师",
+      "name_zh": "墳墓大師",
+      "name_zh_cn": "坟墓大师",
       "desc_en": "You can always tell the Men from the boyz... Accomplish all levels on any difficulty",
-      "desc_zh": "你总可以对那些成长起来的人说……完成任意难度的全部关卡。"
+      "desc_zh": "真正的男子漢跟小毛頭高下立判……以任意難度通關所有關卡。",
+      "desc_zh_cn": "真正的男子汉跟小毛头一眼就能分出来……以任意难度通关所有关卡。"
     },
     {
       "id": 7,
       "name_en": "Die Hard, The First One",
-      "name_zh": "顽强抵抗，第一波",
+      "name_zh": "終極警探：第一集",
+      "name_zh_cn": "虎胆龙威：第一部",
       "desc_en": "No Words, only Actions! You are Unbeatable! Accomplish all levels on Hard difficulty",
-      "desc_zh": "不废话，行动！你是所向无敌的！完成困难难度的所有关卡。"
+      "desc_zh": "少廢話，用行動證明！你所向無敵！以困難難度通關所有關卡。",
+      "desc_zh_cn": "少废话，用行动证明！你所向无敌！以困难难度通关所有关卡。"
     },
     {
       "id": 8,
       "name_en": "Gunner",
-      "name_zh": "炮手",
+      "name_zh": "砲手",
+      "name_zh_cn": "炮手",
       "desc_en": "You love Cannons, more than anything else in your whole life. Build 150 fully upgraded cannons",
-      "desc_zh": "你的一生喜爱加农炮多过其他任何东西。建设150门全面升级的加农炮。"
+      "desc_zh": "這輩子你最愛的莫過於機關砲，沒有之一。建造 150 座升滿級的機關砲。",
+      "desc_zh_cn": "这辈子你最爱的莫过于机关炮，没有之一。建造 150 座升满级的机关炮。"
     },
     {
       "id": 9,
       "name_en": "Fire-Razer",
-      "name_zh": "火焰枪",
+      "name_zh": "烈焰焚城者",
+      "name_zh_cn": "烈焰焚城者",
       "desc_en": "Your secret name is Nero Claudius Caesar Augustus Germanicus, isn't it? Build 80 fully upgraded flamethrowers",
-      "desc_zh": "你的秘密名字是尼禄·克劳迪乌斯·凯撒·奥古斯·格马尼库斯，是不是？建设80个全面升级的火焰喷射器。"
+      "desc_zh": "你的秘密本名該不會就是尼祿·克勞狄烏斯·凱撒·奧古斯都·日耳曼尼庫斯吧？建造 80 座升滿級的噴火器。",
+      "desc_zh_cn": "你的秘密本名该不会就是尼禄·克劳狄乌斯·凯撒·奥古斯都·日耳曼尼库斯吧？建造 80 座升满级的喷火器。"
     },
     {
       "id": 10,
       "name_en": "Rich Man!",
-      "name_zh": "富豪！",
+      "name_zh": "大富豪！",
+      "name_zh_cn": "大富豪！",
       "desc_en": "Money, money, money, I got love in my tummy, and I feel like lovin' ...More!! Earn $2,000,000",
-      "desc_zh": "钱，钱，钱，我发自肺腑的喜爱，而且我觉得我喜爱……更多的钱！！赚到$2,000,000。"
+      "desc_zh": "錢、錢、錢，滿肚子都是愛意，而且我還想愛……更多！！賺取 $2,000,000。",
+      "desc_zh_cn": "钱、钱、钱，满肚子都是爱意，而且我还想爱……更多！！赚取 $2,000,000。"
     },
     {
       "id": 11,
       "name_en": "Greed!!!!",
-      "name_zh": "贪婪！！！！",
+      "name_zh": "貪婪！！！！",
+      "name_zh_cn": "贪婪！！！！",
       "desc_en": "These golden circles bring you the greatest joy in life! Collect 250 money bonuses",
-      "desc_zh": "这些黄金圈带给人人生最大的快乐！收获250金钱奖励。"
+      "desc_zh": "這些金黃色的小圓圈帶給你人生中最大的快樂！收集 250 個金幣獎勵。",
+      "desc_zh_cn": "这些金黄色的小圆圈带给你人生中最大的快乐！收集 250 个金币奖励。"
     },
     {
       "id": 12,
       "name_en": "Dr. Doctor",
-      "name_zh": "Doctor博士",
+      "name_zh": "醫生博士",
+      "name_zh_cn": "医生博士",
       "desc_en": "Preserving life is your greatest passion, and also your profession! Collect 100 medkit bonuses",
-      "desc_zh": "维护生命是你最大的热情，同时也是你的专业！收获100医疗包奖励。"
+      "desc_zh": "拯救生命是你最大的熱情，同時也是你的專業！收集 100 個醫療包獎勵。",
+      "desc_zh_cn": "拯救生命是你最大的热情，同时也是你的专业！收集 100 个医疗包奖励。"
     },
     {
       "id": 13,
       "name_en": "Fast and Furious",
-      "name_zh": "快速且激烈",
+      "name_zh": "玩命關頭",
+      "name_zh_cn": "速度与激情",
       "desc_en": "Pass Military Base level on Normal in 5 and a half minutes or less",
-      "desc_zh": "在5分半或更短的时间内通过军事基地关卡。"
+      "desc_zh": "在 5 分半鐘內通關普通難度的「軍事基地」關卡。",
+      "desc_zh_cn": "在 5 分半钟内通关普通难度的“军事基地”关卡。"
     },
     {
       "id": 14,
       "name_en": "Zombie Terror!",
-      "name_zh": "丧尸恐怖活动！",
+      "name_zh": "殭屍煞星！",
+      "name_zh_cn": "僵尸煞星！",
       "desc_en": "Killing zombies is not only your duty, it's also fun!! Kill 650 Zombies and 650 Hell zombies",
-      "desc_zh": "杀僵尸不只是你的责任，也很有趣！！杀死650个僵尸以及650个地狱僵尸。"
+      "desc_zh": "獵殺殭屍不只是你的職責，還充滿樂趣！！擊殺 650 隻邪惡殭屍與 650 隻地獄殭屍。",
+      "desc_zh_cn": "猎杀僵尸不只是你的职责，还充满乐趣！！击杀 650 只邪恶僵尸与 650 只地狱僵尸。"
     },
     {
       "id": 15,
       "name_en": "Mr. Engineer",
-      "name_zh": "工程师先生",
+      "name_zh": "工程師先生",
+      "name_zh_cn": "工程师先生",
       "desc_en": "From early childhood you loved to build and upgrade anything and everything! Upgrade 350 towers to maximum level",
-      "desc_zh": "早期时候的你喜爱建设和升级各种东西！将350座塔楼升级到最高等级。"
+      "desc_zh": "你從小就喜歡建造並升級眼前的一切事物！將 350 座防禦塔升級至最高等級。",
+      "desc_zh_cn": "你从小就喜欢建造并升级眼前的一切事物！将 350 座防御塔升级至最高等级。"
     },
     {
       "id": 16,
       "name_en": "Flawless Defense!",
-      "name_zh": "完美防御！",
+      "name_zh": "完美防禦！",
+      "name_zh_cn": "完美防御！",
       "desc_en": "Perfect Player! Flawless Victories! Thousands of life points!! ...Boring, isn't it? Pass Uranium Mine on Normal with more than 3500 life points",
-      "desc_zh": "完美的玩家！没有任何瑕疵的胜利！上千点的生命值！！……有点无聊，是不是？在普通难度里带着超过3500点生命值通过铀矿。"
+      "desc_zh": "完美玩家！無瑕勝利！數千點生命值！！……未免太無聊了吧？在普通難度下以超過 3,500 點生命值通關「鈾礦」。",
+      "desc_zh_cn": "完美玩家！无瑕胜利！数千点生命值！！……未免太无聊了吧？在普通难度下以超过 3,500 点生命值通关“铀矿”。"
     },
     {
       "id": 17,
       "name_en": "Bounty Hunter",
-      "name_zh": "赏金猎人",
+      "name_zh": "賞金獵人",
+      "name_zh_cn": "赏金猎人",
       "desc_en": "Hunters 'round the world tell legends of your adventures and trophies! They even founded an order and gave it your name! Kill 155 Panthers",
-      "desc_zh": "全世界的猎手们都在讲述着你的冒险穿上以及战利品！他们甚至以你的名字成立了一个教团！杀掉155只美洲豹。"
+      "desc_zh": "世界各地的獵人們都在傳頌你的冒險傳奇與戰利品！他們甚至以你的名字創立了一個獵人教團！擊殺 155 隻美洲豹。",
+      "desc_zh_cn": "世界各地的猎人们都在传颂你的冒险传奇与战利品！他们甚至以你的名字创立了一个猎人教团！击杀 155 只美洲豹。"
     },
     {
       "id": 18,
       "name_en": "Bronze Equator",
-      "name_zh": "青铜赤道",
+      "name_zh": "青銅赤道",
+      "name_zh_cn": "青铜赤道",
       "desc_en": "There's no turning back now! You're more than halfway there! Too bad the second half is much, Much harder... Beat half the levels in Campaign mode",
-      "desc_zh": "开弓没有回头箭！现在已经过半了！糟糕的是剩下的一半更难……在战役模式中打过半关。"
+      "desc_zh": "現在已經沒有回頭路了！你已走過一半以上的路程！可惜後半段會難上非常、非常多……在戰役模式中通關一半的關卡。",
+      "desc_zh_cn": "现在已经没有回头路了！你已走过一半以上的路程！可惜后半段会难上非常、非常多……在战役模式中通关一半的关卡。"
     },
     {
       "id": 19,
       "name_en": "Alien Hunter",
-      "name_zh": "外星人猎手",
+      "name_zh": "外星獵人",
+      "name_zh_cn": "外星猎人",
       "desc_en": "Hunting animals bores you. Hunting humans went out of style a century ago. The Alien hunt is much, Much more interesting! And dangerous! But watch out! Their mammy may be near! Kill 100 Walk-oids and 100 Soar-oids",
-      "desc_zh": "猎杀动物令你厌烦。猎杀人类是一个世纪以前的风格。猎杀外星生物就更有趣了！同样也很危险！时刻警惕！他们的妈妈可能就在附近！杀掉100个行走OID以及100个飞行OID。"
+      "desc_zh": "獵殺動物已經讓你感到無聊，獵殺人類早在一世紀前就退流行了。獵殺外星生物可就刺激多了——也危險得多！但小心點！牠們的老媽可能就在附近！擊殺 100 隻步行機甲蟲與 100 隻飛翔機甲蟲。",
+      "desc_zh_cn": "猎杀动物已经让你感到无聊，猎杀人类早在一世纪前就退流行了。猎杀外星生物可就刺激多了——也危险得多！但小心点！它们的妈妈可能就在附近！击杀 100 只步行机甲虫与 100 只飞翔机甲虫。"
     },
     {
       "id": 20,
       "name_en": "Titan AA Gunner",
-      "name_zh": "泰坦AA炮手",
+      "name_zh": "泰坦防空砲手",
+      "name_zh_cn": "泰坦防空炮手",
       "desc_en": "Look! Up in the sky! Birds  planes and...other Flying Things!! Take your good ol' AA Gun and shoot 'em up! And then shoot 'em all down! Kill 70 Carrier Dragons",
-      "desc_zh": "看！天上！飞行的……东西！！拿出你的AA炮，把他们打下来！然后把他们全部击毙！杀掉70个载人龙。"
+      "desc_zh": "快看天上！是鳥、是飛機，還是……其他會飛的東西！！架起你可靠的防空砲朝天掃射！把牠們通通打下來！擊殺 70 隻載人龍。",
+      "desc_zh_cn": "快看天上！是鸟、是飞机，还是……其他会飞的东西！！架起你可靠的防空炮朝天扫射！把它们通通打下来！击杀 70 只载人龙。"
     },
     {
       "id": 21,
       "name_en": "Golden Survivor",
-      "name_zh": "黄金幸存者",
+      "name_zh": "黃金倖存者",
+      "name_zh_cn": "黄金幸存者",
       "desc_en": "You adrenaline junkie! You just can't wait to beat 200 waves in Survival Mode on any level. Yeah, good luck with that... Beat 200 waves in Survival Mode on any level",
-      "desc_zh": "你这个肾上腺素迷！你等不及在生存模式里的任意关卡击败200波攻击。耶，祝你好运……"
+      "desc_zh": "你這個腎上腺素狂熱分子！簡直迫不及待想在任意關卡的生存模式中撐過 200 波攻勢了。嗯，祝你好運……在生存模式任意關卡中撐過 200 波。",
+      "desc_zh_cn": "你这个肾上腺素狂热分子！简直迫不及待想在任意关卡的生存模式中撑过 200 波攻势了。嗯，祝你好运……在生存模式任意关卡中撑过 200 波。"
     },
     {
       "id": 22,
       "name_en": "Space Marine",
-      "name_zh": "太空海！",
+      "name_zh": "太空陸戰隊",
+      "name_zh_cn": "太空陆战队",
       "desc_en": "REAL Space Marines are not only tough, but also smart, brave... and dashing! No, dashing as in like, Get your butt movin', soldier! Pass Space Nightmare level on hard difficulty with at least 1000 life points",
-      "desc_zh": "真正的太空海军陆战队员不但强悍，还聪明、勇敢……还很勇猛！行动起来，士兵！通过困难难度的太空噩梦关卡，并至少剩余1000生命值。"
+      "desc_zh": "「真正的」太空陸戰隊員不僅強悍，還聰明、勇敢……而且還很『衝』！沒錯，就是衝鋒陷陣的衝——給我動起來，士兵！在困難難度下以至少 1,000 點生命值通關「太空夢魘！！！」。",
+      "desc_zh_cn": "“真正的”太空陆战队员不仅强悍，还聪明、勇敢……而且还很“冲”！没错，就是冲锋陷阵的冲——给我动起来，士兵！在困难难度下以至少 1,000 点生命值通关“太空梦魇！！！”。"
     },
     {
       "id": 23,
       "name_en": "All-Time Greatest Warrior!!",
-      "name_zh": "史上最伟大的战士",
+      "name_zh": "史上最偉大的戰士！！",
+      "name_zh_cn": "史上最伟大的战士！！",
       "desc_en": "While others can barely pass the game on casual, you have beaten all levels on INSANE difficulty!! Beat all levels on INSANE difficulty",
-      "desc_zh": "其他人勉强可以通过游戏的休闲模式，你却已经打通疯狂难度的所有关卡！！丧尸围城 2 整等着你！！！"
+      "desc_zh": "當其他人連休閒難度都打得磕磕絆絆時，你已經在「瘋狂」難度下打通了所有關卡！！以瘋狂難度通關所有關卡。",
+      "desc_zh_cn": "当其他人连休闲难度都打得磕磕绊绊时，你已经在“疯狂”难度下打通了所有关卡！！以疯狂难度通关所有关卡。"
     },
     {
       "id": 24,
       "name_en": "Private",
       "name_zh": "列兵",
+      "name_zh_cn": "列兵",
       "desc_en": "Congratulations Private! Now get the lead out!! You think this is a Tea Party?!?!\r\n\r\n\"Put your trust in God, but keep your powder dry.\"\r\n- Oliver Cromwell",
-      "desc_zh": "恭喜你，列兵！别再拖拖拉拉！！你觉得这是茶话会么？！？！\r\n\r\n“要相信上帝但必须保持火药干燥”\r\n- 克伦威尔"
+      "desc_zh": "恭喜你，列兵！現在動作給我快點！！你以為這是茶會嗎？！？！\r\n\r\n「要信賴上帝，但火藥務必保持乾燥。」\r\n——奧利弗·克倫威爾",
+      "desc_zh_cn": "恭喜你，列兵！现在动作给我快点！！你以为这是茶话会吗？！？！\r\n\r\n“要信赖上帝，但火药务必保持干燥。”\r\n——奥利弗·克伦威尔"
     },
     {
       "id": 25,
       "name_en": "Corporal",
       "name_zh": "下士",
+      "name_zh_cn": "下士",
       "desc_en": "Well done! You're no longer Bottom of the Food Chain! You think that makes you safe from the sharks??\r\n\r\n\"Peace cannot be kept by force; it can only be achieved by understanding.\"\r\n- Albert Einstein",
-      "desc_zh": "干得好！你不再是食物链的底层！你觉得这样就能够让你在遇到鲨鱼的时候安全？？\r\n\r\n“和平不能靠武力维持；只能通过谅解达成。”\r\n- 阿尔伯特·爱因斯坦"
+      "desc_zh": "幹得好！你終於不再是食物鏈最底層了！但你以為這樣就能在鯊魚面前高枕無憂嗎？？\r\n\r\n「和平無法靠武力維持，只能透過理解來達成。」\r\n——阿爾伯特·愛因斯坦",
+      "desc_zh_cn": "干得好！你终于不再是食物链最底层了！但你以为这样就能在鲨鱼面前高枕无忧吗？？\r\n\r\n“和平无法靠武力维持，只能通过理解来达成。”\r\n——阿尔伯特·爱因斯坦"
     },
     {
       "id": 26,
       "name_en": "Sergeant",
       "name_zh": "中士",
+      "name_zh_cn": "中士",
       "desc_en": "The squad is under your command, at long last. Command your troops, and return victorious!\r\n\r\n\"The best form of defense is attack.\"\r\n- Karl von Clausewitz",
-      "desc_zh": "终于，小队听从了你的领导。指挥你的部队，并胜利归来！\r\n\r\n“最好的防御是进攻。”\r\n- 卡尔·冯·克劳塞维茨"
+      "desc_zh": "這支小隊終於歸你指揮了。率領你的部隊凱旋而歸吧！\r\n\r\n「最好的防禦就是進攻。」\r\n——卡爾·馮·克勞塞維茨",
+      "desc_zh_cn": "这支小队终于归你指挥了。率领你的部队凯旋而归吧！\r\n\r\n“最好的防御就是进攻。”\r\n——卡尔·冯·克劳塞维茨"
     },
     {
       "id": 27,
       "name_en": "Lieutenant",
       "name_zh": "中尉",
+      "name_zh_cn": "中尉",
       "desc_en": "Excellent! Your platoon is waiting for you, Lieutenant! You're well on your way to becoming a Captain! Just a few more victories...\r\n\r\n\"You don't hurt 'em if you don't hit 'em.\"\r\n- Lieutenant-General Lewis B. \"Chesty\" Puller",
-      "desc_zh": "好极了！你的排在等待着你，中尉！你正朝着上尉大步向前！只需要再多一些胜利就好……\r\n\r\n“如果你不打，你不会伤害到他们。”\r\n- 中将 刘易斯·B·“自夸的”普勒"
+      "desc_zh": "太棒了！你的排正等著你呢，中尉！你離晉升上尉已經不遠了！只要再拿幾場勝利……\r\n\r\n「不打到他們，就傷不到他們。」\r\n——路易斯·B·「切斯蒂」·普勒 中將",
+      "desc_zh_cn": "太棒了！你的排正等着你呢，中尉！你离晋升上尉已经不远了！只要再拿几场胜利……\r\n\r\n“不打到他们，就伤不到他们。”\r\n——路易斯·B·“切斯蒂”·普勒 中将"
     },
     {
       "id": 28,
       "name_en": "Captain",
       "name_zh": "上尉",
+      "name_zh_cn": "上尉",
       "desc_en": "Congratulations Captain, you just got promoted! Your company is awaiting your command. It's a shame what happened to the old Captain...\r\n\r\n\"Age wrinkles the body. Quitting wrinkles the soul.\"\r\n- General Douglas MacArthur",
-      "desc_zh": "恭喜上尉，你刚刚得到了晋升！你的同伴整等待着你的命令。对于老上尉发生的一切，就是一种耻辱……\r\n\r\n“年龄让身体起皱，放弃让灵魂起皱。”\r\n- 道格拉斯·麦克阿瑟 将军"
+      "desc_zh": "恭喜上尉，你剛剛獲得晉升了！你的連隊正等待你的指揮。至於前任上尉遭遇的不幸，真是令人遺憾……\r\n\r\n「歲月使肌膚起皺，放棄使靈魂起皺。」\r\n——道格拉斯·麥克阿瑟 將軍",
+      "desc_zh_cn": "恭喜上尉，你刚刚获得晋升了！你的连队正等待你的指挥。至于前任上尉遭遇的不幸，真是令人遗憾……\r\n\r\n“岁月使肌肤起皱，放弃使灵魂起皱。”\r\n——道格拉斯·麦克阿瑟 将军"
     },
     {
       "id": 29,
       "name_en": "Major",
       "name_zh": "少校",
+      "name_zh_cn": "少校",
       "desc_en": "With no increase in the troops you command or your status, this feels a hollow promotion in Rank. But hey! At least you don't have to camp out on the front lines anymore! Your post is now the executive officer of a battalion.\r\n\r\n\"Without supplies no army is brave\"\r\n- Frederick the Great",
-      "desc_zh": "无论是你指挥的部队，还是你的身份都没有增加，这让人感觉仅仅是军衔的变化。但是，嘿！至少你不用去前线营了！你现在的职位是一个营的首席执行官。\r\n\r\n“无粮草，军无勇”\r\n- 腓特烈大帝"
+      "desc_zh": "指揮的兵力與地位都沒有實質提升，這軍銜晉升感覺有些名實不符。但嘿！至少你不用再在前線風餐露宿了！你現在的職務是營副官。\r\n\r\n「兵無糧草則無勇氣。」\r\n——腓特烈大帝",
+      "desc_zh_cn": "指挥的兵力与地位都没有实质提升，这军衔晋升感觉有些名实不符。但嘿！至少你不用再在前线风餐露宿了！你现在的职务是营副官。\r\n\r\n“兵无粮草则无勇气。”\r\n——腓特烈大帝"
     },
     {
       "id": 30,
       "name_en": "Colonel",
       "name_zh": "上校",
+      "name_zh_cn": "上校",
       "desc_en": "It is your finest hour. Due to your strategic prowess and military genius, you now have a brigade under your command. Three cheers for the Colonel!!\r\n\r\n\"Win with ability, not with numbers\"\r\n- Field Marshal Prince Aleksandr V. Suvorov",
-      "desc_zh": "这是你最辉煌的时刻。由于你杰出的战略规划以及非凡的军事才能，你现在有一个大队听从你的指挥。为上校连干三杯！！\r\n\r\n“靠实力赢，而非数字”\r\n- 元帅王子 亚历山大·V·苏沃洛夫"
+      "desc_zh": "這是你最輝煌的時刻。憑藉著卓越的戰略眼光與軍事天賦，你現在手下統帥著一整個旅。為上校歡呼三聲！！\r\n\r\n「制勝在才，不在兵多。」\r\n——亞歷山大·V·蘇沃洛夫 親王元帥",
+      "desc_zh_cn": "这是你最辉煌的时刻。凭借着卓越的战略眼光与军事天赋，你现在手下统帅着一整个旅。为上校欢呼三声！！\r\n\r\n“制胜在才，不在兵多。”\r\n——亚历山大·V·苏沃洛夫 亲王元帅"
     },
     {
       "id": 31,
       "name_en": "General",
-      "name_zh": "将军",
+      "name_zh": "將軍",
+      "name_zh_cn": "将军",
       "desc_en": "My General, your Army is locked, stocked and ready to Rock!! DIE, MUTANTS!!!\r\n\r\n\"I have nothing to offer but blood, toil, tears and sweat.\"\r\n- Sir Winston Churchill",
-      "desc_zh": "将军，你的军队已经整装待发，准备大干一场！！去死吧，变异生物们！\r\n\r\n“我能奉献的没有其它，只有热血、辛劳、眼泪与汗水！”\r\n- 温斯顿·丘吉尔"
+      "desc_zh": "將軍閣下，您的部隊已彈藥上膛、整裝待發，準備大鬧一場！！受死吧，變異體！！！\r\n\r\n「我所能奉獻的，唯有熱血、辛勞、眼淚與汗水。」\r\n——溫斯頓·邱吉爾爵士",
+      "desc_zh_cn": "将军阁下，您的部队已弹药上膛、整装待发，准备大闹一场！！受死吧，变异体！！！\r\n\r\n“我所能奉献的，唯有热血、辛劳、眼泪与汗水。”\r\n——温斯顿·丘吉尔爵士"
     },
     {
       "id": 32,
       "name_en": "Marshal",
-      "name_zh": "元帅",
+      "name_zh": "元帥",
+      "name_zh_cn": "元帅",
       "desc_en": "Well, you've made it. You're at the top. You are The greatest warrior Of all time. All united armies are under your control. What should we do now?...what to do, what to do... Boy, it's lonely at the top...\r\n\r\n\"Lead me, follow me, or Get out of my way.\"\r\n- General George Patton",
-      "desc_zh": "好，你做到了。你很棒。你是有史以来最伟大的战士。所有的美国军队都在你的控制之下。我们现在应该做些什么呢？……做什么，做什么……孩子，高处不胜寒啊……\r\n\r\n“要么领导我，要么跟随我，不然就从我这里滚出去！”\r\n- 乔治·巴顿将军"
+      "desc_zh": "好吧，你做到了，你登上了巔峰。你是史上最偉大的戰士，所有聯軍部隊都在你的掌控之中。我們現在該做什麼呢？……該做什麼、該做什麼……孩子，高處不勝寒啊……\r\n\r\n「要嘛領導我，要嘛跟隨我，不然就給我滾開。」\r\n——喬治·巴頓 將軍",
+      "desc_zh_cn": "好吧，你做到了，你登上了巅峰。你是史上最伟大的战士，所有联军部队都在你的掌控之中。我们现在该做什么呢？……该做什么、该做什么……孩子，高处不胜寒啊……\r\n\r\n“要么领导我，要么跟随我，不然就给我滚开。”\r\n——乔治·巴顿 将军"
     },
     {
       "id": 33,
       "name_en": "Silver Lord Protector",
-      "name_zh": "白银领主保护者",
+      "name_zh": "白銀護國公",
+      "name_zh_cn": "白银护国公",
       "desc_en": "Don't start what you can't finish! Of course you can start a level, but can you beat it?? Accomplish any Level.",
-      "desc_zh": "不要尝试你无法完成的关卡！你可以随时开始，但是你能通关吗？？突破任何关卡。"
+      "desc_zh": "沒本事收尾就別開頭！開關卡誰都會，但你打得過嗎？？通關任意關卡。",
+      "desc_zh_cn": "没本事收尾就别开头！开关卡谁都会，但你打得过吗？？通关任意关卡。"
     },
     {
       "id": 34,
       "name_en": "Steel Skeleton Plague",
-      "name_zh": "精钢骷髅终结者",
+      "name_zh": "鋼鐵骷髏瘟疫",
+      "name_zh_cn": "钢铁骷髅瘟疫",
       "desc_en": "You have demolished heaps of skeletons and have never been scared. Your troops whisper your name with honor. Kill 250 Skeletons.",
-      "desc_zh": "你无所畏惧地拆毁了骷髅堆。你的部队交头接耳谈论着你光荣的名字。杀掉250个骷髅。"
+      "desc_zh": "你擊碎了成堆的骷髏卻從未感到絲毫恐懼。麾下士兵們都懷著敬意低聲傳頌你的名字。擊殺 250 隻骷髏。",
+      "desc_zh_cn": "你击碎了成堆的骷髅却从未感到丝毫恐惧。麾下士兵们都怀着敬意低声传颂你的名字。击杀 250 只骷髅。"
     },
     {
       "id": 35,
       "name_en": "Wooden Bat Slayer",
       "name_zh": "原木蝙蝠屠夫",
+      "name_zh_cn": "原木蝙蝠屠夫",
       "desc_en": "Look, up in the sky! Is it a bird? Is it a plane? No, it's a bat! Don't run, celebrate! Because you are seeking them out to kill even more, just for fun! Kill 450 Bats.",
-      "desc_zh": "看，天上！是鸟嘛？还是飞机？不，是蝙蝠！别怕，我们一起来庆祝一下！因为你正在为了好玩找他们并杀掉更多的蝙蝠！杀掉450只蝙蝠。"
+      "desc_zh": "快看天上！是鳥嗎？是飛機嗎？不，是蝙蝠！別逃跑，快歡呼吧！因為你正為了找樂子而到處追殺更多蝙蝠！擊殺 450 隻蝙蝠。",
+      "desc_zh_cn": "快看天上！是鸟吗？是飞机吗？不，是蝙蝠！别逃跑，快欢呼吧！因为你正为了找乐子而到处追杀更多蝙蝠！击杀 450 只蝙蝠。"
     },
     {
       "id": 36,
       "name_en": "Anti-Terrorists WIN! 3rd Grade",
-      "name_zh": "反恐行动胜利！第三级",
+      "name_zh": "反恐部隊獲勝！三級",
+      "name_zh_cn": "反恐部队获胜！三级",
       "desc_en": "You can smell a bomb from 10 miles away, and you run to disarm it immediately. That's just how crazy you are... Kill 45 Kamikazes.",
-      "desc_zh": "10英里外你就可以闻到炸弹的味道，并且立即赶过去解决掉。你就是这样疯狂……杀掉45个神风敢死队。"
+      "desc_zh": "你在 10 英里外就能聞到炸彈的氣味，而且會立刻衝過去拆彈。你就是這麼瘋狂……擊殺 45 名神風敢死隊。",
+      "desc_zh_cn": "你在 10 英里外就能闻到炸弹的气味，而且会立刻冲过去拆弹。你就是这么疯狂……击杀 45 名神风敢死队。"
     },
     {
       "id": 37,
       "name_en": "Silver Grave Master",
-      "name_zh": "白银坟墓大师",
+      "name_zh": "白銀墳墓大師",
+      "name_zh_cn": "白银坟墓大师",
       "desc_en": "You can always tell the Men from the boyz... Accomplish all levels on any difficulty.",
-      "desc_zh": "你总可以对那些成长起来的人说……完成任意难度的全部关卡。"
+      "desc_zh": "真正的男子漢跟小毛頭高下立判……以任意難度通關所有關卡。",
+      "desc_zh_cn": "真正的男子汉跟小毛头一眼就能分出来……以任意难度通关所有关卡。"
     },
     {
       "id": 38,
       "name_en": "Iron Gunner",
-      "name_zh": "铁炮手",
+      "name_zh": "黑鐵砲手",
+      "name_zh_cn": "黑铁炮手",
       "desc_en": "You love Cannons, more than anything else in your whole life. Build 60 fully upgraded cannons.",
-      "desc_zh": "你的一生喜爱加农炮多过其他任何东西。建设60门全面升级的加农炮。"
+      "desc_zh": "這輩子你最愛的莫過於機關砲，沒有之一。建造 60 座升滿級的機關砲。",
+      "desc_zh_cn": "这辈子你最爱的莫过于机关炮，没有之一。建造 60 座升满级的机关炮。"
     },
     {
       "id": 39,
       "name_en": "Copper Rich Man!",
-      "name_zh": "铜牌富豪",
+      "name_zh": "紅銅大富豪！",
+      "name_zh_cn": "红铜大富豪！",
       "desc_en": "Money, money, money, I got love in my tummy, and I feel like lovin' ...More!! Earn $1,000,000.",
-      "desc_zh": "钱，钱，钱，我发自肺腑的喜爱，而且我觉得我喜爱……更多的钱！！转到$1,000,000。"
+      "desc_zh": "錢、錢、錢，滿肚子都是愛意，而且我還想愛……更多！！賺取 $1,000,000。",
+      "desc_zh_cn": "钱、钱、钱，满肚子都是爱意，而且我还想爱……更多！！赚取 $1,000,000。"
     },
     {
       "id": 40,
       "name_en": "Bronze Greed!!!!",
-      "name_zh": "青铜级贪婪！！！",
+      "name_zh": "青銅貪婪！！！！",
+      "name_zh_cn": "青铜贪婪！！！！",
       "desc_en": "These golden circles bring you the greatest joy in life! Collect 200 money bonuses.",
-      "desc_zh": "这些黄金圈带来人生最大的快乐！收获250金钱奖励。"
+      "desc_zh": "這些金黃色的小圓圈帶給你人生中最大的快樂！收集 200 個金幣獎勵。",
+      "desc_zh_cn": "这些金黄色的小圆圈带给你人生中最大的快乐！收集 200 个金币奖励。"
     },
     {
       "id": 41,
       "name_en": "Stone Zombie Terror!",
-      "name_zh": "石头级僵尸终结者",
+      "name_zh": "岩石殭屍煞星！",
+      "name_zh_cn": "岩石僵尸煞星！",
       "desc_en": "Killing zombies is not only your duty, it's also fun!! Kill 350 Zombies and 350 Hell zombies.",
-      "desc_zh": "杀僵尸不只是你的责任，还很有趣！杀掉350个以及350个地狱僵尸。"
+      "desc_zh": "獵殺殭屍不只是你的職責，還充滿樂趣！！擊殺 350 隻邪惡殭屍與 350 隻地獄殭屍。",
+      "desc_zh_cn": "猎杀僵尸不只是你的职责，还充满乐趣！！击杀 350 只邪恶僵尸与 350 只地狱僵尸。"
     },
     {
       "id": 42,
       "name_en": "Glass Flawless Defense!",
-      "name_zh": "玻璃级完美防御！",
+      "name_zh": "玻璃完美防禦！",
+      "name_zh_cn": "玻璃完美防御！",
       "desc_en": "Perfect Player! Flawless Victories! Thousands of life points!! ...Boring, isn't it? Pass Ancient Ship on Hard with more than 550 life points.",
-      "desc_zh": "完美！没有任何瑕疵的胜利！上千点的生命值！！……有点无聊，是不是？在困难难度里呆着至少550点生命值通过古老的船。"
+      "desc_zh": "完美玩家！無瑕勝利！數千點生命值！！……未免太無聊了吧？在困難難度下帶著超過 550 點生命值通關「古老的船」。",
+      "desc_zh_cn": "完美玩家！无瑕胜利！数千点生命值！！……未免太无聊了吧？在困难难度下带着超过 550 点生命值通关“古老的船”。"
     },
     {
       "id": 43,
       "name_en": "The Greatest Warrior",
-      "name_zh": "最伟大的战士",
+      "name_zh": "最偉大的戰士",
+      "name_zh_cn": "最伟大的战士",
       "desc_en": "While others can barely pass the game on casual, you have beaten all levels on INSANE difficulty!! GRave Defense 2 is waiting for you!!!",
-      "desc_zh": "其他人勉强可以通过游戏的休闲模式，你却已经打通疯狂难度的所有关卡！！丧尸围城 2 正等着你！！！"
+      "desc_zh": "當其他人連休閒難度都打得磕磕絆絆時，你已經在「瘋狂」難度下打通了所有關卡！！《GRave Defense 2》正等著你！！！",
+      "desc_zh_cn": "当其他人连休闲难度都打得磕磕绊绊时，你已经在“疯狂”难度下打通了所有关卡！！《GRave Defense 2》正等着你！！！"
     },
     {
       "id": 44,
       "name_en": "Silver Survivor",
-      "name_zh": "银牌级幸存者",
+      "name_zh": "白銀倖存者",
+      "name_zh_cn": "白银幸存者",
       "desc_en": "You adrenaline junkie! You just can't wait to beat 150 waves in Survival Mode on any level. Yeah, good luck with that...",
-      "desc_zh": "你这个爱刺激的家伙！等不及在生存模式里的任意关卡击退150波攻击。耶，祝你好运……"
+      "desc_zh": "你這個腎上腺素狂熱分子！簡直迫不及待想在任意關卡的生存模式中撐過 150 波攻勢了。嗯，祝你好運……",
+      "desc_zh_cn": "你这个肾上腺素狂热分子！简直迫不及待想在任意关卡的生存模式中撑过 150 波攻势了。嗯，祝你好运……"
     },
     {
       "id": 45,
       "name_en": "Liberator of Clowns",
       "name_zh": "小丑解放者",
+      "name_zh_cn": "小丑解放者",
       "desc_en": "You have always dreamed to become a clown. But Mutant terror and the War had changed your plans - you became a soldier. Your dream transformed to a passion - a passion to liberate amusement parks and circuses. Pass \"ZombiOZ\" level on Hard, 1000 life points should remain.",
-      "desc_zh": "你一直梦想成为一名小丑。但是异形恐怖势力以及战争改变了你的计划 - 你成为了一名战士。你的梦想转化成一种激情 - 游乐园和马戏团的激情。通过“困难难度的”僵尸OZ“，保持生命值不低于1000点。"
+      "desc_zh": "你一直夢想成為一名小丑。但變異體的肆虐與戰爭改變了你的人生計畫——你成了一名軍人。你的夢想也隨之化為一股熱忱：一股解放遊樂園與馬戲團的熱忱。在困難難度下以至少剩餘 1,000 點生命值通關「殭屍 OZ」。",
+      "desc_zh_cn": "你一直梦想成为一名小丑。但变异体的肆虐与战争改变了你的人生计划——你成了一名军人。你的梦想也随之化为一股热忱：一股解放游乐园与马戏团的热忱。在困难难度下以至少剩余 1,000 点生命值通关“僵尸 OZ”。"
     }
   ],
   "outcome": {
     "win_caption_en": "Mission accomplished!",
-    "win_caption_zh": "任务完成！",
-    "lose_caption_en": "",
-    "lose_caption_zh": "",
-    "lose_desc_en": "",
-    "lose_desc_zh": ""
+    "win_caption_zh": "任務完成！",
+    "win_caption_zh_cn": "任务完成！",
+    "lose_caption_en": "Mission Failed!",
+    "lose_caption_zh": "任務失敗！",
+    "lose_caption_zh_cn": "任务失败！",
+    "lose_desc_en": "Your Vault health pool reached 0.",
+    "lose_desc_zh": "基地生命值池已歸零。",
+    "lose_desc_zh_cn": "基地生命值池已归零。"
   },
   "tutorial": {
     "tutorial_bonus": {
       "en": "Tap Coin to pick up Bonus!",
-      "zh": "Tap Coin to pick-up Bonus!"
+      "zh": "點擊金幣即可拾取獎勵！",
+      "zh_cn": "点击金币即可拾取奖励！"
     },
     "tutorial_build_air_tap": {
       "en": "Tap a circle to build\r\nan Air\r\n Tower!",
-      "zh": ""
+      "zh": "點擊圓圈建造\r\n對空\r\n砲塔！",
+      "zh_cn": "点击圆圈建造\r\n对空\r\n炮塔！"
     },
     "tutorial_build_air_tap_rt": {
       "en": "<caption>Tap a circle to build<font colour=50fffb>\r\nan Air</font>\r\n Tower!\r\n</caption>",
-      "zh": ""
+      "zh": "<caption>點擊圓圈建造<font colour=50fffb>\r\n對空</font>\r\n砲塔！\r\n</caption>",
+      "zh_cn": "<caption>点击圆圈建造<font colour=50fffb>\r\n对空</font>\r\n炮塔！\r\n</caption>"
     },
     "tutorial_build_tap": {
       "en": "Tap to place a Tower!",
-      "zh": ""
+      "zh": "點擊即可放置砲塔！",
+      "zh_cn": "点击即可放置炮塔！"
     },
     "tutorial_build_tap_rt": {
       "en": "<caption>Tap a circle to build<font colour=ffac00>\r\na Ground</font>\r\n Tower!\r\n</caption>",
-      "zh": ""
+      "zh": "<caption>點擊圓圈建造<font colour=ffac00>\r\n對地</font>\r\n砲塔！\r\n</caption>",
+      "zh_cn": "<caption>点击圆圈建造<font colour=ffac00>\r\n对地</font>\r\n炮塔！\r\n</caption>"
     },
     "tutorial_completed": {
       "en": "Congratulations!\r\nTutorial completed!\r\n\r\nWould you like to start the Real Battle now??",
-      "zh": ""
+      "zh": "恭喜！\r\n教學已完成！\r\n\r\n準備好立即投入真正的戰鬥了嗎？？",
+      "zh_cn": "恭喜！\r\n教学已完成！\r\n\r\n准备好立即投入真正的战斗了吗？？"
     },
     "tutorial_creep_escaped": {
       "en": "An Enemy has escaped, stealing from you its remaining life points!",
-      "zh": ""
+      "zh": "有敵人逃脫了，並奪走了等同於其剩餘生命值的點數！",
+      "zh_cn": "有敌人逃脱了，并夺走了等同于其剩余生命值的点数！"
     },
     "tutorial_entry": {
       "en": " Enemies\r\nare coming!",
-      "zh": "Enemies will enter here"
+      "zh": "敵人\r\n來襲！",
+      "zh_cn": "敌人\r\n来袭！"
     },
     "tutorial_exit": {
       "en": "Don't let them escape!",
-      "zh": "Don't let enemies escape!"
+      "zh": "別讓牠們逃脫！",
+      "zh_cn": "别让它们逃脱！"
     },
     "tutorial_menu": {
       "en": "Back to Menu",
-      "zh": "Back to Menu"
+      "zh": "返回選單",
+      "zh_cn": "返回菜单"
     },
     "tutorial_menu_question": {
       "en": "\r\nDo you want to\r\nStart the Tutorial?",
-      "zh": "\r\nStart\r\nTutorial?"
+      "zh": "\r\n確定要\r\n開始教學嗎？",
+      "zh_cn": "\r\n确定要\r\n开始教学吗？"
     },
     "tutorial_menu_question_no": {
       "en": "SKIP",
-      "zh": "SKIP"
+      "zh": "略過",
+      "zh_cn": "跳过"
     },
     "tutorial_menu_question_yes": {
       "en": "YES",
-      "zh": "YES"
+      "zh": "是",
+      "zh_cn": "是"
     },
     "tutorial_path_tap": {
       "en": "Tap a monster to see its Path!",
-      "zh": ""
+      "zh": "點擊怪物即可查看其行進路線！",
+      "zh_cn": "点击怪物即可查看其行进路线！"
     },
     "tutorial_scroll_towers": {
       "en": "Scroll the list to see more Towers!",
-      "zh": "Scroll list to see more Towers!"
+      "zh": "滑動清單查看更多砲塔！",
+      "zh_cn": "滑动列表查看更多炮塔！"
     },
     "tutorial_sell": {
       "en": " Sell\r\nTower",
-      "zh": "Sell Tower"
+      "zh": "出售\r\n砲塔",
+      "zh_cn": "出售\r\n炮塔"
     },
     "tutorial_speed": {
       "en": "Switch 2x Speed",
-      "zh": "Switch 2x speed"
+      "zh": "切換 2 倍速",
+      "zh_cn": "切换 2 倍速"
     },
     "tutorial_type_air": {
       "en": "Hits\r\nAir\r\n targets",
-      "zh": ""
+      "zh": "可攻擊\r\n空中\r\n目標",
+      "zh_cn": "可攻击\r\n空中\r\n目标"
     },
     "tutorial_type_air_rt": {
       "en": "<caption>\r\nHits<font colour=50fffb>\r\nAir</font>\r\n targets\r\n</caption>",
-      "zh": ""
+      "zh": "<caption>\r\n可攻擊<font colour=50fffb>\r\n空中</font>\r\n目標\r\n</caption>",
+      "zh_cn": "<caption>\r\n可攻击<font colour=50fffb>\r\n空中</font>\r\n目标\r\n</caption>"
     },
     "tutorial_type_ground": {
       "en": "Hits\r\nGround\r\n targets",
-      "zh": ""
+      "zh": "可攻擊\r\n地面\r\n目標",
+      "zh_cn": "可攻击\r\n地面\r\n目标"
     },
     "tutorial_type_ground_rt": {
       "en": "<caption>\r\nHits<font colour=ffac00>\r\nGround</font>\r\n targets\r\n</caption>",
-      "zh": ""
+      "zh": "<caption>\r\n可攻擊<font colour=ffac00>\r\n地面</font>\r\n目標\r\n</caption>",
+      "zh_cn": "<caption>\r\n可攻击<font colour=ffac00>\r\n地面</font>\r\n目标\r\n</caption>"
     },
     "tutorial_type_mixed": {
       "en": "Hits\r\nAll\r\ntargets",
-      "zh": ""
+      "zh": "可攻擊\r\n所有\r\n目標",
+      "zh_cn": "可攻击\r\n所有\r\n目标"
     },
     "tutorial_upgrade": {
       "en": " Upgrade\r\nTower",
-      "zh": "Upgrade Tower"
+      "zh": "升級\r\n砲塔",
+      "zh_cn": "升级\r\n炮塔"
     },
     "tutorial_upgrade_tap": {
       "en": "Tap to Upgrade or Sell your Tower!",
-      "zh": ""
+      "zh": "點擊即可升級或出售砲塔！",
+      "zh_cn": "点击即可升级或出售炮塔！"
     },
     "tutorial_zoom": {
       "en": "Zoom in/out using two fingers",
-      "zh": ""
+      "zh": "雙指捏合即可縮放畫面",
+      "zh_cn": "双指捏合即可缩放画面"
     }
   }
 }
