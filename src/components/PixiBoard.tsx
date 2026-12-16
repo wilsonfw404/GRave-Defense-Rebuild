@@ -501,7 +501,10 @@ export function PixiBoard({
 
         // 1. 優先判定是否點擊到戰場掉落物（bonus_rules）
         for (const drop of store.engineState.drops) {
-          if (Math.hypot(lx - drop.x, ly - drop.y) <= dropRadius) {
+          if (
+            drop.expiresAtMs > store.engineState.elapsedMs &&
+            Math.hypot(lx - drop.x, ly - drop.y) <= dropRadius
+          ) {
             lastEmptyTap = null;
             store.collectDropAction(drop.uid);
             return;
@@ -673,7 +676,9 @@ export function PixiBoard({
         const [lx, ly] = toLogical(e.clientX, e.clientY);
 
         const overDrop = store.engineState.drops.some(
-          (d) => Math.hypot(lx - d.x, ly - d.y) <= 20,
+          (d) =>
+            d.expiresAtMs > store.engineState!.elapsedMs &&
+            Math.hypot(lx - d.x, ly - d.y) <= 20,
         );
         const slotIdx = overDrop ? null : findNearestSlot(lx, ly, currentMap.tower_slots, 18);
         const overFlag =

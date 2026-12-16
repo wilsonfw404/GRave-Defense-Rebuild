@@ -1784,6 +1784,9 @@ export class BattlefieldRenderer {
     // 5. 可點擊戰場掉落物
     let dIdx = 0;
     for (const drop of state.drops) {
+      const remMs = drop.expiresAtMs - state.elapsedMs;
+      if (remMs <= 0) continue;
+
       const tex = this.getTexture(this.manifest?.bonuses[String(drop.bonusId)]);
       let sp = this.dropSpritePool[dIdx];
       if (!sp) {
@@ -1793,7 +1796,6 @@ export class BattlefieldRenderer {
         this.dropLayer.addChild(sp);
       }
       const bobY = Math.sin(state.elapsedMs / 160 + drop.uid) * 2.5;
-      const remMs = drop.expiresAtMs - state.elapsedMs;
       const blink = remMs < 1200 ? (Math.floor(remMs / 140) % 2 === 0 ? 0.95 : 0.4) : 1;
 
       g.circle(drop.x, drop.y + bobY, 13).fill({ color: 0xfacc15, alpha: 0.16 * blink });

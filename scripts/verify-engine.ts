@@ -595,3 +595,41 @@ function runMs(state: ReturnType<typeof createMatchState>, durationMs: number): 
   assert(w3Worm?.count === 3, `Map 6 Wave 3 static preview should have 3 Creepy worms, got ${w3Worm?.count}`);
   console.log('[PASS] Map 6 wave back-reference resolution (no Gargoyle in Wave 3/9, matches C++ Wave::Update)');
 }
+
+// 14. 驗證 nextWaveTimeMs 始終指向「尚未開始的下一波」而非目前波次內部的下一隻怪物（避免倒數按鈕反覆閃爍）
+{
+  const sWave = createMatchState(catalog, { mapId: 0, difficultyIndex: 1, seed: 77 });
+  const w1Start = map0.waves[0].wave_delay_ms;
+  const w2Start = map0.waves[1].wave_delay_ms;
+  assert(sWave.nextWaveTimeMs === w1Start, `Expected initial nextWaveTimeMs ${w1Start}, got ${sWave.nextWaveTimeMs}`);
+
+  // 推進至 Wave 1 開始出第一隻怪後，nextWaveTimeMs 應立即切換為 Wave 2 起始時間（而非 Wave 1 第 2 隻怪）
+  runMs(sWave, w1Start + 50);
+  assert(sWave.currentWave === 1, `Expected currentWave 1, got ${sWave.currentWave}`);
+  assert(
+    sWave.nextWaveTimeMs === w2Start,
+    `Expected nextWaveTimeMs to advance to Wave 2 (${w2Start}), got ${sWave.nextWaveTimeMs}`,
+  );
+  console.log('[PASS] Wave countdown targets next unstarted wave without intra-wave creep flicker');
+}
+
+// 15. 驗證戰場掉落物過期後會於模擬步進自動清除，不會殘留於畫面上閃爍
+{
+  const sDrop = createMatchState(catalog, { mapId: 0, difficultyIndex: 1, seed: 99 });
+  sDrop.drops.push({
+    uid: 99001,
+    bonusId: 3,
+    x: 160,
+    y: 160,
+    expiresAtMs: 500,
+    value: 450,
+    valueRange: 75,
+    valueTimeMs: 0,
+    actionTimeMs: 0,
+  });
+  runMs(sDrop, 400);
+  assert(sDrop.drops.length === 1, `Expected drop to remain before expiry, got ${sDrop.drops.length}`);
+  runMs(sDrop, 200);
+  assert(sDrop.drops.length === 0, `Expected expired drop to be removed, remaining=${sDrop.drops.length}`);
+  console.log('[PASS] Expired map drops are automatically removed from battlefield state');
+}

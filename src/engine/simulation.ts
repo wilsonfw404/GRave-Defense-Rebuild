@@ -172,10 +172,7 @@ function appendWavesToQueue(
 }
 
 function getNextPendingWaveTime(queue: ScheduledSpawn[]): number | null {
-  for (const item of queue) {
-    if (!item.spawned) return item.spawnTimeMs;
-  }
-  return null;
+  return getNextUnstartedWaveInfo(queue)?.spawnTimeMs ?? null;
 }
 
 function getNextUnstartedWaveInfo(
@@ -555,12 +552,13 @@ function tryDropBonus(state: GameState, map: MapTemplate, creep: CreepInstance):
     resolvedBonusId = giftRoll.value;
   }
 
+  const baseLifetimeMs = chosen.time_ms > 0 ? chosen.time_ms : 4500;
   const drop: MapDropInstance = {
     uid: allocUid(state),
     bonusId: resolvedBonusId,
     x: creep.x,
     y: creep.y,
-    expiresAtMs: state.elapsedMs + (chosen.time_ms > 0 ? chosen.time_ms : 4500),
+    expiresAtMs: state.elapsedMs + baseLifetimeMs + 3000,
     value: chosen.value,
     valueRange: chosen.value_range,
     valueTimeMs: chosen.value_time_ms,
@@ -884,9 +882,10 @@ function stepSingleTick(
 ): void {
   state.elapsedMs += dtMs;
 
-  // 1. 清理過期場地特效、路徑脈衝指示與凍結領域
+  // 1. 清理過期場地特效、路徑脈衝指示、凍結領域與戰場掉落物
   state.freezeFields = state.freezeFields.filter((f) => f.expiresAtMs > state.elapsedMs);
   state.pathHints = state.pathHints.filter((h) => state.elapsedMs - h.startedAtMs < h.durationMs);
+  state.drops = state.drops.filter((d) => d.expiresAtMs > state.elapsedMs);
   for (let i = state.fxEvents.length - 1; i >= 0; i--) {
     state.fxEvents[i].ttlMs -= dtMs;
     if (state.fxEvents[i].ttlMs <= 0) {

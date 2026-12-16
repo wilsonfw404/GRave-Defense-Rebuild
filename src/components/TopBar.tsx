@@ -214,7 +214,7 @@ export function TopBar({
               )}
             </button>
           )}
-          {nextWaveEtaMs !== null && nextWaveEtaMs > 100 && hud.phase === 'playing' && (
+          {nextWaveEtaMs !== null && nextWaveEtaMs > 0 && hud.phase === 'playing' && (
             <button
               type="button"
               className="btn-inline-wave"
@@ -225,7 +225,8 @@ export function TopBar({
                   : 'Call next wave early (hotkey N; hover to preview path)'
               }
             >
-              {isZh ? `下一波 ${formatSec(nextWaveEtaMs)}` : `Next ${formatSec(nextWaveEtaMs)}`}
+              <span>{isZh ? '下一波' : 'Next'}</span>
+              <span className="inline-wave-time">{formatSec(nextWaveEtaMs)}</span>
             </button>
           )}
         </div>

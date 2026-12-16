@@ -286,5 +286,13 @@ export function localizeEngineMessage(message: string, lang: Language): string {
   if (message.includes('遊戲已結束')) return 'Match has already ended';
   if (message.includes('請先選擇一座砲塔')) return 'Select a tower first';
   if (message.includes('引擎尚未就緒')) return 'Engine is not ready yet';
+  if (message.includes('道具已消失')) return 'Drop has disappeared';
+  if (message.includes('道具已過期')) return 'Drop has expired';
+  const freeUpgradeMatch = message.match(/免費升級\s*×(\d+)/);
+  if (freeUpgradeMatch) return `Free Upgrade ×${freeUpgradeMatch[1]}`;
+  if (message.includes('範圍內無可升級塔')) return 'No upgradeable towers in range';
+  if (message.includes('炸藥引爆')) return 'Dynamite detonated!';
+  const slowMatch = message.match(/全場緩速\s*(\d+)%/);
+  if (slowMatch) return `Freeze field (${slowMatch[1]}% slow)`;
   return message;
 }

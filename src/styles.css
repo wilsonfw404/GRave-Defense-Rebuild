@@ -198,6 +198,10 @@ body,
 }
 
 .btn-inline-wave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28em;
   margin-inline-start: 0.25rem;
   padding: 0.18rem 0.5rem;
   border-radius: 0.45rem;
@@ -206,7 +210,16 @@ body,
   color: #fde047;
   font-size: 0.76rem;
   font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
+}
+
+.inline-wave-time {
+  display: inline-block;
+  min-inline-size: 3.6ch;
+  text-align: end;
 }
 
 .btn-inline-wave:hover {
