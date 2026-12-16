@@ -1,10 +1,14 @@
 import {
   AlertTriangle,
   ArrowUpCircle,
+  BookMarked,
+  ChevronDown,
   Crosshair,
   DollarSign,
   Eye,
   Flame,
+  Info,
+  Keyboard,
   ListOrdered,
   ShieldAlert,
   Sparkles,
@@ -12,7 +16,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   distanceSq,
   getAvailableTowerIdsForMap,
@@ -47,12 +51,51 @@ function getTargetShapeSymbol(targeting: string): string {
   return '■';
 }
 
+type BuildTowerFilter = 'all' | 'ground' | 'air' | 'support';
+
+function isSupportTowerClass(towerClass: string): boolean {
+  return (
+    towerClass === 'PowerTower' ||
+    towerClass === 'MoneyTower' ||
+    towerClass === 'Net' ||
+    towerClass === 'Slow' ||
+    towerClass === 'RangeSlow'
+  );
+}
+
+function getToastTone(message: string): 'info' | 'success' | 'error' {
+  if (
+    message.includes('自動暫停') ||
+    message.includes('自动暂停') ||
+    message.includes('Auto-paused') ||
+    message.includes('目前沒有可立即升級') ||
+    message.includes('当前没有可立即升级') ||
+    message.includes('No towers are currently upgradeable')
+  ) {
+    return 'info';
+  }
+  if (
+    message.includes('拾取') ||
+    message.includes('獲得') ||
+    message.includes('获得') ||
+    message.includes('Collected') ||
+    message.includes('+')
+  ) {
+    return 'success';
+  }
+  return 'error';
+}
+
 export function InspectorPanel({
   isFullscreen = false,
+  upgradeableCount = 0,
+  onCycleUpgradeableTower,
   onRequestSellTower,
   onOpenWaves,
 }: {
   isFullscreen?: boolean;
+  upgradeableCount?: number;
+  onCycleUpgradeableTower?: () => void;
   onRequestSellTower?: () => void;
   onOpenWaves?: () => void;
 }) {
@@ -63,6 +106,7 @@ export function InspectorPanel({
   const engineState = useGameStore((s) => s.engineState);
   const hud = useGameStore((s) => s.hud);
   const lastToast = useGameStore((s) => s.lastToast);
+  const clearToast = useGameStore((s) => s.clearToast);
   const previewBuildTowerId = useGameStore((s) => s.previewBuildTowerId);
   const previewWaveHover = useGameStore((s) => s.previewWaveHover);
   const previewWavePinned = useGameStore((s) => s.previewWavePinned);
@@ -75,6 +119,11 @@ export function InspectorPanel({
   const togglePreviewWavePinned = useGameStore((s) => s.togglePreviewWavePinned);
   const { isCompactViewport, isLandscapeCompact } = useViewportMode();
   const lastPointerTypeRef = useRef<string>('mouse');
+  const [buildFilter, setBuildFilter] = useState<BuildTowerFilter>('all');
+
+  useEffect(() => {
+    setBuildFilter('all');
+  }, [hud?.mapId, hud?.sandboxUnlockAllTowers]);
 
   if (!catalog || !hud) return null;
 
@@ -230,76 +279,312 @@ export function InspectorPanel({
     .filter(Boolean)
     .join(' ');
 
+  const localizedToast = lastToast ? localizeEngineMessage(lastToast, lang) : null;
+  const toastTone = localizedToast ? getToastTone(localizedToast) : 'error';
+
+  const showBuildFilters = availableTowerIds.length > 4;
+  const buildTowerEntries = availableTowerIds
+    .map((tid, idx) => ({ tid, idx, tpl: catalog.towersById.get(tid) }))
+    .filter((entry): entry is { tid: number; idx: number; tpl: NonNullable<typeof entry.tpl> } =>
+      Boolean(entry.tpl),
+    );
+
+  const filterCounts = showBuildFilters
+    ? {
+        all: buildTowerEntries.length,
+        ground: buildTowerEntries.filter(
+          (e) => e.tpl.targeting === 'ground' || e.tpl.targeting === 'ground_and_air',
+        ).length,
+        air: buildTowerEntries.filter(
+          (e) => e.tpl.targeting === 'air' || e.tpl.targeting === 'ground_and_air',
+        ).length,
+        support: buildTowerEntries.filter((e) => isSupportTowerClass(e.tpl.tower_class)).length,
+      }
+    : null;
+
+  const visibleBuildEntries = showBuildFilters
+    ? buildTowerEntries.filter(({ tpl }) => {
+        if (buildFilter === 'ground') {
+          return tpl.targeting === 'ground' || tpl.targeting === 'ground_and_air';
+        }
+        if (buildFilter === 'air') {
+          return tpl.targeting === 'air' || tpl.targeting === 'ground_and_air';
+        }
+        if (buildFilter === 'support') {
+          return isSupportTowerClass(tpl.tower_class);
+        }
+        return true;
+      })
+    : buildTowerEntries;
+
+  const wavePreviewSection =
+    waveEnemyEntries.length > 0 && (!isOverlayMode || (!hasSelection && !isLandscapeCompact)) ? (
+      <section
+        className={`panel-card wave-preview-card ${isOverlayMode ? 'is-slim-wave-bar' : ''} ${isWavePreviewActive ? 'is-previewing' : ''}`}
+        onMouseEnter={() => setPreviewWaveHover(true)}
+        onMouseLeave={() => setPreviewWaveHover(false)}
+        onClick={() => togglePreviewWavePinned()}
+      >
+        <div className="wave-preview-head">
+          <h3 className="panel-subtitle">
+            {hud.currentWave >= hud.totalWaves
+              ? pickLang(
+                  lang,
+                  `最終波次（W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves}）`,
+                  `最终波次（W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves}）`,
+                  `Final Wave (W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves})`,
+                )
+              : pickLang(
+                  lang,
+                  `下一波：W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
+                  `下一波：W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
+                  `Next: W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
+                )}
+          </h3>
+          <div className="wave-preview-actions">
+            {onOpenWaves && (
+              <button
+                type="button"
+                className="wave-preview-toggle"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpenWaves();
+                }}
+                title={pickLang(
+                  lang,
+                  '展開檢視本關卡所有波次與怪物明細',
+                  '展开查看本关卡所有波次与怪物明细',
+                  'View all waves and enemy breakdown for this map',
+                )}
+              >
+                <ListOrdered size={13} aria-hidden="true" />
+                <span>{pickLang(lang, '全波次', '全波次', 'All Waves')}</span>
+              </button>
+            )}
+            <button
+              type="button"
+              className={`wave-preview-toggle ${previewWavePinned ? 'is-pinned' : ''}`}
+              aria-pressed={previewWavePinned}
+              onClick={(e) => {
+                e.stopPropagation();
+                togglePreviewWavePinned();
+              }}
+              title={pickLang(
+                lang,
+                '點擊切換鎖定預覽下一波進攻路徑與出怪口',
+                '点击切换锁定预览下一波进攻路径与出怪口',
+                'Click to toggle pinned next wave path preview',
+              )}
+            >
+              <Eye size={13} aria-hidden="true" />
+              <span>
+                {previewWavePinned
+                  ? pickLang(lang, '已鎖定路徑', '已锁定路径', 'Path Pinned')
+                  : wavePathCount > 1
+                    ? pickLang(lang, `${wavePathCount} 條路徑`, `${wavePathCount} 条路径`, `${wavePathCount} Paths`)
+                    : pickLang(lang, '預覽路徑', '预览路径', 'Preview Path')}
+              </span>
+            </button>
+          </div>
+        </div>
+
+        {waveThreatBadges.length > 0 && (
+          <div
+            className="wave-threat-summary"
+            aria-label={pickLang(lang, '下一波威脅警示', '下一波威胁警示', 'Upcoming wave threat alerts')}
+          >
+            <AlertTriangle size={13} className="threat-summary-icon" aria-hidden="true" />
+            {waveThreatBadges.map((badge) => (
+              <span
+                key={badge.id}
+                className={`threat-badge threat-${badge.tone}`}
+                title={badge.description}
+              >
+                <span aria-hidden="true">{badge.symbol}</span>{' '}
+                {isOverlayMode ? badge.shortLabel : badge.label}
+              </span>
+            ))}
+          </div>
+        )}
+
+        <div className="wave-enemy-list">
+          {waveEnemyEntries.map(({ enemyId: eid, count }) => {
+            const enemy = catalog.enemiesById.get(eid);
+            if (!enemy) return null;
+            const spriteUrl = spriteManifest?.mutants[String(eid)]?.[0];
+            const enemyBadges = getEnemyThreatBadges(enemy, lang);
+            const enemyName = getEnemyDisplayName(enemy, lang);
+            return (
+              <div key={eid} className="wave-enemy-chip">
+                {spriteUrl ? (
+                  <img src={spriteUrl} alt={enemyName} className="mini-mutant-icon" />
+                ) : (
+                  <span
+                    className={`layer-shape layer-${enemy.layer}`}
+                    aria-label={enemy.layer === 'air' ? 'Air' : 'Ground'}
+                  >
+                    {enemy.layer === 'air' ? '▲' : '■'}
+                  </span>
+                )}
+                <div className="wave-enemy-main">
+                  <span className="enemy-name">{enemyName}</span>
+                  {!isOverlayMode && enemyBadges.length > 0 && (
+                    <div className="enemy-threat-row">
+                      {enemyBadges.map((badge) => (
+                        <span
+                          key={badge.id}
+                          className={`threat-badge threat-${badge.tone}`}
+                          title={badge.description}
+                        >
+                          <span aria-hidden="true">{badge.symbol}</span> {badge.label}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <span className="enemy-count">×{count}</span>
+                <span className="enemy-hp">HP {enemy.hp}</span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+    ) : null;
+
   return (
     <aside
       className={panelClasses}
       aria-label={pickLang(lang, '戰場操作與資訊面板', '战场操作与信息面板', 'Battlefield controls and info panel')}
     >
-      {lastToast && (
-        <div className="toast-banner" role="status">
-          <ShieldAlert size={15} aria-hidden="true" />
-          <span>{localizeEngineMessage(lastToast, lang)}</span>
+      {localizedToast && (
+        <div
+          className={`toast-banner ${toastTone === 'info' ? 'is-info' : toastTone === 'success' ? 'is-success' : ''}`}
+          role="status"
+        >
+          {toastTone === 'info' ? (
+            <Info size={15} aria-hidden="true" />
+          ) : (
+            <ShieldAlert size={15} aria-hidden="true" />
+          )}
+          <span>{localizedToast}</span>
+          <button
+            type="button"
+            className="toast-dismiss-btn"
+            onClick={clearToast}
+            aria-label={pickLang(lang, '關閉提示', '关闭提示', 'Dismiss notice')}
+          >
+            <X size={13} aria-hidden="true" />
+          </button>
         </div>
       )}
 
       {!hasSelection && !isOverlayMode && (
         <>
-          <section className="panel-card guide-card">
-            <h2 className="panel-title">{pickLang(lang, '操作導引', '操作导引', 'Controls Guide')}</h2>
-            <p className="panel-desc">
-              {lang === 'zh-TW' ? (
-                <>
-                  點擊戰場上的 <strong>32×32</strong> 建築基座即可建塔；怪物掉落的黃金／炸藥／冷凍方塊等道具請
-                  <strong>直接點擊拾取</strong>！
-                </>
-              ) : lang === 'zh-CN' ? (
-                <>
-                  点击战场上的 <strong>32×32</strong> 建筑基座即可建塔；怪物掉落的黄金／炸药／冷冻方块等道具请
-                  <strong>直接点击拾取</strong>！
-                </>
-              ) : (
-                <>
-                  Click any <strong>32×32</strong> build slot to deploy a tower. Click dropped Gold,
-                  Dynamite, or Freezing Cubes on the map to <strong>collect them directly</strong>!
-                </>
-              )}
-            </p>
-            <div className="shortcut-grid">
-              <div>
-                <kbd>1</kbd>–<kbd>9</kbd> {pickLang(lang, '快速建塔', '快速建塔', 'Quick build')}
+          {upgradeableCount > 0 && onCycleUpgradeableTower && hud.phase === 'playing' && (
+            <button
+              type="button"
+              className="upgrade-radar-card"
+              onClick={onCycleUpgradeableTower}
+            >
+              <div className="upgrade-radar-main">
+                <span className="upgrade-radar-icon" aria-hidden="true">
+                  <ArrowUpCircle size={17} />
+                </span>
+                <div>
+                  <div className="upgrade-radar-title">
+                    {pickLang(
+                      lang,
+                      `${upgradeableCount} 座砲塔可立即升級`,
+                      `${upgradeableCount} 座炮塔可立即升级`,
+                      `${upgradeableCount} Tower${upgradeableCount > 1 ? 's' : ''} Ready to Upgrade`,
+                    )}
+                  </div>
+                  <div className="upgrade-radar-sub">
+                    {pickLang(
+                      lang,
+                      '點擊快速選取，或按 Tab 鍵依序巡檢',
+                      '点击快速选取，或按 Tab 键依次巡检',
+                      'Click to focus, or press Tab to cycle',
+                    )}
+                  </div>
+                </div>
               </div>
-              <div>
-                <kbd>Tab</kbd> {pickLang(lang, '輪選可升級塔', '轮选可升级塔', 'Cycle upgradeable')}
-              </div>
-              <div>
-                <kbd>U</kbd> {pickLang(lang, '升級砲塔', '升级炮塔', 'Upgrade tower')}
-              </div>
-              <div>
-                <kbd>S</kbd> {pickLang(lang, '出售砲塔', '出售炮塔', 'Sell tower')}
-              </div>
-              <div>
-                <kbd>N</kbd> {pickLang(lang, '提前下一波', '提前下一波', 'Next wave')}
-              </div>
-              <div>
-                <kbd>+</kbd>/<kbd>-</kbd> {pickLang(lang, '縮放與平移', '缩放与平移', 'Zoom & WASD pan')}
-              </div>
-              <div>
-                <kbd>F</kbd> {pickLang(lang, '切換全螢幕', '切换全屏', 'Fullscreen')}
-              </div>
-              <div>
-                <kbd>M</kbd> {pickLang(lang, '暫停選單', '暂停菜单', 'Pause menu')}
-              </div>
-            </div>
-          </section>
+              <kbd>Tab</kbd>
+            </button>
+          )}
+
+          {wavePreviewSection}
 
           {missionDesc && (
-            <section className="panel-card story-card">
-              <h3 className="panel-subtitle">
-                {pickLang(lang, '戰場劇情簡報', '战场剧情简报', 'Mission Briefing')}
-              </h3>
-              <p className="story-prose story-prose-compact">{missionDesc}</p>
-            </section>
+            <details className="inspector-accordion" open>
+              <summary className="inspector-accordion-summary">
+                <span className="inspector-accordion-title">
+                  <BookMarked size={14} aria-hidden="true" />
+                  {pickLang(lang, '戰場劇情簡報', '战场剧情简报', 'Mission Briefing')}
+                </span>
+                <ChevronDown size={15} className="inspector-accordion-chevron" aria-hidden="true" />
+              </summary>
+              <div className="inspector-accordion-body">
+                <p className="story-prose story-prose-compact">{missionDesc}</p>
+              </div>
+            </details>
           )}
+
+          <details className="inspector-accordion">
+            <summary className="inspector-accordion-summary">
+              <span className="inspector-accordion-title">
+                <Keyboard size={14} aria-hidden="true" />
+                {pickLang(lang, '操作導引與快捷鍵', '操作导引与快捷键', 'Controls & Hotkeys')}
+              </span>
+              <ChevronDown size={15} className="inspector-accordion-chevron" aria-hidden="true" />
+            </summary>
+            <div className="inspector-accordion-body">
+              <p className="panel-desc">
+                {lang === 'zh-TW' ? (
+                  <>
+                    點擊戰場上的 <strong>32×32</strong> 建築基座即可建塔；怪物掉落的黃金／炸藥／冷凍方塊等道具請
+                    <strong>直接點擊拾取</strong>！
+                  </>
+                ) : lang === 'zh-CN' ? (
+                  <>
+                    点击战场上的 <strong>32×32</strong> 建筑基座即可建塔；怪物掉落的黄金／炸药／冷冻方块等道具请
+                    <strong>直接点击拾取</strong>！
+                  </>
+                ) : (
+                  <>
+                    Click any <strong>32×32</strong> build slot to deploy a tower. Click dropped Gold,
+                    Dynamite, or Freezing Cubes on the map to <strong>collect them directly</strong>!
+                  </>
+                )}
+              </p>
+              <div className="shortcut-grid">
+                <div>
+                  <kbd>1</kbd>–<kbd>9</kbd> {pickLang(lang, '快速建塔', '快速建塔', 'Quick build')}
+                </div>
+                <div>
+                  <kbd>Tab</kbd> {pickLang(lang, '輪選可升級塔', '轮选可升级塔', 'Cycle upgradeable')}
+                </div>
+                <div>
+                  <kbd>U</kbd> {pickLang(lang, '升級砲塔', '升级炮塔', 'Upgrade tower')}
+                </div>
+                <div>
+                  <kbd>S</kbd> {pickLang(lang, '出售砲塔', '出售炮塔', 'Sell tower')}
+                </div>
+                <div>
+                  <kbd>N</kbd> {pickLang(lang, '提前下一波', '提前下一波', 'Next wave')}
+                </div>
+                <div>
+                  <kbd>+</kbd>/<kbd>-</kbd> {pickLang(lang, '縮放與平移', '缩放与平移', 'Zoom & WASD pan')}
+                </div>
+                <div>
+                  <kbd>F</kbd> {pickLang(lang, '切換全螢幕', '切换全屏', 'Fullscreen')}
+                </div>
+                <div>
+                  <kbd>M</kbd> {pickLang(lang, '暫停選單', '暂停菜单', 'Pause menu')}
+                </div>
+              </div>
+            </div>
+          </details>
         </>
       )}
 
@@ -345,15 +630,58 @@ export function InspectorPanel({
             </div>
           )}
 
+          {showBuildFilters && filterCounts && (
+            <div
+              className="tower-filter-strip"
+              role="group"
+              aria-label={pickLang(lang, '依目標類型篩選砲塔', '按目标类型筛选炮塔', 'Filter towers by role')}
+            >
+              {(
+                [
+                  {
+                    id: 'all' as const,
+                    label: pickLang(lang, '全部', '全部', 'All'),
+                    count: filterCounts.all,
+                  },
+                  {
+                    id: 'ground' as const,
+                    label: pickLang(lang, '■ 對地', '■ 对地', '■ Ground'),
+                    count: filterCounts.ground,
+                  },
+                  {
+                    id: 'air' as const,
+                    label: pickLang(lang, '▲ 對空', '▲ 对空', '▲ Air'),
+                    count: filterCounts.air,
+                  },
+                  {
+                    id: 'support' as const,
+                    label: pickLang(lang, '✦ 輔助', '✦ 辅助', '✦ Support'),
+                    count: filterCounts.support,
+                  },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  className={`tower-filter-pill ${buildFilter === tab.id ? 'is-active' : ''}`}
+                  aria-pressed={buildFilter === tab.id}
+                  onClick={() => setBuildFilter(tab.id)}
+                >
+                  <span>{tab.label}</span>
+                  <span className="tower-filter-count">{tab.count}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
           <div
             className={`tower-build-list ${availableTowerIds.length > 4 || isOverlayMode ? 'is-compact-grid' : ''}`}
             onMouseLeave={() => setPreviewBuildTowerId(null)}
           >
-            {availableTowerIds.map((tid, idx) => {
-              const tpl = catalog.towersById.get(tid);
-              if (!tpl) return null;
+            {visibleBuildEntries.map(({ tid, idx, tpl }) => {
               const lv1 = tpl.levels[0];
               const affordable = hud.cash >= lv1.cost;
+              const shortfall = Math.max(0, lv1.cost - hud.cash);
               const dps = getTowerDps(lv1);
               const iconUrl = spriteManifest?.towers[String(tid)]?.icons[0];
               const isCompact = availableTowerIds.length > 4 || isOverlayMode;
@@ -403,6 +731,9 @@ export function InspectorPanel({
                       {isTouchPreviewConfirm
                         ? pickLang(lang, `建造 $${lv1.cost}`, `建造 $${lv1.cost}`, `Build $${lv1.cost}`)
                         : `$${lv1.cost}`}
+                      {!affordable && shortfall > 0 && !isCompact && (
+                        <span className="card-shortfall">(-${shortfall})</span>
+                      )}
                     </span>
                   </div>
                   {isCompact && (
@@ -480,6 +811,33 @@ export function InspectorPanel({
                   <X size={15} aria-hidden="true" />
                 </button>
               )}
+            </div>
+          </div>
+
+          <div
+            className="level-meter-row"
+            aria-label={pickLang(
+              lang,
+              `砲塔等級 ${selectedDetails.tower.levelIndex + 1} / 5`,
+              `炮塔等级 ${selectedDetails.tower.levelIndex + 1} / 5`,
+              `Tower Level ${selectedDetails.tower.levelIndex + 1} of 5`,
+            )}
+          >
+            <div className="level-pips" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((pipIdx) => {
+                const isFilled = pipIdx <= selectedDetails.tower.levelIndex;
+                const isNextReady =
+                  pipIdx === selectedDetails.tower.levelIndex + 1 &&
+                  selectedDetails.upgradeCost !== null &&
+                  hud.cash >= selectedDetails.upgradeCost &&
+                  selectedDetails.tower.buildState === 'active';
+                return (
+                  <span
+                    key={pipIdx}
+                    className={`level-pip ${isFilled ? 'is-filled' : isNextReady ? 'is-next-target' : ''}`}
+                  />
+                );
+              })}
             </div>
           </div>
 
@@ -644,26 +1002,36 @@ export function InspectorPanel({
 
           <div className="tower-action-row">
             {selectedDetails.upgradeCost !== null ? (
-              <button
-                type="button"
-                className="btn-primary"
-                disabled={
-                  selectedDetails.tower.buildState !== 'active' ||
-                  hud.cash < selectedDetails.upgradeCost ||
-                  hud.phase !== 'playing'
-                }
-                onClick={() => handleUpgradeTower()}
-              >
-                <ArrowUpCircle size={16} aria-hidden="true" />
-                <span>
-                  {pickLang(
-                    lang,
-                    `升級 Lv.${selectedDetails.tower.levelIndex + 2}（$${selectedDetails.upgradeCost}）`,
-                    `升级 Lv.${selectedDetails.tower.levelIndex + 2}（$${selectedDetails.upgradeCost}）`,
-                    `Upgrade Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`,
-                  )}
-                </span>
-              </button>
+              (() => {
+                const shortfall = Math.max(0, selectedDetails.upgradeCost - hud.cash);
+                return (
+                  <button
+                    type="button"
+                    className="btn-primary"
+                    disabled={
+                      selectedDetails.tower.buildState !== 'active' ||
+                      hud.cash < selectedDetails.upgradeCost ||
+                      hud.phase !== 'playing'
+                    }
+                    onClick={() => handleUpgradeTower()}
+                  >
+                    <ArrowUpCircle size={16} aria-hidden="true" />
+                    <span>
+                      {pickLang(
+                        lang,
+                        `升級 Lv.${selectedDetails.tower.levelIndex + 2}（$${selectedDetails.upgradeCost}）`,
+                        `升级 Lv.${selectedDetails.tower.levelIndex + 2}（$${selectedDetails.upgradeCost}）`,
+                        `Upgrade Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`,
+                      )}
+                    </span>
+                    {shortfall > 0 && (
+                      <span className="upgrade-shortfall-tag">
+                        {pickLang(lang, `差 $${shortfall}`, `差 $${shortfall}`, `-$${shortfall}`)}
+                      </span>
+                    )}
+                  </button>
+                );
+              })()
             ) : (
               <div className="max-level-badge">
                 {pickLang(lang, '已達最高等級 Lv.5', '已达最高等级 Lv.5', 'Max Level (Lv.5)')}
@@ -690,138 +1058,7 @@ export function InspectorPanel({
         </section>
       )}
 
-      {waveEnemyEntries.length > 0 && (!isOverlayMode || (!hasSelection && !isLandscapeCompact)) && (
-        <section
-          className={`panel-card wave-preview-card ${isOverlayMode ? 'is-slim-wave-bar' : ''} ${isWavePreviewActive ? 'is-previewing' : ''}`}
-          onMouseEnter={() => setPreviewWaveHover(true)}
-          onMouseLeave={() => setPreviewWaveHover(false)}
-          onClick={() => togglePreviewWavePinned()}
-        >
-          <div className="wave-preview-head">
-            <h3 className="panel-subtitle">
-              {hud.currentWave >= hud.totalWaves
-                ? pickLang(
-                    lang,
-                    `最終波次（W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves}）`,
-                    `最终波次（W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves}）`,
-                    `Final Wave (W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves})`,
-                  )
-                : pickLang(
-                    lang,
-                    `下一波：W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
-                    `下一波：W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
-                    `Next: W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
-                  )}
-            </h3>
-            <div className="wave-preview-actions">
-              {onOpenWaves && (
-                <button
-                  type="button"
-                  className="wave-preview-toggle"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onOpenWaves();
-                  }}
-                  title={pickLang(
-                    lang,
-                    '展開檢視本關卡所有波次與怪物明細',
-                    '展开查看本关卡所有波次与怪物明细',
-                    'View all waves and enemy breakdown for this map',
-                  )}
-                >
-                  <ListOrdered size={13} aria-hidden="true" />
-                  <span>{pickLang(lang, '全波次', '全波次', 'All Waves')}</span>
-                </button>
-              )}
-              <button
-                type="button"
-                className={`wave-preview-toggle ${previewWavePinned ? 'is-pinned' : ''}`}
-                aria-pressed={previewWavePinned}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  togglePreviewWavePinned();
-                }}
-                title={pickLang(
-                  lang,
-                  '點擊切換鎖定預覽下一波進攻路徑與出怪口',
-                  '点击切换锁定预览下一波进攻路径与出怪口',
-                  'Click to toggle pinned next wave path preview',
-                )}
-              >
-                <Eye size={13} aria-hidden="true" />
-                <span>
-                  {previewWavePinned
-                    ? pickLang(lang, '已鎖定路徑', '已锁定路径', 'Path Pinned')
-                    : wavePathCount > 1
-                      ? pickLang(lang, `${wavePathCount} 條路徑`, `${wavePathCount} 条路径`, `${wavePathCount} Paths`)
-                      : pickLang(lang, '預覽路徑', '预览路径', 'Preview Path')}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {waveThreatBadges.length > 0 && (
-            <div
-              className="wave-threat-summary"
-              aria-label={pickLang(lang, '下一波威脅警示', '下一波威胁警示', 'Upcoming wave threat alerts')}
-            >
-              <AlertTriangle size={13} className="threat-summary-icon" aria-hidden="true" />
-              {waveThreatBadges.map((badge) => (
-                <span
-                  key={badge.id}
-                  className={`threat-badge threat-${badge.tone}`}
-                  title={badge.description}
-                >
-                  <span aria-hidden="true">{badge.symbol}</span>{' '}
-                  {isOverlayMode ? badge.shortLabel : badge.label}
-                </span>
-              ))}
-            </div>
-          )}
-
-          <div className="wave-enemy-list">
-            {waveEnemyEntries.map(({ enemyId: eid, count }) => {
-              const enemy = catalog.enemiesById.get(eid);
-              if (!enemy) return null;
-              const spriteUrl = spriteManifest?.mutants[String(eid)]?.[0];
-              const enemyBadges = getEnemyThreatBadges(enemy, lang);
-              const enemyName = getEnemyDisplayName(enemy, lang);
-              return (
-                <div key={eid} className="wave-enemy-chip">
-                  {spriteUrl ? (
-                    <img src={spriteUrl} alt={enemyName} className="mini-mutant-icon" />
-                  ) : (
-                    <span
-                      className={`layer-shape layer-${enemy.layer}`}
-                      aria-label={enemy.layer === 'air' ? 'Air' : 'Ground'}
-                    >
-                      {enemy.layer === 'air' ? '▲' : '■'}
-                    </span>
-                  )}
-                  <div className="wave-enemy-main">
-                    <span className="enemy-name">{enemyName}</span>
-                    {!isOverlayMode && enemyBadges.length > 0 && (
-                      <div className="enemy-threat-row">
-                        {enemyBadges.map((badge) => (
-                          <span
-                            key={badge.id}
-                            className={`threat-badge threat-${badge.tone}`}
-                            title={badge.description}
-                          >
-                            <span aria-hidden="true">{badge.symbol}</span> {badge.label}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                  <span className="enemy-count">×{count}</span>
-                  <span className="enemy-hp">HP {enemy.hp}</span>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      )}
+      {(hasSelection || isOverlayMode) && wavePreviewSection}
     </aside>
   );
 }

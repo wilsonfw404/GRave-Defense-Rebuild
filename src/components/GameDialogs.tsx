@@ -837,189 +837,202 @@ export function InGameMenuDialog({
             </div>
           )}
 
-          <div className="menu-settings-grid">
-            <button
-              type="button"
-              className={`btn-control ${!progress.muted ? 'is-active' : ''}`}
-              onClick={toggleMuteAction}
-            >
-              {pickLang(
-                lang,
-                `音效：${progress.muted ? '靜音' : '開啟'}`,
-                `音效：${progress.muted ? '静音' : '开启'}`,
-                `Audio: ${progress.muted ? 'Muted' : 'On'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${showTacticalOverlay ? 'is-active' : ''}`}
-              onClick={toggleTacticalOverlayAction}
-            >
-              {pickLang(
-                lang,
-                `戰術導引：${showTacticalOverlay ? '顯示' : '隱藏'}`,
-                `战术导引：${showTacticalOverlay ? '显示' : '隐藏'}`,
-                `Overlay: ${showTacticalOverlay ? 'Shown' : 'Hidden'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${hud.gameSpeed > 1 ? 'is-active' : ''}`}
-              onClick={() =>
-                setSpeedAction(hud.gameSpeed === 1 ? 2 : hud.gameSpeed === 2 ? 3 : 1)
-              }
-            >
-              {pickLang(
-                lang,
-                `遊戲倍速：${hud.gameSpeed}x`,
-                `游戏倍速：${hud.gameSpeed}x`,
-                `Speed: ${hud.gameSpeed}x`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${progress.autoPauseOnHide ? 'is-active' : ''}`}
-              onClick={toggleAutoPauseOnHideAction}
-              title={pickLang(
-                lang,
-                '切換瀏覽器分頁或手機鎖屏時自動暫停戰局',
-                '切换浏览器标签页或手机锁屏时自动暂停战局',
-                'Auto-pause when switching tabs or locking screen',
-              )}
-            >
-              {pickLang(
-                lang,
-                `切分頁暫停：${progress.autoPauseOnHide ? '開啟' : '關閉'}`,
-                `切标签页暂停：${progress.autoPauseOnHide ? '开启' : '关闭'}`,
-                `Auto-Pause: ${progress.autoPauseOnHide ? 'On' : 'Off'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${progress.confirmDangerousActions ? 'is-active' : ''}`}
-              onClick={toggleConfirmDangerousActionsAction}
-              title={pickLang(
-                lang,
-                '重開關卡、切換難度／模式或低血量敏感操作時顯示防誤觸確認',
-                '重开关卡、切换难度／模式或低血量敏感操作时显示防误触确认',
-                'Require confirmation on restarts or low-HP sensitive actions',
-              )}
-            >
-              {pickLang(
-                lang,
-                `防誤觸確認：${progress.confirmDangerousActions ? '開啟' : '關閉'}`,
-                `防误触确认：${progress.confirmDangerousActions ? '开启' : '关闭'}`,
-                `Safety Guard: ${progress.confirmDangerousActions ? 'On' : 'Off'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${progress.radialMenuEnabled ? 'is-active' : ''}`}
-              onClick={toggleRadialMenuAction}
-              title={pickLang(
-                lang,
-                '選取槽位時在戰場上展開半透明環形快捷操作輪盤',
-                '选取槽位时在战场上展开半透明环形快捷操作轮盘',
-                'Show quick radial action ring around selected map slots',
-              )}
-            >
-              {pickLang(
-                lang,
-                `環形輪盤：${progress.radialMenuEnabled ? '開啟' : '關閉'}`,
-                `环形轮盘：${progress.radialMenuEnabled ? '开启' : '关闭'}`,
-                `Radial Menu: ${progress.radialMenuEnabled ? 'On' : 'Off'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${progress.hapticsEnabled ? 'is-active' : ''}`}
-              onClick={toggleHapticsAction}
-              title={pickLang(
-                lang,
-                '行動裝置操作時提供輕微震動觸覺回饋',
-                '移动设备操作时提供轻微振动触觉反馈',
-                'Subtle vibration feedback on supported mobile devices',
-              )}
-            >
-              {pickLang(
-                lang,
-                `觸覺震動：${progress.hapticsEnabled ? '開啟' : '關閉'}`,
-                `触觉振动：${progress.hapticsEnabled ? '开启' : '关闭'}`,
-                `Haptics: ${progress.hapticsEnabled ? 'On' : 'Off'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${progress.autoPickupResources ? 'is-active' : ''}`}
-              onClick={toggleAutoPickupResourcesAction}
-              title={pickLang(
-                lang,
-                '自動拾取場上掉落的黃金與生命值道具（炸藥、冷凍方塊與升級套件維持手動點擊）',
-                '自动拾取场上掉落的黄金与生命值道具（炸药、冷冻方块与升级套件维持手动点击）',
-                'Automatically collect dropped Gold & Life pickups (Dynamite, Freeze Cube & Upgrade Kit stay manual)',
-              )}
-            >
-              {pickLang(
-                lang,
-                `自動拾取金/血：${progress.autoPickupResources ? '開啟' : '關閉'}`,
-                `自动拾取金/血：${progress.autoPickupResources ? '开启' : '关闭'}`,
-                `Auto-Pickup $/HP: ${progress.autoPickupResources ? 'On' : 'Off'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
-              onClick={toggleSandboxTowersAction}
-            >
-              {pickLang(
-                lang,
-                `全塔沙盒：${hud.sandboxUnlockAllTowers ? '開啟' : '關閉'}`,
-                `全塔沙盒：${hud.sandboxUnlockAllTowers ? '开启' : '关闭'}`,
-                `All Towers: ${hud.sandboxUnlockAllTowers ? 'On' : 'Off'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className="btn-control"
-              onClick={() => {
-                suppressResumeOnClose.current = true;
-                onClose(false);
-                onOpenAudio();
-              }}
-            >
-              {pickLang(lang, '音量與音效設定', '音量与音效设置', 'Audio Mixer')}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${isFullscreen ? 'is-active' : ''}`}
-              onClick={onToggleFullscreen}
-            >
-              {pickLang(
-                lang,
-                `全螢幕：${isFullscreen ? '開啟' : '關閉'}`,
-                `全屏：${isFullscreen ? '开启' : '关闭'}`,
-                `Fullscreen: ${isFullscreen ? 'On' : 'Off'}`,
-              )}
-            </button>
-            <button
-              type="button"
-              className={`btn-control ${hud.mode === 'survival' ? 'is-active' : ''}`}
-              onClick={() => {
-                const nextMode = hud.mode === 'survival' ? 'campaign' : 'survival';
-                if (needsConfirm) {
-                  setPendingAction({ kind: 'mode', nextMode });
-                } else {
-                  executePendingAction({ kind: 'mode', nextMode });
+          <div className="menu-section-group">
+            <span className="menu-section-label">
+              {pickLang(lang, '戰局與操作輔助', '战局与操作辅助', 'Battle & Tactical Assists')}
+            </span>
+            <div className="menu-settings-grid">
+              <button
+                type="button"
+                className={`btn-control ${hud.gameSpeed > 1 ? 'is-active' : ''}`}
+                onClick={() =>
+                  setSpeedAction(hud.gameSpeed === 1 ? 2 : hud.gameSpeed === 2 ? 3 : 1)
                 }
-              }}
-            >
-              {pickLang(
-                lang,
-                `模式：${hud.mode === 'survival' ? '無盡生存' : '戰役模式'}`,
-                `模式：${hud.mode === 'survival' ? '无尽生存' : '战役模式'}`,
-                `Mode: ${hud.mode === 'survival' ? 'Survival' : 'Campaign'}`,
-              )}
-            </button>
+              >
+                {pickLang(
+                  lang,
+                  `遊戲倍速：${hud.gameSpeed}x`,
+                  `游戏倍速：${hud.gameSpeed}x`,
+                  `Speed: ${hud.gameSpeed}x`,
+                )}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${showTacticalOverlay ? 'is-active' : ''}`}
+                onClick={toggleTacticalOverlayAction}
+              >
+                {pickLang(
+                  lang,
+                  `戰術導引：${showTacticalOverlay ? '顯示' : '隱藏'}`,
+                  `战术导引：${showTacticalOverlay ? '显示' : '隐藏'}`,
+                  `Overlay: ${showTacticalOverlay ? 'Shown' : 'Hidden'}`,
+                )}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${progress.radialMenuEnabled ? 'is-active' : ''}`}
+                onClick={toggleRadialMenuAction}
+                title={pickLang(
+                  lang,
+                  '選取槽位時在戰場上展開半透明環形快捷操作輪盤',
+                  '选取槽位时在战场上展开半透明环形快捷操作轮盘',
+                  'Show quick radial action ring around selected map slots',
+                )}
+              >
+                {pickLang(
+                  lang,
+                  `環形輪盤：${progress.radialMenuEnabled ? '開啟' : '關閉'}`,
+                  `环形轮盘：${progress.radialMenuEnabled ? '开启' : '关闭'}`,
+                  `Radial Menu: ${progress.radialMenuEnabled ? 'On' : 'Off'}`,
+                )}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${progress.autoPickupResources ? 'is-active' : ''}`}
+                onClick={toggleAutoPickupResourcesAction}
+                title={pickLang(
+                  lang,
+                  '自動拾取場上掉落的黃金與生命值道具（炸藥、冷凍方塊與升級套件維持手動點擊）',
+                  '自动拾取场上掉落的黄金与生命值道具（炸药、冷冻方块与升级套件维持手动点击）',
+                  'Automatically collect dropped Gold & Life pickups (Dynamite, Freeze Cube & Upgrade Kit stay manual)',
+                )}
+              >
+                {pickLang(
+                  lang,
+                  `自動拾取金/血：${progress.autoPickupResources ? '開啟' : '關閉'}`,
+                  `自动拾取金/血：${progress.autoPickupResources ? '开启' : '关闭'}`,
+                  `Auto-Pickup $/HP: ${progress.autoPickupResources ? 'On' : 'Off'}`,
+                )}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${progress.autoPauseOnHide ? 'is-active' : ''}`}
+                onClick={toggleAutoPauseOnHideAction}
+                title={pickLang(
+                  lang,
+                  '切換瀏覽器分頁或手機鎖屏時自動暫停戰局',
+                  '切换浏览器标签页或手机锁屏时自动暂停战局',
+                  'Auto-pause when switching tabs or locking screen',
+                )}
+              >
+                {pickLang(
+                  lang,
+                  `切分頁暫停：${progress.autoPauseOnHide ? '開啟' : '關閉'}`,
+                  `切标签页暂停：${progress.autoPauseOnHide ? '开启' : '关闭'}`,
+                  `Auto-Pause: ${progress.autoPauseOnHide ? 'On' : 'Off'}`,
+                )}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${progress.confirmDangerousActions ? 'is-active' : ''}`}
+                onClick={toggleConfirmDangerousActionsAction}
+                title={pickLang(
+                  lang,
+                  '重開關卡、切換難度／模式或低血量敏感操作時顯示防誤觸確認',
+                  '重开关卡、切换难度／模式或低血量敏感操作时显示防误触确认',
+                  'Require confirmation on restarts or low-HP sensitive actions',
+                )}
+              >
+                {pickLang(
+                  lang,
+                  `防誤觸確認：${progress.confirmDangerousActions ? '開啟' : '關閉'}`,
+                  `防误触确认：${progress.confirmDangerousActions ? '开启' : '关闭'}`,
+                  `Safety Guard: ${progress.confirmDangerousActions ? 'On' : 'Off'}`,
+                )}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
+                onClick={toggleSandboxTowersAction}
+              >
+                {pickLang(
+                  lang,
+                  `全塔沙盒：${hud.sandboxUnlockAllTowers ? '開啟' : '關閉'}`,
+                  `全塔沙盒：${hud.sandboxUnlockAllTowers ? '开启' : '关闭'}`,
+                  `All Towers: ${hud.sandboxUnlockAllTowers ? 'On' : 'Off'}`,
+                )}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${hud.mode === 'survival' ? 'is-active' : ''}`}
+                onClick={() => {
+                  const nextMode = hud.mode === 'survival' ? 'campaign' : 'survival';
+                  if (needsConfirm) {
+                    setPendingAction({ kind: 'mode', nextMode });
+                  } else {
+                    executePendingAction({ kind: 'mode', nextMode });
+                  }
+                }}
+              >
+                {pickLang(
+                  lang,
+                  `模式：${hud.mode === 'survival' ? '無盡生存' : '戰役模式'}`,
+                  `模式：${hud.mode === 'survival' ? '无尽生存' : '战役模式'}`,
+                  `Mode: ${hud.mode === 'survival' ? 'Survival' : 'Campaign'}`,
+                )}
+              </button>
+            </div>
+          </div>
+
+          <div className="menu-section-group">
+            <span className="menu-section-label">
+              {pickLang(lang, '音效與裝置體驗', '音效与设备体验', 'Audio & Display')}
+            </span>
+            <div className="menu-settings-grid">
+              <button
+                type="button"
+                className={`btn-control ${!progress.muted ? 'is-active' : ''}`}
+                onClick={toggleMuteAction}
+              >
+                {pickLang(
+                  lang,
+                  `音效：${progress.muted ? '靜音' : '開啟'}`,
+                  `音效：${progress.muted ? '静音' : '开启'}`,
+                  `Audio: ${progress.muted ? 'Muted' : 'On'}`,
+                )}
+              </button>
+              <button
+                type="button"
+                className="btn-control"
+                onClick={() => {
+                  suppressResumeOnClose.current = true;
+                  onClose(false);
+                  onOpenAudio();
+                }}
+              >
+                {pickLang(lang, '音量與音效設定', '音量与音效设置', 'Audio Mixer')}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${isFullscreen ? 'is-active' : ''}`}
+                onClick={onToggleFullscreen}
+              >
+                {pickLang(
+                  lang,
+                  `全螢幕：${isFullscreen ? '開啟' : '關閉'}`,
+                  `全屏：${isFullscreen ? '开启' : '关闭'}`,
+                  `Fullscreen: ${isFullscreen ? 'On' : 'Off'}`,
+                )}
+              </button>
+              <button
+                type="button"
+                className={`btn-control ${progress.hapticsEnabled ? 'is-active' : ''}`}
+                onClick={toggleHapticsAction}
+                title={pickLang(
+                  lang,
+                  '行動裝置操作時提供輕微震動觸覺回饋',
+                  '移动设备操作时提供轻微振动触觉反馈',
+                  'Subtle vibration feedback on supported mobile devices',
+                )}
+              >
+                {pickLang(
+                  lang,
+                  `觸覺震動：${progress.hapticsEnabled ? '開啟' : '關閉'}`,
+                  `触觉振动：${progress.hapticsEnabled ? '开启' : '关闭'}`,
+                  `Haptics: ${progress.hapticsEnabled ? 'On' : 'Off'}`,
+                )}
+              </button>
+            </div>
           </div>
 
           <div className="menu-visual-section">

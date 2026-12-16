@@ -26,6 +26,8 @@ export function App() {
   const loading = useGameStore((s) => s.loading);
   const error = useGameStore((s) => s.error);
   const hud = useGameStore((s) => s.hud);
+  const catalog = useGameStore((s) => s.catalog);
+  const engineState = useGameStore((s) => s.engineState);
   const language = useGameStore((s) => s.progress.language);
   const initData = useGameStore((s) => s.initData);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -270,6 +272,48 @@ export function App() {
     store.sellSelectedTowerAction();
   }, [openConfirmAction]);
 
+  const handleCycleUpgradeableTower = useCallback((reverse = false) => {
+    const store = useGameStore.getState();
+    const currentHud = store.hud;
+    const state = store.engineState;
+    const cat = store.catalog;
+    if (!currentHud || !cat || !state) return;
+
+    const upgradeable = state.towers
+      .filter((t) => {
+        const tpl = cat.towersById.get(t.templateId);
+        return tpl ? canUpgradeTower(t, tpl, state.cash, state.elapsedMs).ok : false;
+      })
+      .sort((a, b) => a.slotIndex - b.slotIndex);
+
+    if (upgradeable.length === 0) {
+      store.setToastAction(
+        pickLang(
+          store.progress.language,
+          '目前沒有可立即升級的砲塔',
+          '当前没有可立即升级的炮塔',
+          'No towers are currently upgradeable',
+        ),
+      );
+      return;
+    }
+
+    const curIdx = upgradeable.findIndex((t) => t.slotIndex === currentHud.selectedSlotIndex);
+    const nextIdx = reverse
+      ? curIdx <= 0
+        ? upgradeable.length - 1
+        : curIdx - 1
+      : curIdx < 0 || curIdx >= upgradeable.length - 1
+        ? 0
+        : curIdx + 1;
+    const chosen = upgradeable[nextIdx];
+    store.selectSlotAction(chosen.slotIndex);
+    const cam = cameraHandleRef.current;
+    if ((cam?.getScale() ?? 1) > 1.01) {
+      cam?.focusWorldPoint(chosen.x, chosen.y);
+    }
+  }, []);
+
   const openInGameMenu = () => {
     useGameStore.getState().setPausedAction(true);
     setMenuOpen(true);
@@ -336,40 +380,7 @@ export function App() {
 
       if (e.key === 'Tab') {
         e.preventDefault();
-        const upgradeable = engineState.towers
-          .filter((t) => {
-            const tpl = catalog.towersById.get(t.templateId);
-            return tpl
-              ? canUpgradeTower(t, tpl, engineState.cash, engineState.elapsedMs).ok
-              : false;
-          })
-          .sort((a, b) => a.slotIndex - b.slotIndex);
-
-        if (upgradeable.length === 0) {
-          store.setToastAction(
-            pickLang(
-              store.progress.language,
-              '目前沒有可立即升級的砲塔',
-              '当前没有可立即升级的炮塔',
-              'No towers are currently upgradeable',
-            ),
-          );
-          return;
-        }
-
-        const curIdx = upgradeable.findIndex((t) => t.slotIndex === currentHud.selectedSlotIndex);
-        const nextIdx = e.shiftKey
-          ? curIdx <= 0
-            ? upgradeable.length - 1
-            : curIdx - 1
-          : curIdx < 0 || curIdx >= upgradeable.length - 1
-            ? 0
-            : curIdx + 1;
-        const chosen = upgradeable[nextIdx];
-        store.selectSlotAction(chosen.slotIndex);
-        if (isZoomed) {
-          cam?.focusWorldPoint(chosen.x, chosen.y);
-        }
+        handleCycleUpgradeableTower(e.shiftKey);
         return;
       }
 
@@ -491,6 +502,7 @@ export function App() {
     exitFullscreen,
     handleRequestCallNextWave,
     handleRequestSellTower,
+    handleCycleUpgradeableTower,
   ]);
 
   if (loading || !hud) {
@@ -498,21 +510,62 @@ export function App() {
       <main className="loading-screen">
         {error ? (
           <div className="error-card">
-            <h1>{pickLang(language, '資料載入失敗', '数据加载失败', 'Failed to Load Game Data')}</h1>
-            <p>{error}</p>
+            <div className="loading-brand-row">
+              <div className="brand-badge" aria-hidden="true">
+                GD
+              </div>
+              <div>
+                <h1 className="loading-brand-title">
+                  {pickLang(language, '資料載入失敗', '数据加载失败', 'Failed to Load Game Data')}
+                </h1>
+                <p className="loading-brand-sub">GRave Defense HD — Web Rebuild</p>
+              </div>
+            </div>
+            <p className="loading-status-text">{error}</p>
           </div>
         ) : (
-          <div className="loading-card">
-            {pickLang(
-              language,
-              '正在載入 GRave Defense HD 全戰役、精靈與遊戲資料…',
-              '正在加载 GRave Defense HD 全战役、精灵与游戏数据…',
-              'Loading GRave Defense HD campaigns, sprites, and game data…',
-            )}
+          <div className="loading-card" role="status" aria-live="polite">
+            <div className="loading-brand-row">
+              <div className="brand-badge" aria-hidden="true">
+                GD
+              </div>
+              <div>
+                <h1 className="loading-brand-title">GRave Defense HD</h1>
+                <p className="loading-brand-sub">
+                  {pickLang(
+                    language,
+                    '戰術防禦指揮系統啟動中',
+                    '战术防御指挥系统启动中',
+                    'Initializing Tactical Defense Command',
+                  )}
+                </p>
+              </div>
+            </div>
+            <div className="loading-bar-track" aria-hidden="true">
+              <div className="loading-bar-scan" />
+            </div>
+            <p className="loading-status-text">
+              {pickLang(
+                language,
+                '正在載入全戰役地圖、精靈圖集與模擬資料…',
+                '正在加载全战役地图、精灵图集与模拟数据…',
+                'Loading campaign maps, sprite atlases, and simulation data…',
+              )}
+            </p>
           </div>
         )}
       </main>
     );
+  }
+
+  let upgradeableCount = 0;
+  if (catalog && engineState && hud.phase === 'playing') {
+    for (const tower of engineState.towers) {
+      const tpl = catalog.towersById.get(tower.templateId);
+      if (tpl && canUpgradeTower(tower, tpl, engineState.cash, engineState.elapsedMs).ok) {
+        upgradeableCount += 1;
+      }
+    }
   }
 
   const shellClasses = [
@@ -527,6 +580,8 @@ export function App() {
     <div ref={shellRef} className={shellClasses}>
       <TopBar
         isFullscreen={isFullscreen}
+        upgradeableCount={upgradeableCount}
+        onCycleUpgradeableTower={() => handleCycleUpgradeableTower(false)}
         onToggleFullscreen={() => void toggleFullscreen()}
         onOpenHelp={() => setHelpOpen(true)}
         onOpenWiki={() => setWikiOpen(true)}
@@ -547,6 +602,8 @@ export function App() {
         />
         <InspectorPanel
           isFullscreen={isFullscreen}
+          upgradeableCount={upgradeableCount}
+          onCycleUpgradeableTower={() => handleCycleUpgradeableTower(false)}
           onRequestSellTower={handleRequestSellTower}
           onOpenWaves={() => setWavesOpen(true)}
         />

@@ -1,6 +1,8 @@
 import {
   AlertTriangle,
+  ArrowUpCircle,
   BookOpen,
+  ChevronRight,
   Coins,
   FastForward,
   HelpCircle,
@@ -21,9 +23,11 @@ import {
   Volume2,
   VolumeX,
   Waves,
+  X,
 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { getPlayerRankProgress } from '../engine/rules/sharedRules.ts';
-import type { EnemyTemplate } from '../engine/types.ts';
+import type { EnemyTemplate, Language } from '../engine/types.ts';
 import { useGameStore } from '../store/useGameStore.ts';
 import {
   LANGUAGE_OPTIONS,
@@ -32,7 +36,6 @@ import {
   getRankDisplayName,
   pickLang,
 } from '../utils/i18n.ts';
-import type { Language } from '../engine/types.ts';
 import { collectWaveThreatBadges } from '../utils/tacticalMeta.ts';
 
 function formatSec(ms: number): string {
@@ -42,6 +45,8 @@ function formatSec(ms: number): string {
 
 export function TopBar({
   isFullscreen,
+  upgradeableCount = 0,
+  onCycleUpgradeableTower,
   onToggleFullscreen,
   onOpenHelp,
   onOpenWiki,
@@ -56,6 +61,8 @@ export function TopBar({
   onRequestCallNextWave,
 }: {
   isFullscreen: boolean;
+  upgradeableCount?: number;
+  onCycleUpgradeableTower?: () => void;
   onToggleFullscreen: () => void;
   onOpenHelp: () => void;
   onOpenWiki: () => void;
@@ -84,6 +91,29 @@ export function TopBar({
   const setPreviewWaveHover = useGameStore((s) => s.setPreviewWaveHover);
   const togglePreviewWavePinned = useGameStore((s) => s.togglePreviewWavePinned);
 
+  const [quickOpen, setQuickOpen] = useState(false);
+  const quickWrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!quickOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (quickWrapRef.current && !quickWrapRef.current.contains(e.target as Node)) {
+        setQuickOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setQuickOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [quickOpen]);
+
   if (!catalog || !hud) return null;
 
   const lang = progress.language;
@@ -92,6 +122,9 @@ export function TopBar({
   const rankInfo = getPlayerRankProgress(catalog, progress.totalPoints);
   const rankLabel = getRankDisplayName(rankInfo.current, lang);
   const hpPct = hud.maxLivesHp > 0 ? Math.max(0, (hud.livesHp / hud.maxLivesHp) * 100) : 0;
+  const hpToneClass = hpPct <= 25 ? 'is-danger' : hpPct <= 50 ? 'is-warn' : '';
+  const waveProgressPct =
+    hud.totalWaves > 0 ? Math.min(100, Math.max(0, (hud.currentWave / hud.totalWaves) * 100)) : 0;
   const nextWaveEtaMs =
     hud.nextWaveTimeMs !== null ? Math.max(0, hud.nextWaveTimeMs - hud.elapsedMs) : null;
   const difficultyNames = map?.difficulty_multipliers.levels ?? [
@@ -100,6 +133,10 @@ export function TopBar({
     'Hard',
     'Insane',
   ];
+  const currentDiffLabel = getDifficultyShortLabel(
+    difficultyNames[hud.difficultyIndex] ?? `Difficulty ${hud.difficultyIndex}`,
+    lang,
+  );
 
   const nextWaveEnemies = hud.nextWaveEnemyCounts
     .map((e) => catalog.enemiesById.get(e.enemyId))
@@ -113,23 +150,47 @@ export function TopBar({
   return (
     <header className="top-bar">
       <div className="top-bar-brand">
-        <div className="brand-badge">GD</div>
-        <div>
-          <div className="brand-title">
-            GRave Defense HD
-            <span className="milestone-tag">
-              {rankLabel} · {progress.totalPoints}pt
-            </span>
+        <button
+          type="button"
+          className="brand-campaign-btn"
+          onClick={onOpenCampaign}
+          title={pickLang(
+            lang,
+            '點擊開啟全部 44 張戰役地圖與劇情簡報（快捷鍵 C）',
+            '点击开启全部 44 张战役地图与剧情简报（快捷键 C）',
+            'Browse all 44 campaign maps & mission briefings (hotkey C)',
+          )}
+        >
+          <div className="brand-badge" aria-hidden="true">
+            GD
           </div>
-          <div className="brand-subtitle">
-            Map {hud.mapId}: {mapTitle} · {map?.grid_size.width_px}×{map?.grid_size.height_px}
+          <div className="brand-meta">
+            <div className="brand-title">
+              <span>GRave Defense HD</span>
+              <span className="milestone-tag">
+                {rankLabel} · {progress.totalPoints}pt
+              </span>
+            </div>
+            <div className="brand-subtitle">
+              <MapIcon size={12} className="brand-subtitle-chevron" aria-hidden="true" />
+              <span className="brand-subtitle-map">
+                Map {hud.mapId}: {mapTitle}
+              </span>
+              <span>
+                · {currentDiffLabel}
+                {hud.mode === 'survival'
+                  ? pickLang(lang, ' · 無盡', ' · 无尽', ' · Survival')
+                  : ''}
+              </span>
+              <ChevronRight size={13} className="brand-subtitle-chevron" aria-hidden="true" />
+            </div>
           </div>
-        </div>
+        </button>
       </div>
 
       <div className="hud-metrics">
         <div
-          className="metric-pill metric-hp"
+          className={`metric-pill metric-hp ${hpToneClass}`}
           title={pickLang(
             lang,
             '基地總血量池（漏怪將扣除怪物剩餘 HP）',
@@ -137,7 +198,7 @@ export function TopBar({
             'Vault Health Pool (leaked creeps subtract their remaining HP)',
           )}
         >
-          <Shield size={16} aria-hidden="true" />
+          <Shield size={15} aria-hidden="true" />
           <div className="metric-hp-col">
             <span className="metric-value">
               {Math.ceil(hud.livesHp)} / {hud.maxLivesHp}
@@ -148,7 +209,7 @@ export function TopBar({
                 style={{
                   width: `${hpPct}%`,
                   backgroundColor:
-                    hpPct > 50 ? '#22c55e' : hpPct > 25 ? '#facc15' : '#ef4444',
+                    hpPct > 50 ? '#34d399' : hpPct > 25 ? '#fbbf24' : '#ef4444',
                 }}
               />
             </div>
@@ -159,7 +220,7 @@ export function TopBar({
           className="metric-pill metric-cash"
           title={pickLang(lang, '可用金幣', '可用金币', 'Available Gold')}
         >
-          <Coins size={16} aria-hidden="true" />
+          <Coins size={15} aria-hidden="true" />
           <span className="metric-value">${hud.cash}</span>
         </div>
 
@@ -183,12 +244,19 @@ export function TopBar({
           onMouseEnter={() => setPreviewWaveHover(true)}
           onMouseLeave={() => setPreviewWaveHover(false)}
         >
-          <Waves size={16} aria-hidden="true" />
-          <span className="metric-value">
-            {hud.mode === 'survival'
-              ? `S#${hud.survivalCycle + 1} · W${hud.currentWave}`
-              : `W${hud.currentWave}/${hud.totalWaves}`}
-          </span>
+          <Waves size={15} aria-hidden="true" />
+          <div className="metric-wave-col">
+            <span className="metric-value">
+              {hud.mode === 'survival'
+                ? `S#${hud.survivalCycle + 1} · W${hud.currentWave}`
+                : `W${hud.currentWave}/${hud.totalWaves}`}
+            </span>
+            {hud.mode !== 'survival' && hud.totalWaves > 0 && (
+              <div className="wave-mini-track" aria-hidden="true">
+                <div className="wave-mini-fill" style={{ width: `${waveProgressPct}%` }} />
+              </div>
+            )}
+          </div>
           <button
             type="button"
             className={`btn-inline-waves ${wavesOpen ? 'is-active' : ''}`}
@@ -254,7 +322,7 @@ export function TopBar({
           className="metric-pill metric-kills"
           title={pickLang(lang, '擊殺數 / 漏怪數', '击杀数 / 漏怪数', 'Kills / Leaks')}
         >
-          <Skull size={16} aria-hidden="true" />
+          <Skull size={15} aria-hidden="true" />
           <span className="metric-value">
             {hud.kills}{' '}
             <span className="muted-sep">
@@ -265,54 +333,23 @@ export function TopBar({
       </div>
 
       <div className="top-bar-controls">
-        <button
-          type="button"
-          className="btn-control is-accent control-secondary"
-          onClick={onOpenCampaign}
-          title={pickLang(
-            lang,
-            '選擇全部 44 張戰役地圖與閱讀劇情簡報（快捷鍵 C）',
-            '选择全部 44 张战役地图与阅读剧情简报（快捷键 C）',
-            'Browse all 44 campaign maps and mission briefings (hotkey C)',
-          )}
-        >
-          <MapIcon size={15} aria-hidden="true" />
-          <span>{pickLang(lang, '戰役地圖', '战役地图', 'Campaign')}</span>
-        </button>
-
-        <label className="difficulty-select-wrap control-secondary">
-          <span className="sr-only">{pickLang(lang, '難度', '难度', 'Difficulty')}</span>
-          <select
-            className="difficulty-select"
-            value={hud.difficultyIndex}
-            onChange={(e) => onRequestChangeDifficulty(Number(e.target.value))}
-            title={pickLang(lang, '切換難度並重新開局', '切换难度并重新开局', 'Change difficulty and restart match')}
+        {upgradeableCount > 0 && onCycleUpgradeableTower && hud.phase === 'playing' && (
+          <button
+            type="button"
+            className="btn-control control-core btn-upgrade-jump"
+            onClick={onCycleUpgradeableTower}
+            title={pickLang(
+              lang,
+              `有 ${upgradeableCount} 座砲塔可立即升級，點擊快速定位（快捷鍵 Tab）`,
+              `有 ${upgradeableCount} 座炮塔可立即升级，点击快速定位（快捷键 Tab）`,
+              `${upgradeableCount} tower(s) ready to upgrade — click to focus (hotkey Tab)`,
+            )}
           >
-            {difficultyNames.map((name, idx) => (
-              <option key={name} value={idx}>
-                {getDifficultyShortLabel(name, lang)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <button
-          type="button"
-          className={`btn-control control-secondary ${hud.mode === 'survival' ? 'is-active' : ''}`}
-          onClick={onRequestToggleMode}
-          title={pickLang(
-            lang,
-            '切換戰役（Campaign）／無盡生存（Survival）模式並重新開局',
-            '切换战役（Campaign）／无尽生存（Survival）模式并重新开局',
-            'Toggle Campaign / Survival mode and restart match',
-          )}
-        >
-          <span>
-            {hud.mode === 'survival'
-              ? pickLang(lang, '無盡模式', '无尽模式', 'Survival')
-              : pickLang(lang, '戰役模式', '战役模式', 'Campaign')}
-          </span>
-        </button>
+            <ArrowUpCircle size={15} aria-hidden="true" />
+            <span className="control-label">{pickLang(lang, '可升級', '可升级', 'Upgrade')}</span>
+            <span className="upgrade-jump-badge">{upgradeableCount}</span>
+          </button>
+        )}
 
         <button
           type="button"
@@ -356,9 +393,11 @@ export function TopBar({
           <span>{hud.gameSpeed}x</span>
         </button>
 
+        <span className="topbar-divider" aria-hidden="true" />
+
         <button
           type="button"
-          className={`btn-control control-secondary ${showTacticalOverlay ? 'is-active' : ''}`}
+          className={`btn-control control-secondary ${showTacticalOverlay ? 'is-tech-active' : ''}`}
           onClick={toggleTacticalOverlayAction}
           title={pickLang(
             lang,
@@ -368,36 +407,22 @@ export function TopBar({
           )}
         >
           <Layers size={15} aria-hidden="true" />
-          <span>{pickLang(lang, '導引', '导引', 'Overlay')}</span>
-        </button>
-
-        <button
-          type="button"
-          className={`btn-control control-secondary ${hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
-          onClick={toggleSandboxTowersAction}
-          title={pickLang(
-            lang,
-            '開啟後可於目前關卡自由建造全部 18 種砲塔',
-            '开启后可于当前关卡自由建造全部 18 种炮塔',
-            'Unlock all 18 towers in the current map',
-          )}
-        >
-          <Sparkles size={15} aria-hidden="true" />
-          <span>
-            {hud.sandboxUnlockAllTowers
-              ? pickLang(lang, '全塔已開', '全塔已开', 'All Towers')
-              : pickLang(lang, '全塔沙盒', '全塔沙盒', 'Sandbox')}
-          </span>
+          <span className="control-label-xl">{pickLang(lang, '導引', '导引', 'Overlay')}</span>
         </button>
 
         <button
           type="button"
           className="btn-control control-secondary"
-          onClick={onRequestRestart}
-          title={pickLang(lang, '重新開始此關卡', '重新开始此关卡', 'Restart current map')}
-          aria-label={pickLang(lang, '重新開始此關卡', '重新开始此关卡', 'Restart current map')}
+          onClick={onOpenWiki}
+          title={pickLang(
+            lang,
+            '開啟全物件百科圖鑑（快捷鍵 W / I）',
+            '开启全物件百科图鉴（快捷键 W / I）',
+            'Open Encyclopedia Wiki (hotkey W / I)',
+          )}
         >
-          <RotateCcw size={15} aria-hidden="true" />
+          <BookOpen size={15} aria-hidden="true" />
+          <span className="control-label-xl">{pickLang(lang, '圖鑑', '图鉴', 'Wiki')}</span>
         </button>
 
         <button
@@ -418,73 +443,151 @@ export function TopBar({
           {progress.muted ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
         </button>
 
-        <button
-          type="button"
-          className="btn-control control-audio-settings"
-          onClick={onOpenAudio}
-          title={pickLang(
-            lang,
-            '調整背景音樂、砲塔、怪物與介面音量',
-            '调整背景音乐、炮塔、怪物与界面音量',
-            'Adjust BGM, tower, enemy, and UI audio volumes',
-          )}
-          aria-label={pickLang(lang, '音量設定', '音量设置', 'Audio settings')}
-        >
-          <SlidersHorizontal size={15} aria-hidden="true" />
-          <span className="control-label">{pickLang(lang, '音量', '音量', 'Audio')}</span>
-        </button>
-
-        <label
-          className="language-select-wrap control-secondary"
-          title={pickLang(
-            lang,
-            '選擇顯示語言（正體中文 / 简体中文 / English）',
-            '选择显示语言（正體中文 / 简体中文 / English）',
-            'Select language (正體中文 / 简体中文 / English)',
-          )}
-        >
-          <Languages size={15} aria-hidden="true" />
-          <span className="sr-only">
-            {pickLang(lang, '切換顯示語言', '切换显示语言', 'Switch language')}
-          </span>
-          <select
-            className="difficulty-select language-select"
-            value={lang}
-            onChange={(e) => setLanguageAction(e.target.value as Language)}
-            aria-label={pickLang(lang, '切換顯示語言', '切换显示语言', 'Switch language')}
+        <div ref={quickWrapRef} className="quick-settings-wrap control-secondary">
+          <button
+            type="button"
+            className={`btn-control ${quickOpen || hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
+            onClick={() => setQuickOpen((v) => !v)}
+            aria-expanded={quickOpen}
+            aria-haspopup="true"
+            title={pickLang(
+              lang,
+              '戰局快捷設定：難度、模式、全塔沙盒、音量、語言與重開',
+              '战局快捷设置：难度、模式、全塔沙盒、音量、语言与重开',
+              'Quick match settings: difficulty, mode, sandbox, audio, language & restart',
+            )}
           >
-            {LANGUAGE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {opt.shortLabel}
-              </option>
-            ))}
-          </select>
-        </label>
+            <SlidersHorizontal size={15} aria-hidden="true" />
+            <span>{pickLang(lang, '設定', '设置', 'Setup')}</span>
+          </button>
 
-        <button
-          type="button"
-          className="btn-control control-secondary"
-          onClick={onOpenWiki}
-          title={pickLang(
-            lang,
-            '開啟全物件百科圖鑑（快捷鍵 W / I）',
-            '开启全物件百科图鉴（快捷键 W / I）',
-            'Open Encyclopedia Wiki (hotkey W / I)',
+          {quickOpen && (
+            <div
+              className="quick-settings-popover"
+              role="dialog"
+              aria-label={pickLang(lang, '戰局快捷設定', '战局快捷设置', 'Quick Match Settings')}
+            >
+              <div className="quick-settings-title">
+                <span>{pickLang(lang, '戰局快捷設定', '战局快捷设置', 'Match Setup')}</span>
+                <button
+                  type="button"
+                  className="toast-dismiss-btn"
+                  onClick={() => setQuickOpen(false)}
+                  aria-label={pickLang(lang, '關閉設定', '关闭设置', 'Close settings')}
+                >
+                  <X size={14} aria-hidden="true" />
+                </button>
+              </div>
+
+              <label className="quick-settings-row">
+                <span>{pickLang(lang, '戰役難度', '战役难度', 'Difficulty')}</span>
+                <select
+                  className="difficulty-select"
+                  value={hud.difficultyIndex}
+                  onChange={(e) => {
+                    setQuickOpen(false);
+                    onRequestChangeDifficulty(Number(e.target.value));
+                  }}
+                >
+                  {difficultyNames.map((name, idx) => (
+                    <option key={name} value={idx}>
+                      {getDifficultyShortLabel(name, lang)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label className="quick-settings-row">
+                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.3rem' }}>
+                  <Languages size={14} aria-hidden="true" />
+                  {pickLang(lang, '介面語言', '界面语言', 'Language')}
+                </span>
+                <select
+                  className="difficulty-select"
+                  value={lang}
+                  onChange={(e) => setLanguageAction(e.target.value as Language)}
+                >
+                  {LANGUAGE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <div className="quick-settings-divider" />
+
+              <div className="quick-settings-grid">
+                <button
+                  type="button"
+                  className={`btn-control ${hud.mode === 'survival' ? 'is-active' : ''}`}
+                  onClick={() => {
+                    setQuickOpen(false);
+                    onRequestToggleMode();
+                  }}
+                >
+                  <Waves size={14} aria-hidden="true" />
+                  <span>
+                    {hud.mode === 'survival'
+                      ? pickLang(lang, '無盡生存', '无尽生存', 'Survival')
+                      : pickLang(lang, '戰役模式', '战役模式', 'Campaign')}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className={`btn-control ${hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
+                  onClick={toggleSandboxTowersAction}
+                >
+                  <Sparkles size={14} aria-hidden="true" />
+                  <span>
+                    {hud.sandboxUnlockAllTowers
+                      ? pickLang(lang, '全塔已開', '全塔已开', 'All Towers')
+                      : pickLang(lang, '全塔沙盒', '全塔沙盒', 'Sandbox')}
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-control"
+                  onClick={() => {
+                    setQuickOpen(false);
+                    onOpenAudio();
+                  }}
+                >
+                  <Volume2 size={14} aria-hidden="true" />
+                  <span>{pickLang(lang, '音量混音', '音量混音', 'Audio Mixer')}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-control"
+                  onClick={() => {
+                    setQuickOpen(false);
+                    onOpenHelp();
+                  }}
+                >
+                  <HelpCircle size={14} aria-hidden="true" />
+                  <span>{pickLang(lang, '規則熱鍵', '规则热键', 'Rules & Keys')}</span>
+                </button>
+              </div>
+
+              <button
+                type="button"
+                className="btn-control"
+                onClick={() => {
+                  setQuickOpen(false);
+                  onRequestRestart();
+                }}
+              >
+                <RotateCcw size={14} aria-hidden="true" />
+                <span>{pickLang(lang, '重新開始本關卡', '重新开始本关卡', 'Restart Current Map')}</span>
+              </button>
+            </div>
           )}
-        >
-          <BookOpen size={15} aria-hidden="true" />
-          <span>{pickLang(lang, '圖鑑 Wiki', '图鉴 Wiki', 'Wiki')}</span>
-        </button>
+        </div>
 
-        <button
-          type="button"
-          className="btn-control control-secondary"
-          onClick={onOpenHelp}
-          title={pickLang(lang, '檢視遊戲規則與快捷鍵', '查看游戏规则与快捷键', 'View rules & hotkeys')}
-          aria-label={pickLang(lang, '遊戲規則與快捷鍵', '游戏规则与快捷键', 'Rules and hotkeys')}
-        >
-          <HelpCircle size={15} aria-hidden="true" />
-        </button>
+        <span className="topbar-divider" aria-hidden="true" />
 
         <button
           type="button"
@@ -506,10 +609,10 @@ export function TopBar({
           ) : (
             <Maximize2 size={15} aria-hidden="true" />
           )}
-          <span className="control-label">
+          <span className="control-label control-label-xl">
             {isFullscreen
-              ? pickLang(lang, '退出全螢幕', '退出全屏', 'Exit Full')
-              : pickLang(lang, '全螢幕', '全屏', 'Fullscreen')}
+              ? pickLang(lang, '退出全螢幕', '退出全屏', 'Exit')
+              : pickLang(lang, '全螢幕', '全屏', 'Full')}
           </span>
         </button>
 
