@@ -7,7 +7,12 @@ import {
 } from '../engine/rules/sharedRules.ts';
 import type { EnemyTemplate } from '../engine/types.ts';
 import { useGameStore } from '../store/useGameStore.ts';
-import { getEnemyDisplayName, getMapDisplayName } from '../utils/i18n.ts';
+import {
+  getDifficultyShortLabel,
+  getEnemyDisplayName,
+  getMapDisplayName,
+  pickLang,
+} from '../utils/i18n.ts';
 import { collectWaveThreatBadges, getEnemyThreatBadges } from '../utils/tacticalMeta.ts';
 import { useLightDismissFallback } from './GameDialogs.tsx';
 
@@ -64,7 +69,6 @@ export function WavesDialog({
 
   const map = catalog && mapId !== null ? catalog.mapsById.get(mapId) : undefined;
   const lang = progress.language;
-  const isZh = lang === 'zh';
 
   const wavesSummary = useMemo<WaveSummaryEntry[]>(() => {
     if (!open || !catalog || !map) return [];
@@ -168,8 +172,9 @@ export function WavesDialog({
 
   const mapStory = storyData?.maps[String(map.numeric_id)];
   const mapTitle = getMapDisplayName(map, mapStory, lang);
-  const difficultyName =
+  const rawDifficultyName =
     map.difficulty_multipliers.levels[difficultyIndex] ?? `Difficulty ${difficultyIndex}`;
+  const difficultyName = getDifficultyShortLabel(rawDifficultyName, lang);
 
   const enrichedWaves = wavesSummary.map((wave) => {
     const enemyTemplates = wave.enemies
@@ -207,14 +212,20 @@ export function WavesDialog({
           <Waves size={20} aria-hidden="true" />
           <div>
             <h1 id={titleId} className="dialog-title">
-              {isZh
-                ? `Map ${map.numeric_id}：${mapTitle} — 全波次怪物明細`
-                : `Map ${map.numeric_id}: ${mapTitle} — All Waves`}
+              {pickLang(
+                lang,
+                `Map ${map.numeric_id}：${mapTitle} — 全波次怪物明細`,
+                `Map ${map.numeric_id}：${mapTitle} — 全波次怪物明细`,
+                `Map ${map.numeric_id}: ${mapTitle} — All Waves`,
+              )}
             </h1>
             <p className="wiki-subtitle">
-              {isZh
-                ? `共 ${enrichedWaves.length} 波 · 合計 ${totalEnemyCount} 隻敵人 · 難度：${difficultyName} · 目前進度 W${currentWave}/${totalWaves}`
-                : `${enrichedWaves.length} waves · ${totalEnemyCount} total enemies · ${difficultyName} · Progress W${currentWave}/${totalWaves}`}
+              {pickLang(
+                lang,
+                `共 ${enrichedWaves.length} 波 · 合計 ${totalEnemyCount} 隻敵人 · 難度：${difficultyName} · 目前進度 W${currentWave}/${totalWaves}`,
+                `共 ${enrichedWaves.length} 波 · 合计 ${totalEnemyCount} 只敌人 · 难度：${difficultyName} · 当前进度 W${currentWave}/${totalWaves}`,
+                `${enrichedWaves.length} waves · ${totalEnemyCount} total enemies · ${difficultyName} · Progress W${currentWave}/${totalWaves}`,
+              )}
             </p>
           </div>
         </div>
@@ -224,10 +235,10 @@ export function WavesDialog({
           className="btn-control"
           autoFocus
           onClick={() => dialogRef.current?.close()}
-          aria-label={isZh ? '關閉全波次視窗' : 'Close waves overview'}
+          aria-label={pickLang(lang, '關閉全波次視窗', '关闭全波次窗口', 'Close waves overview')}
         >
           <X size={16} aria-hidden="true" />
-          <span>{isZh ? '關閉' : 'Close'}</span>
+          <span>{pickLang(lang, '關閉', '关闭', 'Close')}</span>
         </button>
       </header>
 
@@ -235,7 +246,7 @@ export function WavesDialog({
         <div
           className="wiki-tablist"
           role="tablist"
-          aria-label={isZh ? '波次篩選' : 'Wave filter'}
+          aria-label={pickLang(lang, '波次篩選', '波次筛选', 'Wave filter')}
         >
           <button
             type="button"
@@ -244,7 +255,7 @@ export function WavesDialog({
             className="wiki-tab"
             onClick={() => setFilter('all')}
           >
-            <span>{isZh ? '全部波次' : 'All Waves'}</span>
+            <span>{pickLang(lang, '全部波次', '全部波次', 'All Waves')}</span>
             <span className="wiki-tab-count">{enrichedWaves.length}</span>
           </button>
           <button
@@ -254,7 +265,7 @@ export function WavesDialog({
             className="wiki-tab"
             onClick={() => setFilter('upcoming')}
           >
-            <span>{isZh ? '剩餘波次' : 'Remaining'}</span>
+            <span>{pickLang(lang, '剩餘波次', '剩余波次', 'Remaining')}</span>
             <span className="wiki-tab-count">{remainingWavesCount}</span>
           </button>
           <button
@@ -264,15 +275,18 @@ export function WavesDialog({
             className="wiki-tab"
             onClick={() => setFilter('special')}
           >
-            <span>{isZh ? '頭目／空中／特殊' : 'Boss / Air / Special'}</span>
+            <span>{pickLang(lang, '頭目／空中／特殊', '头目／空中／特殊', 'Boss / Air / Special')}</span>
             <span className="wiki-tab-count">{specialWavesCount}</span>
           </button>
         </div>
 
         <div className="waves-scale-note">
-          {isZh
-            ? `顯示血量已依「${difficultyName}」難度倍率換算`
-            : `HP scaled for ${difficultyName} difficulty`}
+          {pickLang(
+            lang,
+            `顯示血量已依「${difficultyName}」難度倍率換算`,
+            `显示血量已按“${difficultyName}”难度倍率换算`,
+            `HP scaled for ${difficultyName} difficulty`,
+          )}
         </div>
       </div>
 
@@ -280,27 +294,24 @@ export function WavesDialog({
         {open &&
           (visibleWaves.length === 0 ? (
             <div className="waves-empty-state">
-              {isZh ? '目前篩選條件下沒有符合的波次。' : 'No waves match the current filter.'}
+              {pickLang(
+                lang,
+                '目前篩選條件下沒有符合的波次。',
+                '当前筛选条件下没有符合的波次。',
+                'No waves match the current filter.',
+              )}
             </div>
           ) : (
             <div className="waves-schedule-list">
               {visibleWaves.map((wave) => {
                 const statusLabel =
                   wave.status === 'cleared'
-                    ? isZh
-                      ? '已出怪'
-                      : 'Cleared'
+                    ? pickLang(lang, '已出怪', '已出怪', 'Cleared')
                     : wave.status === 'active'
-                      ? isZh
-                        ? '進行中'
-                        : 'Active'
+                      ? pickLang(lang, '進行中', '进行中', 'Active')
                       : wave.status === 'next'
-                        ? isZh
-                          ? '下一波'
-                          : 'Next'
-                        : isZh
-                          ? '待命'
-                          : 'Upcoming';
+                        ? pickLang(lang, '下一波', '下一波', 'Next')
+                        : pickLang(lang, '待命', '待命', 'Upcoming');
 
                 return (
                   <article
@@ -325,11 +336,21 @@ export function WavesDialog({
                           <span>{statusLabel}</span>
                         </span>
                         <span className="wave-total-pill">
-                          {isZh ? `共 ${wave.totalEnemies} 隻` : `${wave.totalEnemies} enemies`}
+                          {pickLang(
+                            lang,
+                            `共 ${wave.totalEnemies} 隻`,
+                            `共 ${wave.totalEnemies} 只`,
+                            `${wave.totalEnemies} enemies`,
+                          )}
                         </span>
                         {wave.pathCount > 1 && (
                           <span className="wave-path-pill">
-                            {isZh ? `${wave.pathCount} 條路徑` : `${wave.pathCount} paths`}
+                            {pickLang(
+                              lang,
+                              `${wave.pathCount} 條路徑`,
+                              `${wave.pathCount} 条路径`,
+                              `${wave.pathCount} paths`,
+                            )}
                           </span>
                         )}
                       </div>

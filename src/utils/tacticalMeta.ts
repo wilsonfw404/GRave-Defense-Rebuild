@@ -1,6 +1,6 @@
 import { parseEnemyBehaviorType } from '../engine/rules/sharedRules.ts';
 import type { EnemyTemplate, GameState } from '../engine/types.ts';
-import type { Language } from './i18n.ts';
+import { pickLang, type Language } from './i18n.ts';
 
 export type ThreatBadgeTone = 'boss' | 'danger' | 'ice' | 'warn' | 'air' | 'spawn' | 'heal';
 
@@ -21,10 +21,9 @@ export function isBossEnemyId(enemyId: number): boolean {
   return BOSS_ENEMY_IDS.has(enemyId);
 }
 
-export function getEnemyThreatBadges(enemy: EnemyTemplate, lang: Language = 'zh'): ThreatBadge[] {
+export function getEnemyThreatBadges(enemy: EnemyTemplate, lang: Language = 'zh-TW'): ThreatBadge[] {
   const badges: ThreatBadge[] = [];
   const behavior = parseEnemyBehaviorType(enemy);
-  const isEn = lang === 'en';
 
   if (BOSS_ENEMY_IDS.has(enemy.id)) {
     badges.push({
@@ -33,9 +32,12 @@ export function getEnemyThreatBadges(enemy: EnemyTemplate, lang: Language = 'zh'
       shortLabel: 'Boss',
       symbol: '★',
       tone: 'boss',
-      description: isEn
-        ? 'High-HP boss unit; leaking will severely damage the Vault HP pool'
-        : '高血量頭目單位，漏怪將重創基地血量池',
+      description: pickLang(
+        lang,
+        '高血量頭目單位，漏怪將重創基地血量池',
+        '高血量头目单位，漏怪将重创基地血量池',
+        'High-HP boss unit; leaking will severely damage the Vault HP pool',
+      ),
       priority: 100,
     });
   }
@@ -44,78 +46,96 @@ export function getEnemyThreatBadges(enemy: EnemyTemplate, lang: Language = 'zh'
     case 'TYPE_EXPLODE':
       badges.push({
         id: 'explode',
-        label: isEn ? 'Explodes Towers' : '自爆毀塔',
-        shortLabel: isEn ? 'Boom' : '自爆',
+        label: pickLang(lang, '自爆毀塔', '自爆毁塔', 'Explodes Towers'),
+        shortLabel: pickLang(lang, '自爆', '自爆', 'Boom'),
         symbol: '✕',
         tone: 'danger',
-        description: isEn
-          ? 'Explodes on death within 70px destroying nearby towers — eliminate at long range'
-          : '死亡時於 70px 範圍內自爆並摧毀鄰近砲塔，建議遠程優先擊殺',
+        description: pickLang(
+          lang,
+          '死亡時於 70px 範圍內自爆並摧毀鄰近砲塔，建議遠程優先擊殺',
+          '死亡时于 70px 范围内自爆并摧毁邻近炮塔，建议远程优先击杀',
+          'Explodes on death within 70px destroying nearby towers — eliminate at long range',
+        ),
         priority: 95,
       });
       break;
     case 'TYPE_LOCK':
       badges.push({
         id: 'lock',
-        label: isEn ? 'Freezes Towers' : '冰凍鎖塔',
-        shortLabel: isEn ? 'Lock' : '鎖塔',
+        label: pickLang(lang, '冰凍鎖塔', '冰冻锁塔', 'Freezes Towers'),
+        shortLabel: pickLang(lang, '鎖塔', '锁塔', 'Lock'),
         symbol: '❄',
         tone: 'ice',
-        description: isEn
-          ? 'Freezes towers within 70px for 6s on death, blocking fire & upgrades'
-          : '死亡時冰凍 70px 內砲塔 6 秒使其無法開火或升級',
+        description: pickLang(
+          lang,
+          '死亡時冰凍 70px 內砲塔 6 秒使其無法開火或升級',
+          '死亡时冰冻 70px 内炮塔 6 秒使其无法开火或升级',
+          'Freezes towers within 70px for 6s on death, blocking fire & upgrades',
+        ),
         priority: 85,
       });
       break;
     case 'TYPE_DOWNGRADE':
       badges.push({
         id: 'downgrade',
-        label: isEn ? 'Downgrades' : '降級干擾',
-        shortLabel: isEn ? 'Down' : '降級',
+        label: pickLang(lang, '降級干擾', '降级干扰', 'Downgrades'),
+        shortLabel: pickLang(lang, '降級', '降级', 'Down'),
         symbol: '▼',
         tone: 'warn',
-        description: isEn
-          ? 'Disrupts and downgrades towers within 70px on death'
-          : '死亡時干擾 70px 內砲塔，使其降級或鎖定',
+        description: pickLang(
+          lang,
+          '死亡時干擾 70px 內砲塔，使其降級或鎖定',
+          '死亡时干扰 70px 内炮塔，使其降级或锁定',
+          'Disrupts and downgrades towers within 70px on death',
+        ),
         priority: 82,
       });
       break;
     case 'TYPE_SPAWN':
       badges.push({
         id: 'spawn',
-        label: isEn ? 'Summoner' : '召喚子怪',
-        shortLabel: isEn ? 'Spawn' : '召喚',
+        label: pickLang(lang, '召喚子怪', '召唤子怪', 'Summoner'),
+        shortLabel: pickLang(lang, '召喚', '召唤', 'Spawn'),
         symbol: '◎',
         tone: 'spawn',
-        description: isEn
-          ? 'Periodically spawns additional minions along the path'
-          : '行進期間會持續召喚額外子怪',
+        description: pickLang(
+          lang,
+          '行進期間會持續召喚額外子怪',
+          '行进期间会持续召唤额外子怪',
+          'Periodically spawns additional minions along the path',
+        ),
         priority: 75,
       });
       break;
     case 'TYPE_TRANSPORT':
       badges.push({
         id: 'transport',
-        label: isEn ? 'Drops Creeps' : '亡語放怪',
-        shortLabel: isEn ? 'Drop' : '放怪',
+        label: pickLang(lang, '亡語放怪', '亡语放怪', 'Drops Creeps'),
+        shortLabel: pickLang(lang, '放怪', '放怪', 'Drop'),
         symbol: '◈',
         tone: 'spawn',
-        description: isEn
-          ? 'Releases ground mutants upon being shot down'
-          : '遭擊落後會釋放攜帶的地面變種怪',
+        description: pickLang(
+          lang,
+          '遭擊落後會釋放攜帶的地面變種怪',
+          '遭击落后会释放携带的地面变种怪',
+          'Releases ground mutants upon being shot down',
+        ),
         priority: 70,
       });
       break;
     case 'TYPE_HEAL':
       badges.push({
         id: 'heal',
-        label: isEn ? 'Heal Aura' : '治療光環',
-        shortLabel: isEn ? 'Heal' : '治療',
+        label: pickLang(lang, '治療光環', '治疗光环', 'Heal Aura'),
+        shortLabel: pickLang(lang, '治療', '治疗', 'Heal'),
         symbol: '+',
         tone: 'heal',
-        description: isEn
-          ? 'Periodically restores HP to nearby enemies'
-          : '週期性為周圍怪物恢復血量',
+        description: pickLang(
+          lang,
+          '週期性為周圍怪物恢復血量',
+          '周期性为周围怪物恢复血量',
+          'Periodically restores HP to nearby enemies',
+        ),
         priority: 65,
       });
       break;
@@ -126,13 +146,16 @@ export function getEnemyThreatBadges(enemy: EnemyTemplate, lang: Language = 'zh'
   if (enemy.layer === 'air') {
     badges.push({
       id: 'air',
-      label: isEn ? 'Air Unit' : '空中單位',
-      shortLabel: isEn ? 'Air' : '空中',
+      label: pickLang(lang, '空中單位', '空中单位', 'Air Unit'),
+      shortLabel: pickLang(lang, '空中', '空中', 'Air'),
       symbol: '▲',
       tone: 'air',
-      description: isEn
-        ? 'Flying unit; can only be targeted by Air or Ground+Air towers'
-        : '飛行單位，僅能由對空或地空砲塔攻擊',
+      description: pickLang(
+        lang,
+        '飛行單位，僅能由對空或地空砲塔攻擊',
+        '飞行单位，仅能由对空或地空炮塔攻击',
+        'Flying unit; can only be targeted by Air or Ground+Air towers',
+      ),
       priority: 60,
     });
   }
@@ -142,7 +165,7 @@ export function getEnemyThreatBadges(enemy: EnemyTemplate, lang: Language = 'zh'
 
 export function collectWaveThreatBadges(
   enemies: EnemyTemplate[],
-  lang: Language = 'zh',
+  lang: Language = 'zh-TW',
 ): ThreatBadge[] {
   const byId = new Map<string, ThreatBadge>();
   for (const enemy of enemies) {

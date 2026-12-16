@@ -42,6 +42,7 @@ import type {
   GamePhase,
   GameSpeed,
   GameState,
+  Language,
   MapTemplate,
   PlayerProgress,
   RawGameData,
@@ -224,6 +225,7 @@ interface GameStore {
   toggleMuteAction: () => void;
   updateAudioSettingsAction: (patch: Partial<AudioSettings>) => void;
   resetAudioSettingsAction: () => void;
+  setLanguageAction: (language: Language) => void;
   toggleLanguageAction: () => void;
   toggleAutoPauseOnHideAction: () => void;
   toggleConfirmDangerousActionsAction: () => void;
@@ -246,6 +248,12 @@ let lastHudSyncElapsed = -1;
 let matchOutcomeRecorded = false;
 const autoPickupFirstSeenMs = new Map<number, number>();
 const AUTO_PICKUP_DELAY_MS = 280;
+
+function syncDocumentLanguage(lang: Language): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.lang =
+    lang === 'en' ? 'en' : lang === 'zh-CN' ? 'zh-Hans' : 'zh-Hant';
+}
 
 export const useGameStore = create<GameStore>((set, get) => ({
   loading: false,
@@ -283,6 +291,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
       const spriteManifest = rawSpriteManifest ? normalizeSpriteManifest(rawSpriteManifest) : null;
       const catalog = buildGameDataCatalog(raw);
       const saved = loadPlayerProgress();
+      syncDocumentLanguage(saved.language);
       soundEngine.setMuted(saved.muted);
       soundEngine.setAudioSettings(saved.audio);
 
@@ -605,7 +614,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
     set({
       hud: toHudSnapshot(engineState),
-      ...(!nextPaused && lastToast?.includes('自動暫停') ? { lastToast: null } : {}),
+      ...(!nextPaused &&
+      (lastToast?.includes('自動暫停') ||
+        lastToast?.includes('自动暂停') ||
+        lastToast?.includes('Auto-paused'))
+        ? { lastToast: null }
+        : {}),
     });
   },
 
@@ -618,7 +632,12 @@ export const useGameStore = create<GameStore>((set, get) => ({
     }
     set({
       hud: toHudSnapshot(engineState),
-      ...(!paused && lastToast?.includes('自動暫停') ? { lastToast: null } : {}),
+      ...(!paused &&
+      (lastToast?.includes('自動暫停') ||
+        lastToast?.includes('自动暂停') ||
+        lastToast?.includes('Auto-paused'))
+        ? { lastToast: null }
+        : {}),
     });
   },
 
@@ -685,9 +704,18 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ progress: next });
   },
 
+  setLanguageAction: (language) => {
+    const next: PlayerProgress = { ...get().progress, language };
+    syncDocumentLanguage(language);
+    savePlayerProgress(next);
+    set({ progress: next });
+  },
+
   toggleLanguageAction: () => {
-    const nextLang: 'zh' | 'en' = get().progress.language === 'zh' ? 'en' : 'zh';
+    const cur = get().progress.language;
+    const nextLang: Language = cur === 'zh-TW' ? 'zh-CN' : cur === 'zh-CN' ? 'en' : 'zh-TW';
     const next: PlayerProgress = { ...get().progress, language: nextLang };
+    syncDocumentLanguage(nextLang);
     savePlayerProgress(next);
     set({ progress: next });
   },
@@ -799,6 +827,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   resetProgressAction: () => {
     const fresh = createDefaultProgress();
+    syncDocumentLanguage(fresh.language);
     soundEngine.setMuted(fresh.muted);
     soundEngine.setAudioSettings(fresh.audio);
     savePlayerProgress(fresh);

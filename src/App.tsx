@@ -20,7 +20,7 @@ import {
 } from './engine/rules/sharedRules.ts';
 import { useFullscreen } from './hooks/useFullscreen.ts';
 import { useGameStore } from './store/useGameStore.ts';
-import { getTowerDisplayName } from './utils/i18n.ts';
+import { getDifficultyShortLabel, getTowerDisplayName, pickLang } from './utils/i18n.ts';
 
 export function App() {
   const loading = useGameStore((s) => s.loading);
@@ -40,8 +40,6 @@ export function App() {
   const shellRef = useRef<HTMLDivElement>(null);
   const { isFullscreen, isTheaterMode, toggleFullscreen, exitFullscreen } = useFullscreen(shellRef);
 
-  const isZh = language === 'zh';
-
   const openConfirmAction = useCallback((req: ConfirmActionRequest) => {
     const store = useGameStore.getState();
     pausedBeforeConfirmRef.current = Boolean(store.engineState?.paused);
@@ -60,7 +58,7 @@ export function App() {
     const store = useGameStore.getState();
     const currentHud = store.hud;
     if (!currentHud) return;
-    const zh = store.progress.language === 'zh';
+    const lang = store.progress.language;
     const inProgress =
       currentHud.phase === 'playing' &&
       (currentHud.currentWave > 0 || currentHud.towerCount > 0 || currentHud.elapsedMs > 5000);
@@ -70,14 +68,20 @@ export function App() {
           ? Math.round((currentHud.livesHp / currentHud.maxLivesHp) * 100)
           : 0;
       openConfirmAction({
-        title: zh ? '確認重新開始關卡' : 'Confirm Restart Map',
-        message: zh
-          ? '目前戰局尚未結束，重新開始將清空所有已建砲塔與波次進度。'
-          : 'This match is still in progress. Restarting will clear all towers and wave progress.',
-        detail: zh
-          ? `目前進度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 基地 HP ${Math.ceil(currentHud.livesHp)}/${currentHud.maxLivesHp}（${hpPct}%） · 已建 ${currentHud.towerCount} 座砲塔`
-          : `Progress: Wave ${currentHud.currentWave}/${currentHud.totalWaves} · Vault HP ${Math.ceil(currentHud.livesHp)}/${currentHud.maxLivesHp} (${hpPct}%) · ${currentHud.towerCount} towers`,
-        confirmLabel: zh ? '確定重新開始' : 'Restart Map',
+        title: pickLang(lang, '確認重新開始關卡', '确认重新开始关卡', 'Confirm Restart Map'),
+        message: pickLang(
+          lang,
+          '目前戰局尚未結束，重新開始將清空所有已建砲塔與波次進度。',
+          '当前战局尚未结束，重新开始将清空所有已建炮塔与波次进度。',
+          'This match is still in progress. Restarting will clear all towers and wave progress.',
+        ),
+        detail: pickLang(
+          lang,
+          `目前進度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 基地 HP ${Math.ceil(currentHud.livesHp)}/${currentHud.maxLivesHp}（${hpPct}%） · 已建 ${currentHud.towerCount} 座砲塔`,
+          `当前进度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 基地 HP ${Math.ceil(currentHud.livesHp)}/${currentHud.maxLivesHp}（${hpPct}%） · 已建 ${currentHud.towerCount} 座炮塔`,
+          `Progress: Wave ${currentHud.currentWave}/${currentHud.totalWaves} · Vault HP ${Math.ceil(currentHud.livesHp)}/${currentHud.maxLivesHp} (${hpPct}%) · ${currentHud.towerCount} towers`,
+        ),
+        confirmLabel: pickLang(lang, '確定重新開始', '确定重新开始', 'Restart Map'),
         tone: 'danger',
         onConfirm: () => store.restartMatch(),
       });
@@ -92,23 +96,35 @@ export function App() {
       const currentHud = store.hud;
       const catalog = store.catalog;
       if (!currentHud || !catalog || currentHud.difficultyIndex === difficultyIndex) return;
-      const zh = store.progress.language === 'zh';
+      const lang = store.progress.language;
       const map = catalog.mapsById.get(currentHud.mapId);
-      const diffName =
+      const rawDiffName =
         map?.difficulty_multipliers.levels[difficultyIndex] ?? `Difficulty ${difficultyIndex}`;
+      const diffName = getDifficultyShortLabel(rawDiffName, lang);
       const inProgress =
         currentHud.phase === 'playing' &&
         (currentHud.currentWave > 0 || currentHud.towerCount > 0 || currentHud.elapsedMs > 5000);
       if (store.progress.confirmDangerousActions && inProgress) {
         openConfirmAction({
-          title: zh ? '確認切換難度' : 'Confirm Difficulty Change',
-          message: zh
-            ? `切換難度至「${diffName}」將會重置目前戰局並重新開局，確定要切換嗎？`
-            : `Switching difficulty to "${diffName}" will reset the current match. Continue?`,
-          detail: zh
-            ? `目前進度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 已建 ${currentHud.towerCount} 座砲塔`
-            : `Progress: Wave ${currentHud.currentWave}/${currentHud.totalWaves} · ${currentHud.towerCount} towers`,
-          confirmLabel: zh ? `切換為 ${diffName}` : `Switch to ${diffName}`,
+          title: pickLang(lang, '確認切換難度', '确认切换难度', 'Confirm Difficulty Change'),
+          message: pickLang(
+            lang,
+            `切換難度至「${diffName}」將會重置目前戰局並重新開局，確定要切換嗎？`,
+            `切换难度至“${diffName}”将会重置当前战局并重新开局，确定要切换吗？`,
+            `Switching difficulty to "${diffName}" will reset the current match. Continue?`,
+          ),
+          detail: pickLang(
+            lang,
+            `目前進度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 已建 ${currentHud.towerCount} 座砲塔`,
+            `当前进度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 已建 ${currentHud.towerCount} 座炮塔`,
+            `Progress: Wave ${currentHud.currentWave}/${currentHud.totalWaves} · ${currentHud.towerCount} towers`,
+          ),
+          confirmLabel: pickLang(
+            lang,
+            `切換為 ${diffName}`,
+            `切换为 ${diffName}`,
+            `Switch to ${diffName}`,
+          ),
           tone: 'warn',
           onConfirm: () => store.restartMatch({ difficultyIndex }),
         });
@@ -123,29 +139,36 @@ export function App() {
     const store = useGameStore.getState();
     const currentHud = store.hud;
     if (!currentHud) return;
-    const zh = store.progress.language === 'zh';
+    const lang = store.progress.language;
     const nextMode = currentHud.mode === 'survival' ? 'campaign' : 'survival';
     const nextLabel =
       nextMode === 'survival'
-        ? zh
-          ? '無盡生存模式'
-          : 'Survival Mode'
-        : zh
-          ? '戰役模式'
-          : 'Campaign Mode';
+        ? pickLang(lang, '無盡生存模式', '无尽生存模式', 'Survival Mode')
+        : pickLang(lang, '戰役模式', '战役模式', 'Campaign Mode');
     const inProgress =
       currentHud.phase === 'playing' &&
       (currentHud.currentWave > 0 || currentHud.towerCount > 0 || currentHud.elapsedMs > 5000);
     if (store.progress.confirmDangerousActions && inProgress) {
       openConfirmAction({
-        title: zh ? '確認切換遊戲模式' : 'Confirm Mode Switch',
-        message: zh
-          ? `切換為「${nextLabel}」將會重置目前戰局並重新開局，確定要切換嗎？`
-          : `Switching to ${nextLabel} will reset the current match. Continue?`,
-        detail: zh
-          ? `目前進度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 已建 ${currentHud.towerCount} 座砲塔`
-          : `Progress: Wave ${currentHud.currentWave}/${currentHud.totalWaves} · ${currentHud.towerCount} towers`,
-        confirmLabel: zh ? `切換至${nextLabel}` : `Switch to ${nextLabel}`,
+        title: pickLang(lang, '確認切換遊戲模式', '确认切换游戏模式', 'Confirm Mode Switch'),
+        message: pickLang(
+          lang,
+          `切換為「${nextLabel}」將會重置目前戰局並重新開局，確定要切換嗎？`,
+          `切换为“${nextLabel}”将会重置当前战局并重新开局，确定要切换吗？`,
+          `Switching to ${nextLabel} will reset the current match. Continue?`,
+        ),
+        detail: pickLang(
+          lang,
+          `目前進度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 已建 ${currentHud.towerCount} 座砲塔`,
+          `当前进度：第 ${currentHud.currentWave}/${currentHud.totalWaves} 波 · 已建 ${currentHud.towerCount} 座炮塔`,
+          `Progress: Wave ${currentHud.currentWave}/${currentHud.totalWaves} · ${currentHud.towerCount} towers`,
+        ),
+        confirmLabel: pickLang(
+          lang,
+          `切換至${nextLabel}`,
+          `切换至${nextLabel}`,
+          `Switch to ${nextLabel}`,
+        ),
         tone: 'warn',
         onConfirm: () => store.restartMatch({ mode: nextMode }),
       });
@@ -158,19 +181,30 @@ export function App() {
     const store = useGameStore.getState();
     const currentHud = store.hud;
     if (!currentHud || currentHud.phase !== 'playing') return;
-    const zh = store.progress.language === 'zh';
+    const lang = store.progress.language;
     const hpRatio = currentHud.maxLivesHp > 0 ? currentHud.livesHp / currentHud.maxLivesHp : 1;
     if (store.progress.confirmDangerousActions && hpRatio < 0.35) {
       const hpPct = Math.round(hpRatio * 100);
       openConfirmAction({
-        title: zh ? '低血量警示：確認提前下一波' : 'Low HP Warning: Call Next Wave',
-        message: zh
-          ? `目前基地生命值偏低（僅剩 ${hpPct}%），提前呼叫下一波可能導致防線崩潰，確定要立即出怪嗎？`
-          : `Vault HP is low (${hpPct}%). Calling the next wave early may overwhelm your defense. Proceed?`,
-        detail: zh
-          ? `基地 HP：${Math.ceil(currentHud.livesHp)} / ${currentHud.maxLivesHp} · 即將來襲：W${currentHud.nextWaveNumber ?? currentHud.currentWave + 1}`
-          : `Vault HP: ${Math.ceil(currentHud.livesHp)} / ${currentHud.maxLivesHp} · Incoming: W${currentHud.nextWaveNumber ?? currentHud.currentWave + 1}`,
-        confirmLabel: zh ? '仍要提前下一波' : 'Call Wave Anyway',
+        title: pickLang(
+          lang,
+          '低血量警示：確認提前下一波',
+          '低血量警示：确认提前下一波',
+          'Low HP Warning: Call Next Wave',
+        ),
+        message: pickLang(
+          lang,
+          `目前基地生命值偏低（僅剩 ${hpPct}%），提前呼叫下一波可能導致防線崩潰，確定要立即出怪嗎？`,
+          `当前基地生命值偏低（仅剩 ${hpPct}%），提前呼叫下一波可能导致防线崩溃，确定要立即出怪吗？`,
+          `Vault HP is low (${hpPct}%). Calling the next wave early may overwhelm your defense. Proceed?`,
+        ),
+        detail: pickLang(
+          lang,
+          `基地 HP：${Math.ceil(currentHud.livesHp)} / ${currentHud.maxLivesHp} · 即將來襲：W${currentHud.nextWaveNumber ?? currentHud.currentWave + 1}`,
+          `基地 HP：${Math.ceil(currentHud.livesHp)} / ${currentHud.maxLivesHp} · 即将来袭：W${currentHud.nextWaveNumber ?? currentHud.currentWave + 1}`,
+          `Vault HP: ${Math.ceil(currentHud.livesHp)} / ${currentHud.maxLivesHp} · Incoming: W${currentHud.nextWaveNumber ?? currentHud.currentWave + 1}`,
+        ),
+        confirmLabel: pickLang(lang, '仍要提前下一波', '仍要提前下一波', 'Call Wave Anyway'),
         tone: 'warn',
         onConfirm: () => {
           store.callNextWaveAction();
@@ -189,7 +223,6 @@ export function App() {
       return;
     }
     const lang = store.progress.language;
-    const zh = lang === 'zh';
     const hpRatio = currentHud.maxLivesHp > 0 ? currentHud.livesHp / currentHud.maxLivesHp : 1;
     if (store.progress.confirmDangerousActions && hpRatio < 0.35) {
       const tower = currentHud.selectedTower;
@@ -199,16 +232,34 @@ export function App() {
         map?.sell_refund_ratio ?? catalog.raw.economy_and_rules.sell_refund_ratio ?? 0.8;
       const refund = getTowerSellRefund(tower.investedCost, ratio);
       const hpPct = Math.round(hpRatio * 100);
-      const towerName = tpl ? getTowerDisplayName(tpl, lang) : zh ? '砲塔' : 'Tower';
+      const towerName = tpl
+        ? getTowerDisplayName(tpl, lang)
+        : pickLang(lang, '砲塔', '炮塔', 'Tower');
       openConfirmAction({
-        title: zh ? '低血量警示：確認出售砲塔' : 'Low HP Warning: Confirm Sell Tower',
-        message: zh
-          ? `目前基地生命值僅剩 ${hpPct}%，確定要出售「${towerName} Lv.${tower.levelIndex + 1}」嗎？`
-          : `Vault HP is at ${hpPct}%. Are you sure you want to sell ${towerName} Lv.${tower.levelIndex + 1}?`,
-        detail: zh
-          ? `出售退費：+$${refund}（原投資 $${tower.investedCost}） · 戰績 ${tower.kills} 殺 / ${Math.round(tower.totalDamage)} 傷`
-          : `Refund: +$${refund} (Invested $${tower.investedCost}) · ${tower.kills} kills / ${Math.round(tower.totalDamage)} DMG`,
-        confirmLabel: zh ? `確定出售 +$${refund}` : `Sell +$${refund}`,
+        title: pickLang(
+          lang,
+          '低血量警示：確認出售砲塔',
+          '低血量警示：确认出售炮塔',
+          'Low HP Warning: Confirm Sell Tower',
+        ),
+        message: pickLang(
+          lang,
+          `目前基地生命值僅剩 ${hpPct}%，確定要出售「${towerName} Lv.${tower.levelIndex + 1}」嗎？`,
+          `当前基地生命值仅剩 ${hpPct}%，确定要出售“${towerName} Lv.${tower.levelIndex + 1}”吗？`,
+          `Vault HP is at ${hpPct}%. Are you sure you want to sell ${towerName} Lv.${tower.levelIndex + 1}?`,
+        ),
+        detail: pickLang(
+          lang,
+          `出售退費：+$${refund}（原投資 $${tower.investedCost}） · 戰績 ${tower.kills} 殺 / ${Math.round(tower.totalDamage)} 傷`,
+          `出售退费：+$${refund}（原投资 $${tower.investedCost}） · 战绩 ${tower.kills} 杀 / ${Math.round(tower.totalDamage)} 伤`,
+          `Refund: +$${refund} (Invested $${tower.investedCost}) · ${tower.kills} kills / ${Math.round(tower.totalDamage)} DMG`,
+        ),
+        confirmLabel: pickLang(
+          lang,
+          `確定出售 +$${refund}`,
+          `确定出售 +$${refund}`,
+          `Sell +$${refund}`,
+        ),
         tone: 'danger',
         onConfirm: () => {
           store.sellSelectedTowerAction();
@@ -248,9 +299,12 @@ export function App() {
       ) {
         store.setPausedAction(true);
         store.setToastAction(
-          store.progress.language === 'zh'
-            ? '已於切換分頁時自動暫停（按空白鍵或「繼續」恢復）'
-            : 'Auto-paused when switching tabs (press Space or Resume to continue)',
+          pickLang(
+            store.progress.language,
+            '已於切換分頁時自動暫停（按空白鍵或「繼續」恢復）',
+            '已于切换标签页时自动暂停（按空格键或“继续”恢复）',
+            'Auto-paused when switching tabs (press Space or Resume to continue)',
+          ),
         );
       }
     };
@@ -293,9 +347,12 @@ export function App() {
 
         if (upgradeable.length === 0) {
           store.setToastAction(
-            store.progress.language === 'zh'
-              ? '目前沒有可立即升級的砲塔'
-              : 'No towers are currently upgradeable',
+            pickLang(
+              store.progress.language,
+              '目前沒有可立即升級的砲塔',
+              '当前没有可立即升级的炮塔',
+              'No towers are currently upgradeable',
+            ),
           );
           return;
         }
@@ -441,14 +498,17 @@ export function App() {
       <main className="loading-screen">
         {error ? (
           <div className="error-card">
-            <h1>{isZh ? '資料載入失敗' : 'Failed to Load Game Data'}</h1>
+            <h1>{pickLang(language, '資料載入失敗', '数据加载失败', 'Failed to Load Game Data')}</h1>
             <p>{error}</p>
           </div>
         ) : (
           <div className="loading-card">
-            {isZh
-              ? '正在載入 GRave Defense HD 全戰役、精靈與遊戲資料…'
-              : 'Loading GRave Defense HD campaigns, sprites, and game data…'}
+            {pickLang(
+              language,
+              '正在載入 GRave Defense HD 全戰役、精靈與遊戲資料…',
+              '正在加载 GRave Defense HD 全战役、精灵与游戏数据…',
+              'Loading GRave Defense HD campaigns, sprites, and game data…',
+            )}
           </div>
         )}
       </main>

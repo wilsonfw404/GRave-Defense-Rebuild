@@ -11,6 +11,7 @@ import {
 } from 'pixi.js';
 import { distanceSq, getTowerLevelData, getTowerVisualTier } from '../engine/rules/sharedRules.ts';
 import { resolveAssetUrl } from '../utils/assetUrl.ts';
+import { localizeEngineMessage } from '../utils/i18n.ts';
 import { isBossEnemyId } from '../utils/tacticalMeta.ts';
 import {
   createAmbientParticles,
@@ -23,6 +24,7 @@ import type {
   CreepInstance,
   GameDataCatalog,
   GameState,
+  Language,
   MapTemplate,
   Point2D,
   SpriteAnimationDef,
@@ -87,6 +89,7 @@ export interface BattlefieldRenderOverlays {
   previewBuildTowerId?: number | null;
   previewWavePathIds?: string[] | null;
   deltaMs?: number;
+  language?: Language;
   hdEffectsEnabled?: boolean;
   casSharpenEnabled?: boolean;
   screenShakeEnabled?: boolean;
@@ -2343,7 +2346,7 @@ export class BattlefieldRenderer {
           this.fxLayer.addChild(label);
         }
         label.visible = true;
-        label.text = fx.text;
+        label.text = overlays?.language ? localizeEngineMessage(fx.text, overlays.language) : fx.text;
         label.x = fx.x;
         label.y = fx.y - progress * 14;
         label.alpha = alpha;

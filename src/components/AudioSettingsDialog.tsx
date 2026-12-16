@@ -3,12 +3,15 @@ import { useEffect, useId, useRef } from 'react';
 import { soundEngine } from '../audio/soundEngine.ts';
 import type { AudioSettings } from '../engine/types.ts';
 import { useGameStore } from '../store/useGameStore.ts';
+import { pickLang } from '../utils/i18n.ts';
 
 interface SliderConfig {
   key: keyof AudioSettings;
-  labelZh: string;
+  labelTw: string;
+  labelCn: string;
   labelEn: string;
-  descZh: string;
+  descTw: string;
+  descCn: string;
   descEn: string;
   previewChannel?: 'sfx' | 'enemy' | 'ui';
 }
@@ -16,39 +19,49 @@ interface SliderConfig {
 const SLIDERS: SliderConfig[] = [
   {
     key: 'masterVolume',
-    labelZh: '主音量',
+    labelTw: '主音量',
+    labelCn: '主音量',
     labelEn: 'Master Volume',
-    descZh: '控制所有音樂與音效的總輸出音量',
+    descTw: '控制所有音樂與音效的總輸出音量',
+    descCn: '控制所有音乐与音效的总输出音量',
     descEn: 'Overall output gain for all music and sound effects',
   },
   {
     key: 'bgmVolume',
-    labelZh: '背景音樂 (BGM)',
+    labelTw: '背景音樂 (BGM)',
+    labelCn: '背景音乐 (BGM)',
     labelEn: 'Background Music',
-    descZh: '戰場循環背景音樂 (level_bg)',
+    descTw: '戰場循環背景音樂 (level_bg)',
+    descCn: '战场循环背景音乐 (level_bg)',
     descEn: 'Battleground looping background music',
   },
   {
     key: 'sfxVolume',
-    labelZh: '砲塔與戰鬥音效',
+    labelTw: '砲塔與戰鬥音效',
+    labelCn: '炮塔与战斗音效',
     labelEn: 'Tower & Combat SFX',
-    descZh: '砲塔開火、雷射、電擊、冰凍、火箭與地雷爆炸',
+    descTw: '砲塔開火、雷射、電擊、冰凍、火箭與地雷爆炸',
+    descCn: '炮塔开火、激光、电击、冰冻、火箭与地雷爆炸',
     descEn: 'Turret shots, lasers, lightning, frost, rockets, and explosions',
     previewChannel: 'sfx',
   },
   {
     key: 'enemyVolume',
-    labelZh: '怪物音效',
+    labelTw: '怪物音效',
+    labelCn: '怪物音效',
     labelEn: 'Enemy SFX',
-    descZh: '各類怪物擊殺、自爆與特殊敵人音效',
+    descTw: '各類怪物擊殺、自爆與特殊敵人音效',
+    descCn: '各类怪物击杀、自爆与特殊敌人音效',
     descEn: 'Creep defeat, kamikaze, and special enemy audio cues',
     previewChannel: 'enemy',
   },
   {
     key: 'uiVolume',
-    labelZh: '介面與事件音效',
+    labelTw: '介面與事件音效',
+    labelCn: '界面与事件音效',
     labelEn: 'UI & Event SFX',
-    descZh: '選取點擊、建塔升級、出售、掉落道具與波次提示',
+    descTw: '選取點擊、建塔升級、出售、掉落道具與波次提示',
+    descCn: '选取点击、建塔升级、出售、掉落道具与波次提示',
     descEn: 'Clicks, build/upgrade, sell, bonus pickups, and wave alerts',
     previewChannel: 'ui',
   },
@@ -59,7 +72,7 @@ export function AudioMixerPanel() {
   const toggleMuteAction = useGameStore((s) => s.toggleMuteAction);
   const updateAudioSettingsAction = useGameStore((s) => s.updateAudioSettingsAction);
   const resetAudioSettingsAction = useGameStore((s) => s.resetAudioSettingsAction);
-  const isZh = progress.language === 'zh';
+  const lang = progress.language;
 
   return (
     <div className="audio-mixer-panel">
@@ -72,12 +85,8 @@ export function AudioMixerPanel() {
           {progress.muted ? <VolumeX size={15} /> : <Volume2 size={15} />}
           <span>
             {progress.muted
-              ? isZh
-                ? '目前狀態：全部靜音'
-                : 'Audio: Muted'
-              : isZh
-                ? '目前狀態：聲音開啟'
-                : 'Audio: Enabled'}
+              ? pickLang(lang, '目前狀態：全部靜音', '当前状态：全部静音', 'Audio: Muted')
+              : pickLang(lang, '目前狀態：聲音開啟', '当前状态：声音开启', 'Audio: Enabled')}
           </span>
         </button>
 
@@ -88,10 +97,15 @@ export function AudioMixerPanel() {
             resetAudioSettingsAction();
             soundEngine.playUi('select');
           }}
-          title={isZh ? '恢復預設音量設定' : 'Reset audio volumes to defaults'}
+          title={pickLang(
+            lang,
+            '恢復預設音量設定',
+            '恢复默认音量设置',
+            'Reset audio volumes to defaults',
+          )}
         >
           <RotateCcw size={13} />
-          <span>{isZh ? '恢復預設' : 'Reset'}</span>
+          <span>{pickLang(lang, '恢復預設', '恢复默认', 'Reset')}</span>
         </button>
       </div>
 
@@ -103,18 +117,24 @@ export function AudioMixerPanel() {
             <div key={item.key} className="audio-slider-row">
               <div className="audio-slider-head">
                 <label htmlFor={`audio-slider-${item.key}`} className="audio-slider-label">
-                  <strong>{isZh ? item.labelZh : item.labelEn}</strong>
-                  <span className="audio-slider-desc">{isZh ? item.descZh : item.descEn}</span>
+                  <strong>{pickLang(lang, item.labelTw, item.labelCn, item.labelEn)}</strong>
+                  <span className="audio-slider-desc">
+                    {pickLang(lang, item.descTw, item.descCn, item.descEn)}
+                  </span>
                 </label>
                 <div className="audio-slider-actions">
                   {item.previewChannel && (
                     <button
                       type="button"
                       className="btn-ghost-sm"
-                      disabled={progress.muted || pct === 0 || Math.round(progress.audio.masterVolume * 100) === 0}
+                      disabled={
+                        progress.muted ||
+                        pct === 0 ||
+                        Math.round(progress.audio.masterVolume * 100) === 0
+                      }
                       onClick={() => soundEngine.playPreview(item.previewChannel!)}
                     >
-                      {isZh ? '試聽' : 'Test'}
+                      {pickLang(lang, '試聽', '试听', 'Test')}
                     </button>
                   )}
                   <span className="audio-pct-badge">{pct}%</span>
@@ -151,8 +171,7 @@ export function AudioSettingsDialog({
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const language = useGameStore((s) => s.progress.language);
-  const isZh = language === 'zh';
+  const lang = useGameStore((s) => s.progress.language);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -212,7 +231,12 @@ export function AudioSettingsDialog({
         <div className="tower-card-title-wrap">
           <SlidersHorizontal size={18} />
           <h1 id={titleId} className="dialog-title">
-            {isZh ? '音量與音效設定（Audio Config）' : 'Audio Volume Configuration'}
+            {pickLang(
+              lang,
+              '音量與音效設定（Audio Config）',
+              '音量与音效设置（Audio Config）',
+              'Audio Volume Configuration',
+            )}
           </h1>
         </div>
       </div>
@@ -223,7 +247,7 @@ export function AudioSettingsDialog({
 
       <form method="dialog" className="dialog-actions">
         <button value="close" className="btn-primary" autoFocus>
-          {isZh ? '完成' : 'Done'}
+          {pickLang(lang, '完成', '完成', 'Done')}
         </button>
       </form>
     </dialog>

@@ -9,7 +9,7 @@ import {
   type CameraTransform,
 } from '../render/BattlefieldRenderer.ts';
 import { getSelectedTowerDetails, useGameStore } from '../store/useGameStore.ts';
-import { getEnemyDisplayName, getTowerDisplayName } from '../utils/i18n.ts';
+import { getEnemyDisplayName, getTowerDisplayName, pickLang } from '../utils/i18n.ts';
 
 function findNearestSlot(
   x: number,
@@ -258,7 +258,6 @@ export function PixiBoard({
   const mapId = hud?.mapId ?? 0;
   const map = catalog?.mapsById.get(mapId);
   const lang = progress.language;
-  const isZh = lang === 'zh';
 
   const widthPx = map?.grid_size.width_px ?? 320;
   const heightPx = map?.grid_size.height_px ?? 480;
@@ -780,6 +779,7 @@ export function PixiBoard({
             previewBuildTowerId: store.previewBuildTowerId,
             previewWavePathIds,
             deltaMs: ticker.deltaMS,
+            language: store.progress.language,
             hdEffectsEnabled: store.progress.hdEffectsEnabled,
             casSharpenEnabled: store.progress.casSharpenEnabled,
             screenShakeEnabled: store.progress.screenShakeEnabled,
@@ -826,7 +826,7 @@ export function PixiBoard({
         className="boss-banner-stack"
         role="status"
         aria-live="polite"
-        aria-label={isZh ? '頭目戰血條' : 'Boss health bar'}
+        aria-label={pickLang(lang, '頭目戰血條', '头目战血条', 'Boss health bar')}
       >
         {activeBosses.map((boss) => {
           const tpl = catalog.enemiesById.get(boss.templateId);
@@ -850,7 +850,7 @@ export function PixiBoard({
                   {boss.isAir && (
                     <span
                       className="boss-banner-air"
-                      title={isZh ? '空中頭目單位' : 'Flying Boss'}
+                      title={pickLang(lang, '空中頭目單位', '空中头目单位', 'Flying Boss')}
                     >
                       ▲
                     </span>
@@ -858,7 +858,12 @@ export function PixiBoard({
                   {boss.slowPct > 0 && (
                     <span
                       className="boss-banner-slow"
-                      title={isZh ? `減速 ${boss.slowPct}%` : `Slowed ${boss.slowPct}%`}
+                      title={pickLang(
+                        lang,
+                        `減速 ${boss.slowPct}%`,
+                        `减速 ${boss.slowPct}%`,
+                        `Slowed ${boss.slowPct}%`,
+                      )}
                     >
                       ❄
                     </span>
@@ -914,12 +919,13 @@ export function PixiBoard({
               disabled: !canUpgrade,
               label:
                 selectedDetails.upgradeCost !== null
-                  ? isZh
-                    ? `升級 Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`
-                    : `Upgrade Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`
-                  : isZh
-                    ? '已滿級 Lv.5'
-                    : 'Max Lv.5',
+                  ? pickLang(
+                      lang,
+                      `升級 Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`,
+                      `升级 Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`,
+                      `Upgrade Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`,
+                    )
+                  : pickLang(lang, '已滿級 Lv.5', '已满级 Lv.5', 'Max Lv.5'),
               subText:
                 selectedDetails.upgradeCost !== null ? `$${selectedDetails.upgradeCost}` : 'MAX',
               onClick: () => {
@@ -930,9 +936,12 @@ export function PixiBoard({
               key: 'sell',
               kind: 'sell' as const,
               disabled: false,
-              label: isZh
-                ? `出售 +$${selectedDetails.sellRefund}`
-                : `Sell +$${selectedDetails.sellRefund}`,
+              label: pickLang(
+                lang,
+                `出售 +$${selectedDetails.sellRefund}`,
+                `出售 +$${selectedDetails.sellRefund}`,
+                `Sell +$${selectedDetails.sellRefund}`,
+              ),
               subText: `+$${selectedDetails.sellRefund}`,
               onClick: () => {
                 if (onRequestSellTower) onRequestSellTower();
@@ -943,7 +952,7 @@ export function PixiBoard({
               key: 'close',
               kind: 'close' as const,
               disabled: false,
-              label: isZh ? '關閉輪盤' : 'Close menu',
+              label: pickLang(lang, '關閉輪盤', '关闭轮盘', 'Close menu'),
               subText: '',
               onClick: () => selectSlotAction(null),
             },
@@ -961,7 +970,12 @@ export function PixiBoard({
             <div
               className="radial-menu-overlay"
               role="group"
-              aria-label={isZh ? '砲塔環形快捷操作' : 'Tower radial quick actions'}
+              aria-label={pickLang(
+                lang,
+                '砲塔環形快捷操作',
+                '炮塔环形快捷操作',
+                'Tower radial quick actions',
+              )}
             >
               <div
                 className="radial-ring-guide"
@@ -1015,7 +1029,12 @@ export function PixiBoard({
               <div
                 className="radial-menu-overlay"
                 role="group"
-                aria-label={isZh ? '快速建塔環形輪盤' : 'Quick build radial menu'}
+                aria-label={pickLang(
+                  lang,
+                  '快速建塔環形輪盤',
+                  '快速建塔环形轮盘',
+                  'Quick build radial menu',
+                )}
                 onMouseLeave={() => setPreviewBuildTowerId(null)}
               >
                 <div
@@ -1039,7 +1058,7 @@ export function PixiBoard({
                       style={{ left: `${positions[i].x}px`, top: `${positions[i].y}px` }}
                       aria-disabled={!affordable}
                       title={`${displayName} ($${cost})`}
-                      aria-label={`${isZh ? '建造' : 'Build'} ${displayName} ($${cost})`}
+                      aria-label={`${pickLang(lang, '建造', '建造', 'Build')} ${displayName} ($${cost})`}
                       onPointerDown={(e) => e.stopPropagation()}
                       onMouseEnter={() => setPreviewBuildTowerId(tid)}
                       onFocus={() => setPreviewBuildTowerId(tid)}
@@ -1080,7 +1099,12 @@ export function PixiBoard({
               <div
                 className="radial-menu-overlay"
                 role="group"
-                aria-label={isZh ? '畫布快速建塔選單' : 'Canvas tower build menu'}
+                aria-label={pickLang(
+                  lang,
+                  '畫布快速建塔選單',
+                  '画布快速建塔菜单',
+                  'Canvas tower build menu',
+                )}
               >
                 <div
                   className="radial-slot-anchor"
@@ -1101,9 +1125,12 @@ export function PixiBoard({
                 >
                   <div className="canvas-build-palette-head">
                     <span className="canvas-build-palette-title">
-                      {isZh
-                        ? `槽位 #${hud.selectedSlotIndex + 1} · ${availableTowerIds.length} 種砲塔`
-                        : `Slot #${hud.selectedSlotIndex + 1} · ${availableTowerIds.length} Towers`}
+                      {pickLang(
+                        lang,
+                        `槽位 #${hud.selectedSlotIndex + 1} · ${availableTowerIds.length} 種砲塔`,
+                        `槽位 #${hud.selectedSlotIndex + 1} · ${availableTowerIds.length} 种炮塔`,
+                        `Slot #${hud.selectedSlotIndex + 1} · ${availableTowerIds.length} Towers`,
+                      )}
                     </span>
                     <button
                       type="button"
@@ -1112,8 +1139,13 @@ export function PixiBoard({
                         e.stopPropagation();
                         selectSlotAction(null);
                       }}
-                      aria-label={isZh ? '關閉建塔選單' : 'Close tower menu'}
-                      title={isZh ? '關閉' : 'Close'}
+                      aria-label={pickLang(
+                        lang,
+                        '關閉建塔選單',
+                        '关闭建塔菜单',
+                        'Close tower menu',
+                      )}
+                      title={pickLang(lang, '關閉', '关闭', 'Close')}
                     >
                       <X size={13} aria-hidden="true" />
                     </button>
@@ -1140,7 +1172,7 @@ export function PixiBoard({
                           className={`canvas-palette-btn ${affordable ? '' : 'is-disabled'} ${isPreviewing ? 'is-previewing' : ''}`}
                           aria-disabled={!affordable}
                           title={`${displayName} ($${cost})`}
-                          aria-label={`${isZh ? '建造' : 'Build'} ${displayName} ($${cost})`}
+                          aria-label={`${pickLang(lang, '建造', '建造', 'Build')} ${displayName} ($${cost})`}
                           onMouseEnter={() => setPreviewBuildTowerId(tid)}
                           onFocus={() => setPreviewBuildTowerId(tid)}
                           onBlur={() => {
@@ -1191,7 +1223,7 @@ export function PixiBoard({
                 '--map-aspect': String(widthPx / heightPx),
               } as React.CSSProperties)
         }
-        aria-label={isZh ? '遊戲戰場畫布' : 'Battlefield canvas'}
+        aria-label={pickLang(lang, '遊戲戰場畫布', '游戏战场画布', 'Battlefield canvas')}
       >
         <div ref={hostRef} className="board-canvas-host" />
         {showLowHpVignette && (
@@ -1207,15 +1239,15 @@ export function PixiBoard({
       <div
         className="camera-controls"
         role="group"
-        aria-label={isZh ? '戰場視野縮放控制' : 'Battlefield zoom controls'}
+        aria-label={pickLang(lang, '戰場視野縮放控制', '战场视野缩放控制', 'Battlefield zoom controls')}
       >
         <button
           type="button"
           className="btn-camera"
           onClick={() => localCameraRef.current?.zoomBy(-0.35)}
           disabled={!isZoomed}
-          title={isZh ? '縮小視野（快捷鍵 -）' : 'Zoom out (-)'}
-          aria-label={isZh ? '縮小視野' : 'Zoom out'}
+          title={pickLang(lang, '縮小視野（快捷鍵 -）', '缩小视野（快捷键 -）', 'Zoom out (-)')}
+          aria-label={pickLang(lang, '縮小視野', '缩小视野', 'Zoom out')}
         >
           <ZoomOut size={15} aria-hidden="true" />
         </button>
@@ -1225,19 +1257,21 @@ export function PixiBoard({
           className={`btn-camera btn-camera-reset ${isZoomed ? 'is-zoomed' : ''}`}
           onClick={() => localCameraRef.current?.reset()}
           disabled={!isZoomed}
-          title={
-            isZh
-              ? '重置視野為 1x 全圖（快捷鍵 0，或雙擊空白處）'
-              : 'Reset zoom to 1x (hotkey 0, or double-tap empty space)'
-          }
+          title={pickLang(
+            lang,
+            '重置視野為 1x 全圖（快捷鍵 0，或雙擊空白處）',
+            '重置视野为 1x 全图（快捷键 0，或双击空白处）',
+            'Reset zoom to 1x (hotkey 0, or double-tap empty space)',
+          )}
           aria-label={
             isZoomed
-              ? isZh
-                ? `目前 ${zoomLevel.toFixed(1)} 倍，點擊重置為 1x 全圖`
-                : `Current zoom ${zoomLevel.toFixed(1)}x, click to reset to 1x`
-              : isZh
-                ? '目前為 1x 全圖'
-                : 'Currently at 1x full view'
+              ? pickLang(
+                  lang,
+                  `目前 ${zoomLevel.toFixed(1)} 倍，點擊重置為 1x 全圖`,
+                  `当前 ${zoomLevel.toFixed(1)} 倍，点击重置为 1x 全图`,
+                  `Current zoom ${zoomLevel.toFixed(1)}x, click to reset to 1x`,
+                )
+              : pickLang(lang, '目前為 1x 全圖', '当前为 1x 全图', 'Currently at 1x full view')
           }
         >
           {isZoomed && <RotateCcw size={13} aria-hidden="true" />}
@@ -1249,8 +1283,8 @@ export function PixiBoard({
           className="btn-camera"
           onClick={() => localCameraRef.current?.zoomBy(0.35)}
           disabled={zoomLevel >= BattlefieldRenderer.MAX_ZOOM - 0.01}
-          title={isZh ? '放大視野（快捷鍵 +）' : 'Zoom in (+)'}
-          aria-label={isZh ? '放大視野' : 'Zoom in'}
+          title={pickLang(lang, '放大視野（快捷鍵 +）', '放大视野（快捷键 +）', 'Zoom in (+)')}
+          aria-label={pickLang(lang, '放大視野', '放大视野', 'Zoom in')}
         >
           <ZoomIn size={15} aria-hidden="true" />
         </button>

@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { useGameStore } from '../store/useGameStore.ts';
 import { resolveAssetUrl } from '../utils/assetUrl.ts';
+import { pickLang } from '../utils/i18n.ts';
 
 export function MapThumbnail({
   background,
@@ -10,6 +12,7 @@ export function MapThumbnail({
   alt: string;
   className?: string;
 }) {
+  const language = useGameStore((s) => s.progress.language);
   const parts = background
     .split(',')
     .map((p) => p.trim())
@@ -40,14 +43,14 @@ export function MapThumbnail({
     <div className={`${className ?? ''} map-thumb-panoramic`} aria-label={alt}>
       <img
         src={resolveAssetUrl(`/assets/maps/${parts[0]}.jpg`)}
-        alt={`${alt} 左半`}
+        alt={`${alt} ${pickLang(language, '左半', '左半', 'Left')}`}
         className="map-thumb-left"
         loading="lazy"
         onError={() => setFailed(true)}
       />
       <img
         src={resolveAssetUrl(`/assets/maps/${parts[1]}.jpg`)}
-        alt={`${alt} 右半`}
+        alt={`${alt} ${pickLang(language, '右半', '右半', 'Right')}`}
         className="map-thumb-right"
         loading="lazy"
         onError={() => setFailed(true)}

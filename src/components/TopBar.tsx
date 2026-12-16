@@ -25,7 +25,14 @@ import {
 import { getPlayerRankProgress } from '../engine/rules/sharedRules.ts';
 import type { EnemyTemplate } from '../engine/types.ts';
 import { useGameStore } from '../store/useGameStore.ts';
-import { getMapDisplayName, getRankDisplayName } from '../utils/i18n.ts';
+import {
+  LANGUAGE_OPTIONS,
+  getDifficultyShortLabel,
+  getMapDisplayName,
+  getRankDisplayName,
+  pickLang,
+} from '../utils/i18n.ts';
+import type { Language } from '../engine/types.ts';
 import { collectWaveThreatBadges } from '../utils/tacticalMeta.ts';
 
 function formatSec(ms: number): string {
@@ -73,14 +80,13 @@ export function TopBar({
   const toggleTacticalOverlayAction = useGameStore((s) => s.toggleTacticalOverlayAction);
   const toggleSandboxTowersAction = useGameStore((s) => s.toggleSandboxTowersAction);
   const toggleMuteAction = useGameStore((s) => s.toggleMuteAction);
-  const toggleLanguageAction = useGameStore((s) => s.toggleLanguageAction);
+  const setLanguageAction = useGameStore((s) => s.setLanguageAction);
   const setPreviewWaveHover = useGameStore((s) => s.setPreviewWaveHover);
   const togglePreviewWavePinned = useGameStore((s) => s.togglePreviewWavePinned);
 
   if (!catalog || !hud) return null;
 
   const lang = progress.language;
-  const isZh = lang === 'zh';
   const map = catalog.mapsById.get(hud.mapId);
   const mapStory = storyData?.maps[String(hud.mapId)];
   const rankInfo = getPlayerRankProgress(catalog, progress.totalPoints);
@@ -124,11 +130,12 @@ export function TopBar({
       <div className="hud-metrics">
         <div
           className="metric-pill metric-hp"
-          title={
-            isZh
-              ? '基地總血量池（漏怪將扣除怪物剩餘 HP）'
-              : 'Vault Health Pool (leaked creeps subtract their remaining HP)'
-          }
+          title={pickLang(
+            lang,
+            '基地總血量池（漏怪將扣除怪物剩餘 HP）',
+            '基地总血量池（漏怪将扣除怪物剩余 HP）',
+            'Vault Health Pool (leaked creeps subtract their remaining HP)',
+          )}
         >
           <Shield size={16} aria-hidden="true" />
           <div className="metric-hp-col">
@@ -148,7 +155,10 @@ export function TopBar({
           </div>
         </div>
 
-        <div className="metric-pill metric-cash" title={isZh ? '可用金幣' : 'Available Gold'}>
+        <div
+          className="metric-pill metric-cash"
+          title={pickLang(lang, '可用金幣', '可用金币', 'Available Gold')}
+        >
           <Coins size={16} aria-hidden="true" />
           <span className="metric-value">${hud.cash}</span>
         </div>
@@ -157,12 +167,18 @@ export function TopBar({
           className={`metric-pill metric-wave ${previewWavePinned ? 'is-wave-pinned' : ''}`}
           title={
             nextWaveThreats.length > 0
-              ? isZh
-                ? `懸停預覽下一波路徑 · 威脅：${nextWaveThreats.map((t) => t.label).join('、')}`
-                : `Hover to preview next wave path · Threats: ${nextWaveThreats.map((t) => t.label).join(', ')}`
-              : isZh
-                ? '目前波次與下一波倒數（懸停預覽下一波進攻路徑）'
-                : 'Current wave & next wave countdown (hover to preview path)'
+              ? pickLang(
+                  lang,
+                  `懸停預覽下一波路徑 · 威脅：${nextWaveThreats.map((t) => t.label).join('、')}`,
+                  `悬停预览下一波路径 · 威胁：${nextWaveThreats.map((t) => t.label).join('、')}`,
+                  `Hover to preview next wave path · Threats: ${nextWaveThreats.map((t) => t.label).join(', ')}`,
+                )
+              : pickLang(
+                  lang,
+                  '目前波次與下一波倒數（懸停預覽下一波進攻路徑）',
+                  '当前波次与下一波倒数（悬停预览下一波进攻路径）',
+                  'Current wave & next wave countdown (hover to preview path)',
+                )
           }
           onMouseEnter={() => setPreviewWaveHover(true)}
           onMouseLeave={() => setPreviewWaveHover(false)}
@@ -182,14 +198,15 @@ export function TopBar({
             }}
             aria-haspopup="dialog"
             aria-expanded={wavesOpen}
-            title={
-              isZh
-                ? '點擊查看本關卡所有波次的敵人種類與數量'
-                : 'View all waves and enemy breakdown for this map'
-            }
+            title={pickLang(
+              lang,
+              '點擊查看本關卡所有波次的敵人種類與數量',
+              '点击查看本关卡所有波次的敌人种类与数量',
+              'View all waves and enemy breakdown for this map',
+            )}
           >
             <ListOrdered size={12} aria-hidden="true" />
-            <span>{isZh ? '全波次' : 'Waves'}</span>
+            <span>{pickLang(lang, '全波次', '全波次', 'Waves')}</span>
           </button>
           {topThreatBadges.length > 0 && (
             <button
@@ -197,11 +214,12 @@ export function TopBar({
               className="topbar-threat-strip"
               onClick={() => togglePreviewWavePinned()}
               aria-pressed={previewWavePinned}
-              title={
-                isZh
-                  ? `點擊切換鎖定預覽下一波路徑（${nextWaveThreats.map((t) => t.label).join('、')}）`
-                  : `Click to pin next wave path preview (${nextWaveThreats.map((t) => t.label).join(', ')})`
-              }
+              title={pickLang(
+                lang,
+                `點擊切換鎖定預覽下一波路徑（${nextWaveThreats.map((t) => t.label).join('、')}）`,
+                `点击切换锁定预览下一波路径（${nextWaveThreats.map((t) => t.label).join('、')}）`,
+                `Click to pin next wave path preview (${nextWaveThreats.map((t) => t.label).join(', ')})`,
+              )}
             >
               <AlertTriangle size={12} aria-hidden="true" />
               {topThreatBadges.map((badge) => (
@@ -219,13 +237,14 @@ export function TopBar({
               type="button"
               className="btn-inline-wave"
               onClick={onRequestCallNextWave}
-              title={
-                isZh
-                  ? '提前呼叫下一波（快捷鍵 N；懸停可預覽進攻路徑）'
-                  : 'Call next wave early (hotkey N; hover to preview path)'
-              }
+              title={pickLang(
+                lang,
+                '提前呼叫下一波（快捷鍵 N；懸停可預覽進攻路徑）',
+                '提前呼叫下一波（快捷键 N；悬停可预览进攻路径）',
+                'Call next wave early (hotkey N; hover to preview path)',
+              )}
             >
-              <span>{isZh ? '下一波' : 'Next'}</span>
+              <span>{pickLang(lang, '下一波', '下一波', 'Next')}</span>
               <span className="inline-wave-time">{formatSec(nextWaveEtaMs)}</span>
             </button>
           )}
@@ -233,13 +252,13 @@ export function TopBar({
 
         <div
           className="metric-pill metric-kills"
-          title={isZh ? '擊殺數 / 漏怪數' : 'Kills / Leaks'}
+          title={pickLang(lang, '擊殺數 / 漏怪數', '击杀数 / 漏怪数', 'Kills / Leaks')}
         >
           <Skull size={16} aria-hidden="true" />
           <span className="metric-value">
             {hud.kills}{' '}
             <span className="muted-sep">
-              {isZh ? `/ 漏 ${hud.leaks}` : `/ ${hud.leaks} leaked`}
+              {pickLang(lang, `/ 漏 ${hud.leaks}`, `/ 漏 ${hud.leaks}`, `/ ${hud.leaks} leaked`)}
             </span>
           </span>
         </div>
@@ -250,27 +269,28 @@ export function TopBar({
           type="button"
           className="btn-control is-accent control-secondary"
           onClick={onOpenCampaign}
-          title={
-            isZh
-              ? '選擇全部 44 張戰役地圖與閱讀劇情簡報（快捷鍵 C）'
-              : 'Browse all 44 campaign maps and mission briefings (hotkey C)'
-          }
+          title={pickLang(
+            lang,
+            '選擇全部 44 張戰役地圖與閱讀劇情簡報（快捷鍵 C）',
+            '选择全部 44 张战役地图与阅读剧情简报（快捷键 C）',
+            'Browse all 44 campaign maps and mission briefings (hotkey C)',
+          )}
         >
           <MapIcon size={15} aria-hidden="true" />
-          <span>{isZh ? '戰役地圖' : 'Campaign'}</span>
+          <span>{pickLang(lang, '戰役地圖', '战役地图', 'Campaign')}</span>
         </button>
 
         <label className="difficulty-select-wrap control-secondary">
-          <span className="sr-only">{isZh ? '難度' : 'Difficulty'}</span>
+          <span className="sr-only">{pickLang(lang, '難度', '难度', 'Difficulty')}</span>
           <select
             className="difficulty-select"
             value={hud.difficultyIndex}
             onChange={(e) => onRequestChangeDifficulty(Number(e.target.value))}
-            title={isZh ? '切換難度並重新開局' : 'Change difficulty and restart match'}
+            title={pickLang(lang, '切換難度並重新開局', '切换难度并重新开局', 'Change difficulty and restart match')}
           >
             {difficultyNames.map((name, idx) => (
               <option key={name} value={idx}>
-                {name}
+                {getDifficultyShortLabel(name, lang)}
               </option>
             ))}
           </select>
@@ -280,20 +300,17 @@ export function TopBar({
           type="button"
           className={`btn-control control-secondary ${hud.mode === 'survival' ? 'is-active' : ''}`}
           onClick={onRequestToggleMode}
-          title={
-            isZh
-              ? '切換戰役（Campaign）／無盡生存（Survival）模式並重新開局'
-              : 'Toggle Campaign / Survival mode and restart match'
-          }
+          title={pickLang(
+            lang,
+            '切換戰役（Campaign）／無盡生存（Survival）模式並重新開局',
+            '切换战役（Campaign）／无尽生存（Survival）模式并重新开局',
+            'Toggle Campaign / Survival mode and restart match',
+          )}
         >
           <span>
             {hud.mode === 'survival'
-              ? isZh
-                ? '無盡模式'
-                : 'Survival'
-              : isZh
-                ? '戰役模式'
-                : 'Campaign'}
+              ? pickLang(lang, '無盡模式', '无尽模式', 'Survival')
+              : pickLang(lang, '戰役模式', '战役模式', 'Campaign')}
           </span>
         </button>
 
@@ -301,20 +318,18 @@ export function TopBar({
           type="button"
           className={`btn-control control-core ${hud.paused ? 'is-active' : ''}`}
           onClick={togglePauseAction}
-          title={isZh ? '暫停／繼續（空白鍵）' : 'Pause / Resume (Space)'}
+          title={pickLang(lang, '暫停／繼續（空白鍵）', '暂停／继续（空格键）', 'Pause / Resume (Space)')}
           aria-label={
             hud.paused
-              ? isZh
-                ? '繼續遊戲'
-                : 'Resume game'
-              : isZh
-                ? '暫停遊戲'
-                : 'Pause game'
+              ? pickLang(lang, '繼續遊戲', '继续游戏', 'Resume game')
+              : pickLang(lang, '暫停遊戲', '暂停游戏', 'Pause game')
           }
         >
           {hud.paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
           <span className="control-label">
-            {hud.paused ? (isZh ? '繼續' : 'Resume') : isZh ? '暫停' : 'Pause'}
+            {hud.paused
+              ? pickLang(lang, '繼續', '继续', 'Resume')
+              : pickLang(lang, '暫停', '暂停', 'Pause')}
           </span>
         </button>
 
@@ -324,12 +339,18 @@ export function TopBar({
           onClick={() =>
             setSpeedAction(hud.gameSpeed === 1 ? 2 : hud.gameSpeed === 2 ? 3 : 1)
           }
-          title={isZh ? '切換 1x / 2x / 3x 模擬速度' : 'Cycle simulation speed (1x / 2x / 3x)'}
-          aria-label={
-            isZh
-              ? `模擬速度 ${hud.gameSpeed}x，點擊切換`
-              : `Simulation speed ${hud.gameSpeed}x, click to cycle`
-          }
+          title={pickLang(
+            lang,
+            '切換 1x / 2x / 3x 模擬速度',
+            '切换 1x / 2x / 3x 模拟速度',
+            'Cycle simulation speed (1x / 2x / 3x)',
+          )}
+          aria-label={pickLang(
+            lang,
+            `模擬速度 ${hud.gameSpeed}x，點擊切換`,
+            `模拟速度 ${hud.gameSpeed}x，点击切换`,
+            `Simulation speed ${hud.gameSpeed}x, click to cycle`,
+          )}
         >
           <FastForward size={15} aria-hidden="true" />
           <span>{hud.gameSpeed}x</span>
@@ -339,31 +360,33 @@ export function TopBar({
           type="button"
           className={`btn-control control-secondary ${showTacticalOverlay ? 'is-active' : ''}`}
           onClick={toggleTacticalOverlayAction}
-          title={isZh ? '顯示／隱藏路徑與建築格導引' : 'Toggle tactical path & slot overlay'}
+          title={pickLang(
+            lang,
+            '顯示／隱藏路徑與建築格導引',
+            '显示／隐藏路径与建筑格导引',
+            'Toggle tactical path & slot overlay',
+          )}
         >
           <Layers size={15} aria-hidden="true" />
-          <span>{isZh ? '導引' : 'Overlay'}</span>
+          <span>{pickLang(lang, '導引', '导引', 'Overlay')}</span>
         </button>
 
         <button
           type="button"
           className={`btn-control control-secondary ${hud.sandboxUnlockAllTowers ? 'is-active' : ''}`}
           onClick={toggleSandboxTowersAction}
-          title={
-            isZh
-              ? '開啟後可於目前關卡自由建造全部 18 種砲塔'
-              : 'Unlock all 18 towers in the current map'
-          }
+          title={pickLang(
+            lang,
+            '開啟後可於目前關卡自由建造全部 18 種砲塔',
+            '开启后可于当前关卡自由建造全部 18 种炮塔',
+            'Unlock all 18 towers in the current map',
+          )}
         >
           <Sparkles size={15} aria-hidden="true" />
           <span>
             {hud.sandboxUnlockAllTowers
-              ? isZh
-                ? '全塔已開'
-                : 'All Towers'
-              : isZh
-                ? '全塔沙盒'
-                : 'Sandbox'}
+              ? pickLang(lang, '全塔已開', '全塔已开', 'All Towers')
+              : pickLang(lang, '全塔沙盒', '全塔沙盒', 'Sandbox')}
           </span>
         </button>
 
@@ -371,8 +394,8 @@ export function TopBar({
           type="button"
           className="btn-control control-secondary"
           onClick={onRequestRestart}
-          title={isZh ? '重新開始此關卡' : 'Restart current map'}
-          aria-label={isZh ? '重新開始此關卡' : 'Restart current map'}
+          title={pickLang(lang, '重新開始此關卡', '重新开始此关卡', 'Restart current map')}
+          aria-label={pickLang(lang, '重新開始此關卡', '重新开始此关卡', 'Restart current map')}
         >
           <RotateCcw size={15} aria-hidden="true" />
         </button>
@@ -383,21 +406,13 @@ export function TopBar({
           onClick={toggleMuteAction}
           title={
             progress.muted
-              ? isZh
-                ? '開啟音效'
-                : 'Unmute audio'
-              : isZh
-                ? '靜音'
-                : 'Mute audio'
+              ? pickLang(lang, '開啟音效', '开启音效', 'Unmute audio')
+              : pickLang(lang, '靜音', '静音', 'Mute audio')
           }
           aria-label={
             progress.muted
-              ? isZh
-                ? '開啟音效'
-                : 'Unmute audio'
-              : isZh
-                ? '靜音'
-                : 'Mute audio'
+              ? pickLang(lang, '開啟音效', '开启音效', 'Unmute audio')
+              : pickLang(lang, '靜音', '静音', 'Mute audio')
           }
         >
           {progress.muted ? <VolumeX size={15} aria-hidden="true" /> : <Volume2 size={15} aria-hidden="true" />}
@@ -407,44 +422,66 @@ export function TopBar({
           type="button"
           className="btn-control control-audio-settings"
           onClick={onOpenAudio}
-          title={
-            isZh
-              ? '調整背景音樂、砲塔、怪物與介面音量'
-              : 'Adjust BGM, tower, enemy, and UI audio volumes'
-          }
-          aria-label={isZh ? '音量設定' : 'Audio settings'}
+          title={pickLang(
+            lang,
+            '調整背景音樂、砲塔、怪物與介面音量',
+            '调整背景音乐、炮塔、怪物与界面音量',
+            'Adjust BGM, tower, enemy, and UI audio volumes',
+          )}
+          aria-label={pickLang(lang, '音量設定', '音量设置', 'Audio settings')}
         >
           <SlidersHorizontal size={15} aria-hidden="true" />
-          <span className="control-label">{isZh ? '音量' : 'Audio'}</span>
+          <span className="control-label">{pickLang(lang, '音量', '音量', 'Audio')}</span>
         </button>
 
-        <button
-          type="button"
-          className="btn-control control-secondary"
-          onClick={toggleLanguageAction}
-          title={isZh ? '切換介面與劇情語言（正體中文 / English）' : 'Switch language (繁體中文 / English)'}
-          aria-label={isZh ? '切換顯示語言' : 'Switch language'}
+        <label
+          className="language-select-wrap control-secondary"
+          title={pickLang(
+            lang,
+            '選擇顯示語言（正體中文 / 简体中文 / English）',
+            '选择显示语言（正體中文 / 简体中文 / English）',
+            'Select language (正體中文 / 简体中文 / English)',
+          )}
         >
           <Languages size={15} aria-hidden="true" />
-          <span>{isZh ? '繁中' : 'EN'}</span>
-        </button>
+          <span className="sr-only">
+            {pickLang(lang, '切換顯示語言', '切换显示语言', 'Switch language')}
+          </span>
+          <select
+            className="difficulty-select language-select"
+            value={lang}
+            onChange={(e) => setLanguageAction(e.target.value as Language)}
+            aria-label={pickLang(lang, '切換顯示語言', '切换显示语言', 'Switch language')}
+          >
+            {LANGUAGE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.shortLabel}
+              </option>
+            ))}
+          </select>
+        </label>
 
         <button
           type="button"
           className="btn-control control-secondary"
           onClick={onOpenWiki}
-          title={isZh ? '開啟全物件百科圖鑑（快捷鍵 W / I）' : 'Open Encyclopedia Wiki (hotkey W / I)'}
+          title={pickLang(
+            lang,
+            '開啟全物件百科圖鑑（快捷鍵 W / I）',
+            '开启全物件百科图鉴（快捷键 W / I）',
+            'Open Encyclopedia Wiki (hotkey W / I)',
+          )}
         >
           <BookOpen size={15} aria-hidden="true" />
-          <span>{isZh ? '圖鑑 Wiki' : 'Wiki'}</span>
+          <span>{pickLang(lang, '圖鑑 Wiki', '图鉴 Wiki', 'Wiki')}</span>
         </button>
 
         <button
           type="button"
           className="btn-control control-secondary"
           onClick={onOpenHelp}
-          title={isZh ? '檢視遊戲規則與快捷鍵' : 'View rules & hotkeys'}
-          aria-label={isZh ? '遊戲規則與快捷鍵' : 'Rules and hotkeys'}
+          title={pickLang(lang, '檢視遊戲規則與快捷鍵', '查看游戏规则与快捷键', 'View rules & hotkeys')}
+          aria-label={pickLang(lang, '遊戲規則與快捷鍵', '游戏规则与快捷键', 'Rules and hotkeys')}
         >
           <HelpCircle size={15} aria-hidden="true" />
         </button>
@@ -455,21 +492,13 @@ export function TopBar({
           onClick={onToggleFullscreen}
           title={
             isFullscreen
-              ? isZh
-                ? '退出全螢幕（快捷鍵 F）'
-                : 'Exit fullscreen (hotkey F)'
-              : isZh
-                ? '進入全螢幕模式（快捷鍵 F）'
-                : 'Enter fullscreen (hotkey F)'
+              ? pickLang(lang, '退出全螢幕（快捷鍵 F）', '退出全屏（快捷键 F）', 'Exit fullscreen (hotkey F)')
+              : pickLang(lang, '進入全螢幕模式（快捷鍵 F）', '进入全屏模式（快捷键 F）', 'Enter fullscreen (hotkey F)')
           }
           aria-label={
             isFullscreen
-              ? isZh
-                ? '退出全螢幕'
-                : 'Exit fullscreen'
-              : isZh
-                ? '進入全螢幕'
-                : 'Enter fullscreen'
+              ? pickLang(lang, '退出全螢幕', '退出全屏', 'Exit fullscreen')
+              : pickLang(lang, '進入全螢幕', '进入全屏', 'Enter fullscreen')
           }
         >
           {isFullscreen ? (
@@ -478,7 +507,9 @@ export function TopBar({
             <Maximize2 size={15} aria-hidden="true" />
           )}
           <span className="control-label">
-            {isFullscreen ? (isZh ? '退出全螢幕' : 'Exit Full') : isZh ? '全螢幕' : 'Fullscreen'}
+            {isFullscreen
+              ? pickLang(lang, '退出全螢幕', '退出全屏', 'Exit Full')
+              : pickLang(lang, '全螢幕', '全屏', 'Fullscreen')}
           </span>
         </button>
 
@@ -486,11 +517,16 @@ export function TopBar({
           type="button"
           className="btn-control control-core"
           onClick={onOpenMenu}
-          title={isZh ? '開啟遊戲內暫停選單（快捷鍵 M / Esc）' : 'Open pause menu (hotkey M / Esc)'}
-          aria-label={isZh ? '開啟選單' : 'Open menu'}
+          title={pickLang(
+            lang,
+            '開啟遊戲內暫停選單（快捷鍵 M / Esc）',
+            '开启游戏内暂停菜单（快捷键 M / Esc）',
+            'Open pause menu (hotkey M / Esc)',
+          )}
+          aria-label={pickLang(lang, '開啟選單', '开启菜单', 'Open menu')}
         >
           <Menu size={15} aria-hidden="true" />
-          <span className="control-label">{isZh ? '選單' : 'Menu'}</span>
+          <span className="control-label">{pickLang(lang, '選單', '菜单', 'Menu')}</span>
         </button>
       </div>
     </header>

@@ -32,9 +32,13 @@ import { getSelectedTowerDetails, useGameStore } from '../store/useGameStore.ts'
 import {
   formatTargetLayer,
   getEnemyDisplayName,
+  getMapDescription,
   getTowerDisplayName,
+  isChineseLang,
   localizeEngineMessage,
+  pickLang,
 } from '../utils/i18n.ts';
+import { getTowerClassLabel } from '../utils/wikiI18n.ts';
 import { collectWaveThreatBadges, getEnemyThreatBadges } from '../utils/tacticalMeta.ts';
 
 function getTargetShapeSymbol(targeting: string): string {
@@ -78,7 +82,7 @@ export function InspectorPanel({
   if (!map) return null;
 
   const lang = progress.language;
-  const isZh = lang === 'zh';
+  const isZh = isChineseLang(lang);
   const isOverlayMode = isFullscreen || isCompactViewport;
   const hasSelection = hud.selectedSlotIndex !== null;
 
@@ -120,9 +124,7 @@ export function InspectorPanel({
   const selectedDetails = getSelectedTowerDetails(catalog, map, hud);
   const availableTowerIds = getAvailableTowerIdsForMap(map, hud.sandboxUnlockAllTowers);
   const mapStory = storyData?.maps[String(map.numeric_id)];
-  const missionDesc = isZh
-    ? mapStory?.desc_zh || mapStory?.desc_en || map.description
-    : mapStory?.desc_en || map.description;
+  const missionDesc = getMapDescription(map, mapStory, lang);
 
   const previewWaveNumber =
     hud.nextWaveNumber ??
@@ -168,24 +170,36 @@ export function InspectorPanel({
         ).length;
         previewSynergyHint =
           covered > 0
-            ? isZh
-              ? `光環覆蓋 ${covered} 座相鄰砲塔（+${lv1.damage}% 傷害／+${lv1.splash_radius ?? lv1.damage}% 攻速）`
-              : `Aura covers ${covered} adjacent tower${covered > 1 ? 's' : ''} (+${lv1.damage}% DMG / +${lv1.splash_radius ?? lv1.damage}% ROF)`
-            : isZh
-              ? `光環半徑 ${lv1.range}px（目前範圍內尚無相鄰砲塔）`
-              : `Aura radius ${lv1.range}px (no adjacent towers in range yet)`;
+            ? pickLang(
+                lang,
+                `光環覆蓋 ${covered} 座相鄰砲塔（+${lv1.damage}% 傷害／+${lv1.splash_radius ?? lv1.damage}% 攻速）`,
+                `光环覆盖 ${covered} 座相邻炮塔（+${lv1.damage}% 伤害／+${lv1.splash_radius ?? lv1.damage}% 攻速）`,
+                `Aura covers ${covered} adjacent tower${covered > 1 ? 's' : ''} (+${lv1.damage}% DMG / +${lv1.splash_radius ?? lv1.damage}% ROF)`,
+              )
+            : pickLang(
+                lang,
+                `光環半徑 ${lv1.range}px（目前範圍內尚無相鄰砲塔）`,
+                `光环半径 ${lv1.range}px（当前范围内尚无相邻炮塔）`,
+                `Aura radius ${lv1.range}px (no adjacent towers in range yet)`,
+              );
       } else if (previewTpl.tower_class === 'MoneyTower') {
         const covered = engineState.towers.filter(
           (t) => distanceSq(sx, sy, t.x, t.y) <= lv1.range * lv1.range,
         ).length;
         previewSynergyHint =
           covered > 0
-            ? isZh
-              ? `增金範圍涵蓋 ${covered} 座相鄰砲塔（範圍內擊殺 +${lv1.damage}% 金幣）`
-              : `Bonus gold radius covers ${covered} nearby tower${covered > 1 ? 's' : ''} (+${lv1.damage}% bounty)`
-            : isZh
-              ? `增金半徑 ${lv1.range}px（範圍內擊殺 +${lv1.damage}% 金幣）`
-              : `Bonus gold radius ${lv1.range}px (+${lv1.damage}% kill bounty)`;
+            ? pickLang(
+                lang,
+                `增金範圍涵蓋 ${covered} 座相鄰砲塔（範圍內擊殺 +${lv1.damage}% 金幣）`,
+                `增金范围涵盖 ${covered} 座相邻炮塔（范围内击杀 +${lv1.damage}% 金币）`,
+                `Bonus gold radius covers ${covered} nearby tower${covered > 1 ? 's' : ''} (+${lv1.damage}% bounty)`,
+              )
+            : pickLang(
+                lang,
+                `增金半徑 ${lv1.range}px（範圍內擊殺 +${lv1.damage}% 金幣）`,
+                `增金半径 ${lv1.range}px（范围内击杀 +${lv1.damage}% 金币）`,
+                `Bonus gold radius ${lv1.range}px (+${lv1.damage}% kill bounty)`,
+              );
       } else {
         const boostersInRange = engineState.towers.filter((b) => {
           const bTpl = catalog.towersById.get(b.templateId);
@@ -194,9 +208,12 @@ export function InspectorPanel({
           return distanceSq(b.x, b.y, sx, sy) <= bLv.range * bLv.range;
         });
         if (boostersInRange.length > 0) {
-          previewSynergyHint = isZh
-            ? `此槽位受 ${boostersInRange.length} 座助推器光環增益覆蓋`
-            : `This slot is buffed by ${boostersInRange.length} adjacent Booster aura${boostersInRange.length > 1 ? 's' : ''}`;
+          previewSynergyHint = pickLang(
+            lang,
+            `此槽位受 ${boostersInRange.length} 座助推器光環增益覆蓋`,
+            `此槽位受 ${boostersInRange.length} 座助推器光环增益覆盖`,
+            `This slot is buffed by ${boostersInRange.length} adjacent Booster aura${boostersInRange.length > 1 ? 's' : ''}`,
+          );
         }
       }
     }
@@ -216,7 +233,7 @@ export function InspectorPanel({
   return (
     <aside
       className={panelClasses}
-      aria-label={isZh ? '戰場操作與資訊面板' : 'Battlefield controls and info panel'}
+      aria-label={pickLang(lang, '戰場操作與資訊面板', '战场操作与信息面板', 'Battlefield controls and info panel')}
     >
       {lastToast && (
         <div className="toast-banner" role="status">
@@ -228,12 +245,17 @@ export function InspectorPanel({
       {!hasSelection && !isOverlayMode && (
         <>
           <section className="panel-card guide-card">
-            <h2 className="panel-title">{isZh ? '操作導引' : 'Controls Guide'}</h2>
+            <h2 className="panel-title">{pickLang(lang, '操作導引', '操作导引', 'Controls Guide')}</h2>
             <p className="panel-desc">
-              {isZh ? (
+              {lang === 'zh-TW' ? (
                 <>
                   點擊戰場上的 <strong>32×32</strong> 建築基座即可建塔；怪物掉落的黃金／炸藥／冷凍方塊等道具請
                   <strong>直接點擊拾取</strong>！
+                </>
+              ) : lang === 'zh-CN' ? (
+                <>
+                  点击战场上的 <strong>32×32</strong> 建筑基座即可建塔；怪物掉落的黄金／炸药／冷冻方块等道具请
+                  <strong>直接点击拾取</strong>！
                 </>
               ) : (
                 <>
@@ -244,35 +266,37 @@ export function InspectorPanel({
             </p>
             <div className="shortcut-grid">
               <div>
-                <kbd>1</kbd>–<kbd>9</kbd> {isZh ? '快速建塔' : 'Quick build'}
+                <kbd>1</kbd>–<kbd>9</kbd> {pickLang(lang, '快速建塔', '快速建塔', 'Quick build')}
               </div>
               <div>
-                <kbd>Tab</kbd> {isZh ? '輪選可升級塔' : 'Cycle upgradeable'}
+                <kbd>Tab</kbd> {pickLang(lang, '輪選可升級塔', '轮选可升级塔', 'Cycle upgradeable')}
               </div>
               <div>
-                <kbd>U</kbd> {isZh ? '升級砲塔' : 'Upgrade tower'}
+                <kbd>U</kbd> {pickLang(lang, '升級砲塔', '升级炮塔', 'Upgrade tower')}
               </div>
               <div>
-                <kbd>S</kbd> {isZh ? '出售砲塔' : 'Sell tower'}
+                <kbd>S</kbd> {pickLang(lang, '出售砲塔', '出售炮塔', 'Sell tower')}
               </div>
               <div>
-                <kbd>N</kbd> {isZh ? '提前下一波' : 'Next wave'}
+                <kbd>N</kbd> {pickLang(lang, '提前下一波', '提前下一波', 'Next wave')}
               </div>
               <div>
-                <kbd>+</kbd>/<kbd>-</kbd> {isZh ? '縮放與平移' : 'Zoom & WASD pan'}
+                <kbd>+</kbd>/<kbd>-</kbd> {pickLang(lang, '縮放與平移', '缩放与平移', 'Zoom & WASD pan')}
               </div>
               <div>
-                <kbd>F</kbd> {isZh ? '切換全螢幕' : 'Fullscreen'}
+                <kbd>F</kbd> {pickLang(lang, '切換全螢幕', '切换全屏', 'Fullscreen')}
               </div>
               <div>
-                <kbd>M</kbd> {isZh ? '暫停選單' : 'Pause menu'}
+                <kbd>M</kbd> {pickLang(lang, '暫停選單', '暂停菜单', 'Pause menu')}
               </div>
             </div>
           </section>
 
           {missionDesc && (
             <section className="panel-card story-card">
-              <h3 className="panel-subtitle">{isZh ? '戰場劇情簡報' : 'Mission Briefing'}</h3>
+              <h3 className="panel-subtitle">
+                {pickLang(lang, '戰場劇情簡報', '战场剧情简报', 'Mission Briefing')}
+              </h3>
               <p className="story-prose story-prose-compact">{missionDesc}</p>
             </section>
           )}
@@ -288,24 +312,30 @@ export function InspectorPanel({
           )}
           <div className="panel-header-row">
             <h2 className="panel-title">
-              {isZh
-                ? `建造砲塔（槽位 #${hud.selectedSlotIndex + 1}）`
-                : `Build Tower (Slot #${hud.selectedSlotIndex + 1})`}
+              {pickLang(
+                lang,
+                `建造砲塔（槽位 #${hud.selectedSlotIndex + 1}）`,
+                `建造炮塔（槽位 #${hud.selectedSlotIndex + 1}）`,
+                `Build Tower (Slot #${hud.selectedSlotIndex + 1})`,
+              )}
             </h2>
             <button
               type="button"
               className="btn-ghost-sm btn-close-context"
               onClick={() => selectSlotAction(null)}
-              aria-label={isZh ? '關閉建塔面板' : 'Close build panel'}
+              aria-label={pickLang(lang, '關閉建塔面板', '关闭建塔面板', 'Close build panel')}
             >
               <X size={15} aria-hidden="true" />
-              <span>{isZh ? '關閉' : 'Close'}</span>
+              <span>{pickLang(lang, '關閉', '关闭', 'Close')}</span>
             </button>
           </div>
           <div className="slot-coord">
-            {isZh
-              ? `座標：(${map.tower_slots[hud.selectedSlotIndex]?.[0]}, ${map.tower_slots[hud.selectedSlotIndex]?.[1]}) · 可建 ${availableTowerIds.length} 種 · 懸停預覽射程`
-              : `Pos: (${map.tower_slots[hud.selectedSlotIndex]?.[0]}, ${map.tower_slots[hud.selectedSlotIndex]?.[1]}) · ${availableTowerIds.length} available · Hover to preview range`}
+            {pickLang(
+              lang,
+              `座標：(${map.tower_slots[hud.selectedSlotIndex]?.[0]}, ${map.tower_slots[hud.selectedSlotIndex]?.[1]}) · 可建 ${availableTowerIds.length} 種 · 懸停預覽射程`,
+              `坐标：(${map.tower_slots[hud.selectedSlotIndex]?.[0]}, ${map.tower_slots[hud.selectedSlotIndex]?.[1]}) · 可建 ${availableTowerIds.length} 种 · 悬停预览射程`,
+              `Pos: (${map.tower_slots[hud.selectedSlotIndex]?.[0]}, ${map.tower_slots[hud.selectedSlotIndex]?.[1]}) · ${availableTowerIds.length} available · Hover to preview range`,
+            )}
           </div>
 
           {previewSynergyHint && (
@@ -334,6 +364,7 @@ export function InspectorPanel({
                 affordable &&
                 hud.phase === 'playing';
               const displayName = getTowerDisplayName(tpl, lang);
+              const classLabel = getTowerClassLabel(tpl.tower_class, lang);
               const targetLabel = `${getTargetShapeSymbol(tpl.targeting)} ${formatTargetLayer(tpl.targeting, lang)}`;
 
               return (
@@ -353,7 +384,7 @@ export function InspectorPanel({
                     }
                   }}
                   onClick={() => handleBuildCardClick(hud.selectedSlotIndex!, tid, affordable)}
-                  title={`${displayName}${isZh ? ` (${tpl.name})` : ''} · ${tpl.tower_class} · ${targetLabel}`}
+                  title={`${displayName}${isZh ? ` (${tpl.name})` : ''} · ${classLabel} · ${targetLabel}`}
                 >
                   <div className="tower-card-head">
                     <div className="tower-card-title-wrap">
@@ -370,9 +401,7 @@ export function InspectorPanel({
                     </div>
                     <span className={`cost-badge ${affordable ? '' : 'too-expensive'}`}>
                       {isTouchPreviewConfirm
-                        ? isZh
-                          ? `建造 $${lv1.cost}`
-                          : `Build $${lv1.cost}`
+                        ? pickLang(lang, `建造 $${lv1.cost}`, `建造 $${lv1.cost}`, `Build $${lv1.cost}`)
                         : `$${lv1.cost}`}
                     </span>
                   </div>
@@ -383,18 +412,18 @@ export function InspectorPanel({
                   )}
                   {!isCompact && (
                     <div className="tower-card-meta">
-                      <span>{tpl.tower_class}</span>
+                      <span>{classLabel}</span>
                       <span>· {targetLabel}</span>
                       {lv1.splash_radius ? (
                         <span>
-                          · {isZh ? `濺射 ${lv1.splash_radius}px` : `Splash ${lv1.splash_radius}px`}
+                          · {pickLang(lang, `濺射 ${lv1.splash_radius}px`, `溅射 ${lv1.splash_radius}px`, `Splash ${lv1.splash_radius}px`)}
                         </span>
                       ) : null}
                     </div>
                   )}
                   <div className="tower-card-stats">
-                    <span>{isZh ? `傷 ${lv1.damage}` : `DMG ${lv1.damage}`}</span>
-                    <span>{isZh ? `距 ${lv1.range}` : `RNG ${lv1.range}`}</span>
+                    <span>{pickLang(lang, `傷 ${lv1.damage}`, `伤 ${lv1.damage}`, `DMG ${lv1.damage}`)}</span>
+                    <span>{pickLang(lang, `距 ${lv1.range}`, `距 ${lv1.range}`, `RNG ${lv1.range}`)}</span>
                     <span>DPS {dps.toFixed(0)}</span>
                     {isCompact && <span>{targetLabel}</span>}
                   </div>
@@ -432,7 +461,8 @@ export function InspectorPanel({
                   {getTowerDisplayName(selectedDetails.template, lang)}
                 </h2>
                 <div className="slot-coord">
-                  {selectedDetails.template.name} · {selectedDetails.template.tower_class} ·{' '}
+                  {isZh ? `${selectedDetails.template.name} · ` : ''}
+                  {getTowerClassLabel(selectedDetails.template.tower_class, lang)} ·{' '}
                   {getTargetShapeSymbol(selectedDetails.template.targeting)}{' '}
                   {formatTargetLayer(selectedDetails.template.targeting, lang)}
                 </div>
@@ -445,7 +475,7 @@ export function InspectorPanel({
                   type="button"
                   className="btn-ghost-sm btn-close-context"
                   onClick={() => selectSlotAction(null)}
-                  aria-label={isZh ? '關閉砲塔操作面板' : 'Close tower inspector'}
+                  aria-label={pickLang(lang, '關閉砲塔操作面板', '关闭炮塔操作面板', 'Close tower inspector')}
                 >
                   <X size={15} aria-hidden="true" />
                 </button>
@@ -459,7 +489,7 @@ export function InspectorPanel({
             <div className="tower-status-row">
               {selectedDetails.tower.buildState === 'constructing' && (
                 <span className="status-badge status-m2">
-                  {isZh ? '建造中' : 'Building'} (
+                  {pickLang(lang, '建造中', '建造中', 'Building')} (
                   {(getTowerBuildRemainingMs(selectedDetails.tower, hud.elapsedMs) / 1000).toFixed(
                     1,
                   )}
@@ -468,7 +498,7 @@ export function InspectorPanel({
               )}
               {selectedDetails.tower.buildState === 'upgrading' && (
                 <span className="status-badge status-m2">
-                  {isZh ? '升級中' : 'Upgrading'} (
+                  {pickLang(lang, '升級中', '升级中', 'Upgrading')} (
                   {(getTowerBuildRemainingMs(selectedDetails.tower, hud.elapsedMs) / 1000).toFixed(
                     1,
                   )}
@@ -477,21 +507,24 @@ export function InspectorPanel({
               )}
               {selectedDetails.tower.buildState === 'armed' && (
                 <span className="status-badge status-danger">
-                  {isZh ? '引信啟動中！' : 'Fuse Armed!'}
+                  {pickLang(lang, '引信啟動中！', '引信启动中！', 'Fuse Armed!')}
                 </span>
               )}
               {(selectedDetails.tower.damageBoostPct > 100 ||
                 selectedDetails.tower.rateBoostPct > 100) && (
                 <span className="status-badge status-done">
-                  {isZh
-                    ? `助推器 +${selectedDetails.tower.damageBoostPct - 100}% 傷 / +${selectedDetails.tower.rateBoostPct - 100}% 攻速`
-                    : `Booster +${selectedDetails.tower.damageBoostPct - 100}% DMG / +${selectedDetails.tower.rateBoostPct - 100}% ROF`}
+                  {pickLang(
+                    lang,
+                    `助推器 +${selectedDetails.tower.damageBoostPct - 100}% 傷 / +${selectedDetails.tower.rateBoostPct - 100}% 攻速`,
+                    `助推器 +${selectedDetails.tower.damageBoostPct - 100}% 伤 / +${selectedDetails.tower.rateBoostPct - 100}% 攻速`,
+                    `Booster +${selectedDetails.tower.damageBoostPct - 100}% DMG / +${selectedDetails.tower.rateBoostPct - 100}% ROF`,
+                  )}
                 </span>
               )}
               {selectedDetails.tower.buildState === 'locked' &&
                 selectedDetails.tower.lockedUntilMs > hud.elapsedMs && (
                   <span className="status-badge status-danger">
-                    {isZh ? '被冰凍鎖定暫停開火！' : 'Frozen / Locked!'}
+                    {pickLang(lang, '被冰凍鎖定暫停開火！', '被冰冻锁定暂停开火！', 'Frozen / Locked!')}
                   </span>
                 )}
             </div>
@@ -524,7 +557,7 @@ export function InspectorPanel({
               <div className="stat-diff-table">
                 <div className="stat-row">
                   <span>
-                    <Flame size={13} /> {isZh ? '單發傷害' : 'Damage'}
+                    <Flame size={13} /> {pickLang(lang, '單發傷害', '单发伤害', 'Damage')}
                   </span>
                   <span>
                     <strong>
@@ -540,7 +573,7 @@ export function InspectorPanel({
                 </div>
                 <div className="stat-row">
                   <span>
-                    <Crosshair size={13} /> {isZh ? '射程' : 'Range'}
+                    <Crosshair size={13} /> {pickLang(lang, '射程', '射程', 'Range')}
                   </span>
                   <span>
                     <strong>{curLv.range}px</strong>
@@ -551,7 +584,7 @@ export function InspectorPanel({
                 </div>
                 <div className="stat-row">
                   <span>
-                    <Zap size={13} /> {isZh ? '冷卻 / DPS' : 'Cooldown / DPS'}
+                    <Zap size={13} /> {pickLang(lang, '冷卻 / DPS', '冷却 / DPS', 'Cooldown / DPS')}
                   </span>
                   <span>
                     <strong>
@@ -569,12 +602,13 @@ export function InspectorPanel({
                   <div className="stat-row">
                     <span>
                       {selectedDetails.template.tower_class === 'PowerTower'
-                        ? isZh
-                          ? '攻速加成光環'
-                          : 'Fire Rate Aura'
-                        : isZh
-                          ? `次要傷害 (${getTowerEffectRadius(curLv)}px)`
-                          : `Secondary DMG (${getTowerEffectRadius(curLv)}px)`}
+                        ? pickLang(lang, '攻速加成光環', '攻速加成光环', 'Fire Rate Aura')
+                        : pickLang(
+                            lang,
+                            `次要傷害 (${getTowerEffectRadius(curLv)}px)`,
+                            `次要伤害 (${getTowerEffectRadius(curLv)}px)`,
+                            `Secondary DMG (${getTowerEffectRadius(curLv)}px)`,
+                          )}
                     </span>
                     <span>
                       <strong>
@@ -596,12 +630,12 @@ export function InspectorPanel({
                 ) : null}
                 <div className="stat-row">
                   <span>
-                    <DollarSign size={13} /> {isZh ? '累計投入 / 戰績' : 'Invested / Record'}
+                    <DollarSign size={13} /> {pickLang(lang, '累計投入 / 戰績', '累计投入 / 战绩', 'Invested / Record')}
                   </span>
                   <span>
                     ${selectedDetails.tower.investedCost} · {selectedDetails.tower.kills}{' '}
-                    {isZh ? '殺' : 'kills'} / {Math.round(selectedDetails.tower.totalDamage)}{' '}
-                    {isZh ? '傷' : 'DMG'}
+                    {pickLang(lang, '殺', '杀', 'kills')} / {Math.round(selectedDetails.tower.totalDamage)}{' '}
+                    {pickLang(lang, '傷', '伤', 'DMG')}
                   </span>
                 </div>
               </div>
@@ -622,14 +656,17 @@ export function InspectorPanel({
               >
                 <ArrowUpCircle size={16} aria-hidden="true" />
                 <span>
-                  {isZh
-                    ? `升級 Lv.${selectedDetails.tower.levelIndex + 2}（$${selectedDetails.upgradeCost}）`
-                    : `Upgrade Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`}
+                  {pickLang(
+                    lang,
+                    `升級 Lv.${selectedDetails.tower.levelIndex + 2}（$${selectedDetails.upgradeCost}）`,
+                    `升级 Lv.${selectedDetails.tower.levelIndex + 2}（$${selectedDetails.upgradeCost}）`,
+                    `Upgrade Lv.${selectedDetails.tower.levelIndex + 2} ($${selectedDetails.upgradeCost})`,
+                  )}
                 </span>
               </button>
             ) : (
               <div className="max-level-badge">
-                {isZh ? '已達最高等級 Lv.5' : 'Max Level (Lv.5)'}
+                {pickLang(lang, '已達最高等級 Lv.5', '已达最高等级 Lv.5', 'Max Level (Lv.5)')}
               </div>
             )}
 
@@ -641,7 +678,12 @@ export function InspectorPanel({
             >
               <Trash2 size={15} aria-hidden="true" />
               <span>
-                {isZh ? `出售 +$${selectedDetails.sellRefund}` : `Sell +$${selectedDetails.sellRefund}`}
+                {pickLang(
+                  lang,
+                  `出售 +$${selectedDetails.sellRefund}`,
+                  `出售 +$${selectedDetails.sellRefund}`,
+                  `Sell +$${selectedDetails.sellRefund}`,
+                )}
               </span>
             </button>
           </div>
@@ -658,12 +700,18 @@ export function InspectorPanel({
           <div className="wave-preview-head">
             <h3 className="panel-subtitle">
               {hud.currentWave >= hud.totalWaves
-                ? isZh
-                  ? `最終波次（W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves}）`
-                  : `Final Wave (W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves})`
-                : isZh
-                  ? `下一波：W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`
-                  : `Next: W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`}
+                ? pickLang(
+                    lang,
+                    `最終波次（W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves}）`,
+                    `最终波次（W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves}）`,
+                    `Final Wave (W${previewWaveNumber ?? previewWave?.wave ?? hud.totalWaves})`,
+                  )
+                : pickLang(
+                    lang,
+                    `下一波：W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
+                    `下一波：W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
+                    `Next: W${previewWaveNumber ?? previewWave?.wave ?? hud.currentWave + 1}/${hud.totalWaves}`,
+                  )}
             </h3>
             <div className="wave-preview-actions">
               {onOpenWaves && (
@@ -674,14 +722,15 @@ export function InspectorPanel({
                     e.stopPropagation();
                     onOpenWaves();
                   }}
-                  title={
-                    isZh
-                      ? '展開檢視本關卡所有波次與怪物明細'
-                      : 'View all waves and enemy breakdown for this map'
-                  }
+                  title={pickLang(
+                    lang,
+                    '展開檢視本關卡所有波次與怪物明細',
+                    '展开查看本关卡所有波次与怪物明细',
+                    'View all waves and enemy breakdown for this map',
+                  )}
                 >
                   <ListOrdered size={13} aria-hidden="true" />
-                  <span>{isZh ? '全波次' : 'All Waves'}</span>
+                  <span>{pickLang(lang, '全波次', '全波次', 'All Waves')}</span>
                 </button>
               )}
               <button
@@ -692,25 +741,20 @@ export function InspectorPanel({
                   e.stopPropagation();
                   togglePreviewWavePinned();
                 }}
-                title={
-                  isZh
-                    ? '點擊切換鎖定預覽下一波進攻路徑與出怪口'
-                    : 'Click to toggle pinned next wave path preview'
-                }
+                title={pickLang(
+                  lang,
+                  '點擊切換鎖定預覽下一波進攻路徑與出怪口',
+                  '点击切换锁定预览下一波进攻路径与出怪口',
+                  'Click to toggle pinned next wave path preview',
+                )}
               >
                 <Eye size={13} aria-hidden="true" />
                 <span>
                   {previewWavePinned
-                    ? isZh
-                      ? '已鎖定路徑'
-                      : 'Path Pinned'
+                    ? pickLang(lang, '已鎖定路徑', '已锁定路径', 'Path Pinned')
                     : wavePathCount > 1
-                      ? isZh
-                        ? `${wavePathCount} 條路徑`
-                        : `${wavePathCount} Paths`
-                      : isZh
-                        ? '預覽路徑'
-                        : 'Preview Path'}
+                      ? pickLang(lang, `${wavePathCount} 條路徑`, `${wavePathCount} 条路径`, `${wavePathCount} Paths`)
+                      : pickLang(lang, '預覽路徑', '预览路径', 'Preview Path')}
                 </span>
               </button>
             </div>
@@ -719,7 +763,7 @@ export function InspectorPanel({
           {waveThreatBadges.length > 0 && (
             <div
               className="wave-threat-summary"
-              aria-label={isZh ? '下一波威脅警示' : 'Upcoming wave threat alerts'}
+              aria-label={pickLang(lang, '下一波威脅警示', '下一波威胁警示', 'Upcoming wave threat alerts')}
             >
               <AlertTriangle size={13} className="threat-summary-icon" aria-hidden="true" />
               {waveThreatBadges.map((badge) => (

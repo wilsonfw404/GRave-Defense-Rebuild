@@ -242,6 +242,25 @@ body,
   font-size: 0.82rem;
 }
 
+.language-select-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-inline-start: 0.55rem;
+  border-radius: 0.55rem;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.language-select {
+  border: 0;
+  background: transparent;
+  padding-inline-start: 0.1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .btn-control {
   display: inline-flex;
   align-items: center;

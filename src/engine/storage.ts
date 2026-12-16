@@ -1,4 +1,4 @@
-import type { AudioSettings, PlayerProgress } from './types.ts';
+import type { AudioSettings, Language, PlayerProgress } from './types.ts';
 
 const STORAGE_KEY = 'grave_defense_rebuild_save_v1';
 
@@ -22,7 +22,7 @@ export function createDefaultProgress(): PlayerProgress {
     totalPoints: 0,
     completedMaps: {},
     unlockedAllCampaigns: false,
-    language: 'zh',
+    language: 'zh-TW',
     muted: false,
     audio: createDefaultAudioSettings(),
     autoPauseOnHide: true,
@@ -48,6 +48,9 @@ export function loadPlayerProgress(): PlayerProgress {
     const defaults = createDefaultAudioSettings();
     const parsedAudio =
       parsed.audio && typeof parsed.audio === 'object' ? parsed.audio : ({} as Partial<AudioSettings>);
+    const rawLang = parsed.language as string | undefined;
+    const language: Language =
+      rawLang === 'en' ? 'en' : rawLang === 'zh-CN' ? 'zh-CN' : 'zh-TW';
     return {
       totalPoints: typeof parsed.totalPoints === 'number' ? parsed.totalPoints : 0,
       completedMaps:
@@ -55,7 +58,7 @@ export function loadPlayerProgress(): PlayerProgress {
           ? parsed.completedMaps
           : {},
       unlockedAllCampaigns: Boolean(parsed.unlockedAllCampaigns),
-      language: parsed.language === 'en' ? 'en' : 'zh',
+      language,
       muted: Boolean(parsed.muted),
       audio: {
         masterVolume: clampVolume(parsedAudio.masterVolume, defaults.masterVolume),

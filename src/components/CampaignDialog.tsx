@@ -4,9 +4,14 @@ import { getPlayerRankProgress } from '../engine/rules/sharedRules.ts';
 import { useGameStore } from '../store/useGameStore.ts';
 import {
   getCampaignDisplayName,
+  getDifficultyShortLabel,
+  getMapDescription,
   getMapDisplayName,
+  getRankDescription,
   getRankDisplayName,
   getTowerDisplayName,
+  isChineseLang,
+  pickLang,
 } from '../utils/i18n.ts';
 import { MapThumbnail } from './MapThumbnail.tsx';
 
@@ -33,7 +38,7 @@ export function CampaignDialog({
   const [chosenDifficulty, setChosenDifficulty] = useState<number>(hud?.difficultyIndex ?? 1);
 
   const lang = progress.language;
-  const isZh = lang === 'zh';
+  const isZh = isChineseLang(lang);
 
   useEffect(() => {
     if (open) {
@@ -79,12 +84,12 @@ export function CampaignDialog({
     if (specialIds.length > 0) {
       seqs.push({
         id: 99,
-        title: isZh ? '特殊 / 測試地圖' : 'Special / Test Maps',
+        title: pickLang(lang, '特殊 / 測試地圖', '特殊 / 测试地图', 'Special / Test Maps'),
         mapIds: specialIds,
       });
     }
     return seqs;
-  }, [catalog, storyData, lang, isZh]);
+  }, [catalog, storyData, lang]);
 
   if (!catalog || !hud) return null;
 
@@ -95,10 +100,9 @@ export function CampaignDialog({
     campaignGroups.find((g) => g.id === selectedCampaignTab) ?? campaignGroups[0];
   const previewMap = catalog.mapsById.get(previewMapId) ?? catalog.mapsById.get(0)!;
   const mapStory = storyData?.maps[String(previewMap.numeric_id)];
-  const storyText = isZh
-    ? mapStory?.desc_zh || mapStory?.desc_en || previewMap.description
-    : mapStory?.desc_en || previewMap.description;
+  const storyText = getMapDescription(previewMap, mapStory, lang);
   const rankStory = storyData?.ranks[String(rankInfo.current.id)];
+  const rankQuote = getRankDescription(rankStory, lang);
 
   const isMapUnlocked = (mapId: number, idxInSeq: number, seqMapIds: number[]): boolean => {
     if (progress.unlockedAllCampaigns || idxInSeq === 0 || selectedCampaignTab === 99) {
@@ -121,16 +125,29 @@ export function CampaignDialog({
           <MapPin size={20} />
           <div>
             <h1 id={titleId} className="dialog-title">
-              {isZh ? '戰役地圖與故事劇情（Campaign & Story）' : 'Campaign Maps & Mission Briefings'}
+              {pickLang(
+                lang,
+                '戰役地圖與故事劇情（Campaign & Story）',
+                '战役地图与故事剧情（Campaign & Story）',
+                'Campaign Maps & Mission Briefings',
+              )}
             </h1>
             <p className="wiki-subtitle">
               {isZh ? (
                 <>
-                  軍銜：<strong>{curRankLabel} ({rankInfo.current.name})</strong> · 積分{' '}
-                  <strong>{progress.totalPoints}</strong>
+                  {pickLang(lang, '軍銜：', '军衔：', 'Rank: ')}
+                  <strong>
+                    {curRankLabel} ({rankInfo.current.name})
+                  </strong>{' '}
+                  · {pickLang(lang, '積分', '积分', 'Points')} <strong>{progress.totalPoints}</strong>
                   {rankInfo.next && nextRankLabel
-                    ? ` · 距離 ${nextRankLabel} 還差 ${Math.max(0, rankInfo.next.required_points - progress.totalPoints)} 分`
-                    : ' · 已達最高軍銜！'}
+                    ? pickLang(
+                        lang,
+                        ` · 距離 ${nextRankLabel} 還差 ${Math.max(0, rankInfo.next.required_points - progress.totalPoints)} 分`,
+                        ` · 距离 ${nextRankLabel} 还差 ${Math.max(0, rankInfo.next.required_points - progress.totalPoints)} 分`,
+                        '',
+                      )
+                    : pickLang(lang, ' · 已達最高軍銜！', ' · 已达最高军衔！', '')}
                 </>
               ) : (
                 <>
@@ -150,31 +167,33 @@ export function CampaignDialog({
             type="button"
             className={`btn-control ${progress.unlockedAllCampaigns ? 'is-active' : ''}`}
             onClick={toggleUnlockAllCampaignsAction}
-            title={
-              isZh
-                ? '切換自由挑戰所有 44 張地圖或依戰役順序解鎖'
-                : 'Toggle free access to all 44 maps or campaign unlock progression'
-            }
+            title={pickLang(
+              lang,
+              '切換自由挑戰所有 44 張地圖或依戰役順序解鎖',
+              '切换自由挑战所有 44 张地图或按战役顺序解锁',
+              'Toggle free access to all 44 maps or campaign unlock progression',
+            )}
           >
             {progress.unlockedAllCampaigns ? <Unlock size={14} /> : <Lock size={14} />}
             <span>
               {progress.unlockedAllCampaigns
-                ? isZh
-                  ? '已自由解鎖全部'
-                  : 'All Unlocked'
-                : isZh
-                  ? '解鎖全部關卡'
-                  : 'Unlock All'}
+                ? pickLang(lang, '已自由解鎖全部', '已自由解锁全部', 'All Unlocked')
+                : pickLang(lang, '解鎖全部關卡', '解锁全部关卡', 'Unlock All')}
             </span>
           </button>
           <button
             type="button"
             className="btn-control"
             onClick={resetProgressAction}
-            title={isZh ? '重置戰役通關紀錄與軍銜積分' : 'Reset campaign progress and rank points'}
+            title={pickLang(
+              lang,
+              '重置戰役通關紀錄與軍銜積分',
+              '重置战役通关记录与军衔积分',
+              'Reset campaign progress and rank points',
+            )}
           >
             <RotateCcw size={14} />
-            <span>{isZh ? '重置存檔' : 'Reset Save'}</span>
+            <span>{pickLang(lang, '重置存檔', '重置存档', 'Reset Save')}</span>
           </button>
           <button
             type="button"
@@ -182,7 +201,7 @@ export function CampaignDialog({
             onClick={() => dialogRef.current?.close()}
           >
             <X size={16} />
-            <span>{isZh ? '關閉' : 'Close'}</span>
+            <span>{pickLang(lang, '關閉', '关闭', 'Close')}</span>
           </button>
         </div>
       </header>
@@ -191,7 +210,7 @@ export function CampaignDialog({
         <div
           className="wiki-tablist"
           role="tablist"
-          aria-label={isZh ? '戰役章節' : 'Campaign chapters'}
+          aria-label={pickLang(lang, '戰役章節', '战役章节', 'Campaign chapters')}
         >
           {campaignGroups.map((g) => (
             <button
@@ -214,9 +233,12 @@ export function CampaignDialog({
         <div className="rank-quote-pill">
           <Award size={14} />
           <span>
-            {isZh
-              ? `已通關 ${Object.keys(progress.completedMaps).length} / 41 戰役關卡`
-              : `Cleared ${Object.keys(progress.completedMaps).length} / 41 Campaign Maps`}
+            {pickLang(
+              lang,
+              `已通關 ${Object.keys(progress.completedMaps).length} / 41 戰役關卡`,
+              `已通关 ${Object.keys(progress.completedMaps).length} / 41 战役关卡`,
+              `Cleared ${Object.keys(progress.completedMaps).length} / 41 Campaign Maps`,
+            )}
           </span>
         </div>
       </div>
@@ -225,7 +247,7 @@ export function CampaignDialog({
         <div
           className="campaign-map-list"
           role="listbox"
-          aria-label={isZh ? '關卡列表' : 'Map list'}
+          aria-label={pickLang(lang, '關卡列表', '关卡列表', 'Map list')}
         >
           {activeGroup?.mapIds.map((mid, idx) => {
             const m = catalog.mapsById.get(mid);
@@ -255,17 +277,19 @@ export function CampaignDialog({
                       <CheckCircle2 size={11} /> {rec.bestHpPct}% HP
                     </span>
                   ) : unlocked ? (
-                    <span className="status-badge status-m2">{isZh ? '可挑戰' : 'Open'}</span>
+                    <span className="status-badge status-m2">
+                      {pickLang(lang, '可挑戰', '可挑战', 'Open')}
+                    </span>
                   ) : (
                     <span className="status-badge status-m3">
-                      <Lock size={11} /> {isZh ? '未解鎖' : 'Locked'}
+                      <Lock size={11} /> {pickLang(lang, '未解鎖', '未解锁', 'Locked')}
                     </span>
                   )}
                 </div>
                 <div className="wiki-item-sub">
                   <span>{isZh ? displayEn : `${m.grid_size.width_px}×${m.grid_size.height_px}`}</span>
                   <span>
-                    {m.waves.length} {isZh ? '波' : 'waves'} · ${m.starting_cash} ·{' '}
+                    {m.waves.length} {pickLang(lang, '波', '波', 'waves')} · ${m.starting_cash} ·{' '}
                     {m.starting_lives_hp} HP
                   </span>
                 </div>
@@ -287,18 +311,26 @@ export function CampaignDialog({
               </h2>
               <div className="slot-coord">
                 {previewMap.grid_size.width_px}×{previewMap.grid_size.height_px} px ·{' '}
-                {previewMap.waves.length} {isZh ? '波' : 'waves'} ·{' '}
-                {Object.keys(previewMap.paths).length} {isZh ? '條路徑' : 'paths'} ·{' '}
-                {previewMap.tower_slots.length} {isZh ? '個建築槽位' : 'slots'}
+                {previewMap.waves.length} {pickLang(lang, '波', '波', 'waves')} ·{' '}
+                {Object.keys(previewMap.paths).length} {pickLang(lang, '條路徑', '条路径', 'paths')} ·{' '}
+                {previewMap.tower_slots.length} {pickLang(lang, '個建築槽位', '个建筑槽位', 'slots')}
               </div>
               <div className="wiki-map-stats">
                 <span>
-                  {isZh ? `起始金幣 $${previewMap.starting_cash}` : `Starting Cash $${previewMap.starting_cash}`}
+                  {pickLang(
+                    lang,
+                    `起始金幣 $${previewMap.starting_cash}`,
+                    `起始金币 $${previewMap.starting_cash}`,
+                    `Starting Cash $${previewMap.starting_cash}`,
+                  )}
                 </span>
                 <span>
-                  {isZh
-                    ? `基地生命池 ${previewMap.starting_lives_hp} HP`
-                    : `Vault Pool ${previewMap.starting_lives_hp} HP`}
+                  {pickLang(
+                    lang,
+                    `基地生命池 ${previewMap.starting_lives_hp} HP`,
+                    `基地生命池 ${previewMap.starting_lives_hp} HP`,
+                    `Vault Pool ${previewMap.starting_lives_hp} HP`,
+                  )}
                 </span>
               </div>
 
@@ -321,22 +353,29 @@ export function CampaignDialog({
 
           <div className="story-scroll-box">
             <h3 className="panel-subtitle">
-              {isZh ? '戰役劇情簡報（Mission Story）' : 'Mission Briefing'}
+              {pickLang(
+                lang,
+                '戰役劇情簡報（Mission Story）',
+                '战役剧情简报（Mission Story）',
+                'Mission Briefing',
+              )}
             </h3>
-            <p className="story-prose">{storyText || (isZh ? '（無劇情文字）' : '(No briefing text)')}</p>
-            {rankStory && (
+            <p className="story-prose">
+              {storyText || pickLang(lang, '（無劇情文字）', '（无剧情文字）', '(No briefing text)')}
+            </p>
+            {rankQuote && (
               <blockquote className="rank-blockquote">
                 <strong>
                   {isZh ? `${curRankLabel} (${rankInfo.current.name})` : curRankLabel}
                 </strong>
-                ：{isZh ? rankStory.desc_zh || rankStory.desc_en : rankStory.desc_en}
+                ：{rankQuote}
               </blockquote>
             )}
           </div>
 
           <div className="campaign-launch-row">
             <label className="difficulty-select-wrap">
-              <span>{isZh ? '選擇難度：' : 'Difficulty: '}</span>
+              <span>{pickLang(lang, '選擇難度：', '选择难度：', 'Difficulty: ')}</span>
               <select
                 className="difficulty-select"
                 value={chosenDifficulty}
@@ -344,8 +383,10 @@ export function CampaignDialog({
               >
                 {previewMap.difficulty_multipliers.levels.map((lvl, i) => (
                   <option key={lvl} value={i}>
-                    {lvl} (HP {previewMap.difficulty_multipliers.creeps_hp_pct[i]}% /{' '}
-                    {isZh ? '速度' : 'Speed'} {previewMap.difficulty_multipliers.creeps_speed_pct[i]}%)
+                    {getDifficultyShortLabel(lvl, lang)} (HP{' '}
+                    {previewMap.difficulty_multipliers.creeps_hp_pct[i]}% /{' '}
+                    {pickLang(lang, '速度', '速度', 'Speed')}{' '}
+                    {previewMap.difficulty_multipliers.creeps_speed_pct[i]}%)
                   </option>
                 ))}
               </select>
@@ -370,7 +411,7 @@ export function CampaignDialog({
               }}
             >
               <Play size={16} />
-              <span>{isZh ? '出擊此關卡' : 'Deploy to Map'}</span>
+              <span>{pickLang(lang, '出擊此關卡', '出击此关卡', 'Deploy to Map')}</span>
             </button>
           </div>
         </div>

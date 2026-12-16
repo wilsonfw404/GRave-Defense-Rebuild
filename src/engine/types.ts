@@ -201,34 +201,44 @@ export interface RawGameData {
   }>;
 }
 
+export type Language = 'zh-TW' | 'zh-CN' | 'en';
+
 export interface StoryCampaignEntry {
   id: number;
   name_en: string;
   name_zh: string;
+  name_zh_cn?: string;
   win_en: string;
   win_zh: string;
+  win_zh_cn?: string;
 }
 
 export interface StoryMapEntry {
   name_en: string;
   name_zh: string;
+  name_zh_cn?: string;
   desc_en: string;
   desc_zh: string;
+  desc_zh_cn?: string;
 }
 
 export interface StoryRankEntry {
   name_en: string;
   name_zh: string;
+  name_zh_cn?: string;
   desc_en: string;
   desc_zh: string;
+  desc_zh_cn?: string;
 }
 
 export interface StoryAwardEntry {
   id: number;
   name_en: string;
   name_zh: string;
+  name_zh_cn?: string;
   desc_en: string;
   desc_zh: string;
+  desc_zh_cn?: string;
 }
 
 export interface StoryData {
@@ -239,12 +249,15 @@ export interface StoryData {
   outcome: {
     win_caption_en: string;
     win_caption_zh: string;
+    win_caption_zh_cn?: string;
     lose_caption_en: string;
     lose_caption_zh: string;
+    lose_caption_zh_cn?: string;
     lose_desc_en: string;
     lose_desc_zh: string;
+    lose_desc_zh_cn?: string;
   };
-  tutorial: Record<string, { en: string; zh: string }>;
+  tutorial: Record<string, { en: string; zh: string; zh_cn?: string }>;
 }
 
 export interface SpriteAnimFrameLayer {
@@ -611,7 +624,7 @@ export interface PlayerProgress {
   totalPoints: number;
   completedMaps: Record<number, MapCompletionRecord>;
   unlockedAllCampaigns: boolean;
-  language: 'zh' | 'en';
+  language: Language;
   muted: boolean;
   audio: AudioSettings;
   /** 切換瀏覽器分頁或鎖屏時自動暫停（預設開啟） */
