@@ -1,5 +1,5 @@
-import { AlertTriangle, CheckCircle2, Clock, Play, Waves, X } from 'lucide-react';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, CheckCircle2, Clock, Crosshair, Play, Waves, X } from 'lucide-react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   getScaledEnemyStats,
   getSurvivalScaledValues,
@@ -28,6 +28,27 @@ interface WaveSummaryEntry {
   enemies: Array<{ enemyId: number; count: number }>;
 }
 
+function findTargetWaveNumber(
+  waves: Array<{ waveNumber: number; status: WaveStatus }>,
+  currentWave: number,
+): number | null {
+  const active = waves.find((w) => w.status === 'active');
+  if (active) return active.waveNumber;
+
+  const next = waves.find((w) => w.status === 'next');
+  if (next) return next.waveNumber;
+
+  if (currentWave > 0) {
+    const matchingCurrent = waves.find((w) => w.waveNumber === currentWave);
+    if (matchingCurrent) return matchingCurrent.waveNumber;
+  }
+
+  const upcoming = waves.find((w) => w.status === 'upcoming');
+  if (upcoming) return upcoming.waveNumber;
+
+  return null;
+}
+
 export function WavesDialog({
   open,
   onClose,
@@ -43,10 +64,33 @@ export function WavesDialog({
   const hud = useGameStore((s) => s.hud);
 
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const waveCardRefs = useRef<Map<number, HTMLElement>>(new Map());
+  const targetWaveRef = useRef<number | null>(null);
   const titleId = useId();
   const [filter, setFilter] = useState<WaveFilter>('all');
 
   useLightDismissFallback(dialogRef, onClose);
+
+  const scrollToWave = useCallback((waveNumber: number | null, behavior: ScrollBehavior = 'auto') => {
+    const body = bodyRef.current;
+    if (!body) return;
+    if (waveNumber === null) {
+      body.scrollTop = 0;
+      return;
+    }
+    const card = waveCardRefs.current.get(waveNumber);
+    if (!card) {
+      body.scrollTop = 0;
+      return;
+    }
+    const targetTop = Math.max(0, card.offsetTop - 6);
+    if (behavior === 'auto') {
+      body.scrollTop = targetTop;
+    } else {
+      body.scrollTo({ top: targetTop, behavior });
+    }
+  }, []);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -57,6 +101,11 @@ export function WavesDialog({
       dialog.close();
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
+    scrollToWave(targetWaveRef.current, 'auto');
+  }, [open, filter, scrollToWave]);
 
   const mapId = hud?.mapId ?? null;
   const currentWave = hud?.currentWave ?? 0;
@@ -197,6 +246,9 @@ export function WavesDialog({
     return true;
   });
 
+  const targetWaveNumber = findTargetWaveNumber(visibleWaves, currentWave);
+  targetWaveRef.current = targetWaveNumber;
+
   const hpPctPerCycle = map.survival_params?.unk_bytes?.[0] ?? 20;
   const rewardPctPerCycle = map.survival_params?.unk_bytes?.[1] ?? 20;
 
@@ -280,17 +332,47 @@ export function WavesDialog({
           </button>
         </div>
 
-        <div className="waves-scale-note">
-          {pickLang(
-            lang,
-            `顯示血量已依「${difficultyName}」難度倍率換算`,
-            `显示血量已按“${difficultyName}”难度倍率换算`,
-            `HP scaled for ${difficultyName} difficulty`,
+        <div className="waves-toolbar-meta">
+          {targetWaveNumber !== null && (
+            <button
+              type="button"
+              className="btn-ghost-sm"
+              onClick={() => {
+                const prefersReducedMotion =
+                  typeof window !== 'undefined' &&
+                  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                scrollToWave(targetWaveNumber, prefersReducedMotion ? 'auto' : 'smooth');
+              }}
+              title={pickLang(
+                lang,
+                `捲動至目前波次 W${targetWaveNumber}`,
+                `滚动至当前波次 W${targetWaveNumber}`,
+                `Scroll to current wave W${targetWaveNumber}`,
+              )}
+            >
+              <Crosshair size={13} aria-hidden="true" />
+              <span>
+                {pickLang(
+                  lang,
+                  `跳至 W${targetWaveNumber}`,
+                  `跳至 W${targetWaveNumber}`,
+                  `Jump to W${targetWaveNumber}`,
+                )}
+              </span>
+            </button>
           )}
+          <div className="waves-scale-note">
+            {pickLang(
+              lang,
+              `顯示血量已依「${difficultyName}」難度倍率換算`,
+              `显示血量已按“${difficultyName}”难度倍率换算`,
+              `HP scaled for ${difficultyName} difficulty`,
+            )}
+          </div>
         </div>
       </div>
 
-      <div className="waves-dialog-body">
+      <div ref={bodyRef} className="waves-dialog-body">
         {open &&
           (visibleWaves.length === 0 ? (
             <div className="waves-empty-state">
@@ -316,6 +398,13 @@ export function WavesDialog({
                 return (
                   <article
                     key={wave.waveNumber}
+                    ref={(el) => {
+                      if (el) {
+                        waveCardRefs.current.set(wave.waveNumber, el);
+                      } else {
+                        waveCardRefs.current.delete(wave.waveNumber);
+                      }
+                    }}
                     className={`wave-schedule-card is-${wave.status}`}
                   >
                     <div className="wave-schedule-head">

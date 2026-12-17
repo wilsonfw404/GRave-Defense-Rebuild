@@ -3682,6 +3682,13 @@ dialog::backdrop {
   max-block-size: 86dvh;
 }
 
+.waves-toolbar-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
 .waves-scale-note {
   font-size: 0.74rem;
   color: var(--text-muted);
@@ -3689,6 +3696,7 @@ dialog::backdrop {
 }
 
 .waves-dialog-body {
+  position: relative;
   min-block-size: 0;
   overflow-y: auto;
   scrollbar-gutter: stable;
