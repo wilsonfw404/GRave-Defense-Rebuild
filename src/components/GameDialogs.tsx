@@ -1267,9 +1267,9 @@ export function InGameMenuDialog({
             className="btn-control menu-legacy-link"
             title={pickLang(
               lang,
-              '前往經典原版（main 分支），保留早期介面與視覺呈現',
-              '前往经典原版（main 分支），保留早期界面与视觉呈现',
-              'Switch to Legacy Classic edition (main branch)',
+              '前往經典原版（legacy 分支），保留早期介面與視覺呈現',
+              '前往经典原版（legacy 分支），保留早期界面与视觉呈现',
+              'Switch to Legacy Classic edition (legacy branch)',
             )}
           >
             {pickLang(
