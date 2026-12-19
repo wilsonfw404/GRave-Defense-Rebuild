@@ -63,6 +63,18 @@ function clampNonNegativeInt(value: unknown, fallback = 0): number {
   return Math.max(0, Math.floor(value));
 }
 
+function sanitizeMapId(value: unknown, fallback = 0): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 999) {
+    return fallback;
+  }
+  return value;
+}
+
+function sanitizeDifficultyIndex(value: unknown, fallback = 1): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  return Math.max(0, Math.min(3, Math.floor(value)));
+}
+
 function sanitizeCompletedMaps(raw: unknown): Record<number, MapCompletionRecord> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
   const result: Record<number, MapCompletionRecord> = {};
@@ -89,6 +101,8 @@ export function createDefaultProgress(): PlayerProgress {
     language: 'zh-TW',
     muted: false,
     audio: createDefaultAudioSettings(),
+    lastMapId: 0,
+    lastDifficultyIndex: 1,
     autoPauseOnHide: true,
     confirmDangerousActions: true,
     radialMenuEnabled: true,
@@ -126,6 +140,8 @@ export function normalizePlayerProgress(raw: unknown): PlayerProgress {
       enemyVolume: clampVolume(parsedAudio.enemyVolume, defaults.enemyVolume),
       uiVolume: clampVolume(parsedAudio.uiVolume, defaults.uiVolume),
     },
+    lastMapId: sanitizeMapId(parsed.lastMapId, 0),
+    lastDifficultyIndex: sanitizeDifficultyIndex(parsed.lastDifficultyIndex, 1),
     autoPauseOnHide:
       parsed.autoPauseOnHide !== undefined ? Boolean(parsed.autoPauseOnHide) : true,
     confirmDangerousActions:

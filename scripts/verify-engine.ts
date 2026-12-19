@@ -725,10 +725,16 @@ function runMs(state: ReturnType<typeof createMatchState>, durationMs: number): 
 // 17. 驗證 D1 跨裝置存檔 Base64/JSON 匯出匯入與 D3 戰局快照序列化／確定性續玩
 {
   const progress = createDefaultProgress();
+  assert(
+    progress.lastMapId === 0 && progress.lastDifficultyIndex === 1,
+    'Default lastMapId/lastDifficultyIndex mismatch',
+  );
   progress.totalPoints = 4321;
   progress.unlockedAllCampaigns = true;
   progress.language = 'en';
   progress.audio.masterVolume = 0.7;
+  progress.lastMapId = 19;
+  progress.lastDifficultyIndex = 3;
   progress.completedMaps[0] = { bestScore: 1500, bestHpPct: 100, bestDifficulty: 2, clears: 3 };
   progress.completedMaps[19] = { bestScore: 2800, bestHpPct: 85, bestDifficulty: 1, clears: 1 };
 
@@ -741,6 +747,17 @@ function runMs(state: ReturnType<typeof createMatchState>, durationMs: number): 
   assert(impB64.progress.completedMaps[19]?.bestHpPct === 85, 'Imported map 19 record mismatch');
   assert(impB64.progress.language === 'en', 'Imported language mismatch');
   assert(Math.abs(impB64.progress.audio.masterVolume - 0.7) < 1e-6, 'Imported audio mismatch');
+  assert(
+    impB64.progress.lastMapId === 19 && impB64.progress.lastDifficultyIndex === 3,
+    'Imported lastMapId/lastDifficultyIndex mismatch',
+  );
+
+  // 驗證舊版存檔缺少欄位與越界難度值的容錯還原
+  const impLegacy = importPlayerProgressCode('{"totalPoints":100,"completedMaps":{},"lastMapId":-5,"lastDifficultyIndex":9}');
+  assert(
+    impLegacy.ok && impLegacy.progress.lastMapId === 0 && impLegacy.progress.lastDifficultyIndex === 3,
+    'Sanitized lastMapId/lastDifficultyIndex mismatch',
+  );
 
   const jsonCode = exportPlayerProgressCode(progress, 'json');
   const impJson = importPlayerProgressCode(jsonCode);

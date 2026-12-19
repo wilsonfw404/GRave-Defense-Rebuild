@@ -627,6 +627,10 @@ export interface PlayerProgress {
   language: Language;
   muted: boolean;
   audio: AudioSettings;
+  /** 上次遊玩的地圖 ID（預設 0），重開／放棄中斷進度時沿用 */
+  lastMapId: number;
+  /** 上次遊玩的難度索引（0=Casual, 1=Normal, 2=Hard, 3=Insane；預設 1） */
+  lastDifficultyIndex: number;
   /** 切換瀏覽器分頁或鎖屏時自動暫停（預設開啟） */
   autoPauseOnHide: boolean;
   /** 重開關卡、切換難度／模式或低血量敏感操作時顯示防誤觸確認（預設開啟） */

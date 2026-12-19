@@ -295,6 +295,16 @@ function syncDocumentLanguage(lang: Language): void {
     lang === 'en' ? 'en' : lang === 'zh-CN' ? 'zh-Hans' : 'zh-Hant';
 }
 
+function clampDifficultyIndex(index: number): number {
+  if (!Number.isFinite(index)) return 1;
+  return Math.max(0, Math.min(3, Math.floor(index)));
+}
+
+function resolveValidMapId(catalog: GameDataCatalog, mapId: number): number {
+  if (catalog.mapsById.has(mapId)) return mapId;
+  return catalog.raw.maps[0]?.numeric_id ?? 0;
+}
+
 export const useGameStore = create<GameStore>((set, get) => ({
   loading: false,
   error: null,
@@ -343,8 +353,8 @@ export const useGameStore = create<GameStore>((set, get) => ({
       const engineState = savedSnapshot
         ? savedSnapshot.state
         : createMatchState(catalog, {
-            mapId: 0,
-            difficultyIndex: 1,
+            mapId: resolveValidMapId(catalog, saved.lastMapId),
+            difficultyIndex: clampDifficultyIndex(saved.lastDifficultyIndex),
             sandboxUnlockAllTowers: false,
           });
       accumulatorMs = 0;
@@ -372,15 +382,35 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   restartMatch: (options) => {
-    const { catalog, engineState } = get();
+    const { catalog, engineState, progress } = get();
     if (!catalog) return;
+    const nextMapId = resolveValidMapId(
+      catalog,
+      options?.mapId ?? engineState?.mapId ?? progress.lastMapId,
+    );
+    const nextDifficultyIndex = clampDifficultyIndex(
+      options?.difficultyIndex ?? engineState?.difficultyIndex ?? progress.lastDifficultyIndex,
+    );
     const nextState = createMatchState(catalog, {
-      mapId: options?.mapId ?? engineState?.mapId ?? 0,
-      difficultyIndex: options?.difficultyIndex ?? engineState?.difficultyIndex ?? 1,
+      mapId: nextMapId,
+      difficultyIndex: nextDifficultyIndex,
       mode: options?.mode ?? engineState?.mode ?? 'campaign',
       sandboxUnlockAllTowers:
         options?.sandboxUnlockAllTowers ?? engineState?.sandboxUnlockAllTowers ?? false,
     });
+    const shouldPersistSelection =
+      progress.lastMapId !== nextState.mapId ||
+      progress.lastDifficultyIndex !== nextState.difficultyIndex;
+    const updatedProgress = shouldPersistSelection
+      ? {
+          ...progress,
+          lastMapId: nextState.mapId,
+          lastDifficultyIndex: nextState.difficultyIndex,
+        }
+      : progress;
+    if (shouldPersistSelection) {
+      savePlayerProgress(updatedProgress);
+    }
     accumulatorMs = 0;
     lastHudSyncElapsed = 0;
     lastAutoSaveElapsedMs = 0;
@@ -391,6 +421,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({
       engineState: nextState,
       hud: toHudSnapshot(nextState),
+      ...(shouldPersistSelection ? { progress: updatedProgress } : {}),
       pendingResumeSnapshot: null,
       previewBuildTowerId: null,
       previewWaveHover: false,
@@ -932,21 +963,44 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   resumePendingMatchAction: () => {
-    const { engineState, pendingResumeSnapshot } = get();
+    const { catalog, engineState, pendingResumeSnapshot, progress } = get();
     if (!engineState || !pendingResumeSnapshot) return;
+    const nextMapId = catalog
+      ? resolveValidMapId(catalog, engineState.mapId)
+      : engineState.mapId;
+    const nextDifficultyIndex = clampDifficultyIndex(engineState.difficultyIndex);
+    const shouldPersistSelection =
+      progress.lastMapId !== nextMapId || progress.lastDifficultyIndex !== nextDifficultyIndex;
+    const updatedProgress = shouldPersistSelection
+      ? {
+          ...progress,
+          lastMapId: nextMapId,
+          lastDifficultyIndex: nextDifficultyIndex,
+        }
+      : progress;
+    if (shouldPersistSelection) {
+      savePlayerProgress(updatedProgress);
+    }
     setPaused(engineState, false);
     set({
       pendingResumeSnapshot: null,
+      ...(shouldPersistSelection ? { progress: updatedProgress } : {}),
       hud: toHudSnapshot(engineState),
     });
   },
 
   discardPendingMatchAction: () => {
+    const { catalog, pendingResumeSnapshot, progress } = get();
+    const rawMapId = pendingResumeSnapshot?.state.mapId ?? progress.lastMapId;
+    const mapId = catalog ? resolveValidMapId(catalog, rawMapId) : rawMapId;
+    const difficultyIndex = clampDifficultyIndex(
+      pendingResumeSnapshot?.state.difficultyIndex ?? progress.lastDifficultyIndex,
+    );
     clearActiveMatchSnapshot();
     set({ pendingResumeSnapshot: null });
     get().restartMatch({
-      mapId: 0,
-      difficultyIndex: 1,
+      mapId,
+      difficultyIndex,
       mode: 'campaign',
       sandboxUnlockAllTowers: false,
     });
